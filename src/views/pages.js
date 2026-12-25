@@ -52,6 +52,60 @@ export function humanStatusText(status, short = false) {
   return short ? 'Peste limită' : 'Peste limită (suspendare)';
 }
 
+const P2_TOOLTIP_TEXT =
+  'La electrice/hibride, legea folosește puterea continuă pe 30 de minute din rubrica P.2 a talonului (nu puterea de vârf). Verifică exact CIV-ul!';
+
+export function isContinuousP2Trim(trim) {
+  if (!trim) return false;
+  if (trim.isContinuousP2) return true;
+  const kw = Number(trim.powerKw);
+  const peak = Number(trim.peakKw);
+  return Number.isFinite(kw) && Number.isFinite(peak) && peak > kw + 4;
+}
+
+export function getContinuousP2Info(trim) {
+  const powerKw = Number(trim?.powerKw ?? 0);
+  const talonHp = Number.isFinite(Number(trim?.talonHp))
+    ? Number(trim.talonHp)
+    : Math.round(powerKw * 1.35962);
+  const peakKw = Number.isFinite(Number(trim?.peakKw)) && Number(trim.peakKw) > 0
+    ? Number(trim.peakKw)
+    : null;
+  const peakHp = Number.isFinite(Number(trim?.peakHp)) && Number(trim.peakHp) > 0
+    ? Number(trim.peakHp)
+    : Number.isFinite(Number(trim?.powerHp)) && Number(trim.powerHp) > 0
+      ? Number(trim.powerHp)
+      : peakKw
+        ? Math.round(peakKw * 1.35962)
+        : talonHp;
+  const isContinuous = isContinuousP2Trim(trim);
+  return { isContinuous, powerKw, talonHp, peakKw, peakHp };
+}
+
+function renderPowerCellHtml(trim) {
+  const info = getContinuousP2Info(trim);
+  if (info.isContinuous) {
+    return `<div class="p2-power-cell">
+      <strong>P.2: ${info.powerKw} kW (${info.talonHp} CP continuu)</strong>
+      <span class="trim-name-sub">vârf ${info.peakHp} CP${info.peakKw ? ` (${info.peakKw} kW)` : ''}</span>
+      <span class="p2-pill" tabindex="0" title="${escapeHtml(P2_TOOLTIP_TEXT)}" data-tooltip="${escapeHtml(P2_TOOLTIP_TEXT)}">EV/Hibrid · P.2 30 min</span>
+    </div>`;
+  }
+  return `<strong>${info.peakHp} CP</strong><br><span class="trim-name-sub">${info.powerKw} kW (P.2)</span>`;
+}
+
+function renderCardTechPowerHtml(primaryTrim, model) {
+  if (primaryTrim && isContinuousP2Trim(primaryTrim)) {
+    const info = getContinuousP2Info(primaryTrim);
+    return `<strong>P.2: ${info.powerKw} kW (${info.talonHp} CP continuu)</strong>
+      <span class="tech-p2-sub">vârf ${info.peakHp} CP</span>
+      <span class="p2-pill p2-pill-sm" tabindex="0" title="${escapeHtml(P2_TOOLTIP_TEXT)}" data-tooltip="${escapeHtml(P2_TOOLTIP_TEXT)}">EV/Hibrid · P.2 30 min</span>`;
+  }
+  const kw = primaryTrim?.powerKw ?? model.minPowerKw ?? '—';
+  const hp = primaryTrim?.powerHp ?? model.minPowerHp ?? '—';
+  return `<strong>${kw} kW · ${hp} CP</strong>`;
+}
+
 export function statusBadge(legalStatus, short = false) {
   const st = typeof legalStatus === 'string' ? legalStatus : legalStatus?.status || 'legal';
   const text = humanStatusText(st, short);
@@ -157,6 +211,8 @@ function renderDualSlider({
   nameMax,
   min,
   max,
+  inputMin = min,
+  inputMax = max,
   step = 1,
   unit = '',
   valMin = null,
@@ -168,17 +224,19 @@ function renderDualSlider({
     mark !== null && mark !== undefined
       ? ` data-mark="${escapeHtml(mark)}" data-mark-label="${escapeHtml(markLabel)}"`
       : '';
+  const allowAboveAttr =
+    inputMax > max ? ` data-allow-above-slider="${escapeHtml(inputMax)}"` : '';
   return `<div class="dual-slider-group" data-dual-slider data-min="${escapeHtml(min)}" data-max="${escapeHtml(max)}" data-step="${escapeHtml(step)}" data-unit="${escapeHtml(unit)}"${markAttrs}>
     <div class="dual-slider-track"></div>
     <div class="dual-slider-inputs">
       <label class="dual-input-box">
         <span>Min</span>
-        <input type="number" name="${escapeHtml(nameMin)}" min="${escapeHtml(min)}" max="${escapeHtml(max)}" step="${escapeHtml(step)}" value="${valMin ?? ''}" placeholder="${escapeHtml(min)}" inputmode="decimal">
+        <input type="number" name="${escapeHtml(nameMin)}" min="${escapeHtml(inputMin)}" max="${escapeHtml(inputMax)}" step="${escapeHtml(step)}" value="${valMin ?? ''}" placeholder="${escapeHtml(min)}" inputmode="decimal"${allowAboveAttr}>
       </label>
       <span class="dual-input-sep" aria-hidden="true">–</span>
       <label class="dual-input-box">
         <span>Max</span>
-        <input type="number" name="${escapeHtml(nameMax)}" min="${escapeHtml(min)}" max="${escapeHtml(max)}" step="${escapeHtml(step)}" value="${valMax ?? ''}" placeholder="${escapeHtml(max)}" inputmode="decimal">
+        <input type="number" name="${escapeHtml(nameMax)}" min="${escapeHtml(inputMin)}" max="${escapeHtml(inputMax)}" step="${escapeHtml(step)}" value="${valMax ?? ''}" placeholder="${escapeHtml(inputMax > max ? `${max}+` : max)}" inputmode="decimal"${allowAboveAttr}>
       </label>
     </div>
   </div>`;
@@ -219,6 +277,8 @@ export function renderModelCard(model) {
     ? `${legalCountPhrase} · de la ${fmtNum(consVal, 1)} ${consUnit}`
     : legalCountPhrase;
 
+  const primaryP2 = primaryTrim && isContinuousP2Trim(primaryTrim) ? getContinuousP2Info(primaryTrim) : null;
+
   const radialMeta = {
     consumption: consVal ?? null,
     unit: consUnit,
@@ -251,6 +311,11 @@ export function renderModelCard(model) {
       </div>
 
       <p class="model-card-highlight">${escapeHtml(highlightLine)}</p>
+      ${
+        primaryP2
+          ? `<div class="card-p2-note"><span class="p2-pill p2-pill-sm" tabindex="0" title="${escapeHtml(P2_TOOLTIP_TEXT)}" data-tooltip="${escapeHtml(P2_TOOLTIP_TEXT)}">EV/Hibrid · P.2 30 min</span><span class="card-p2-text">P.2: ${primaryP2.powerKw} kW (${primaryP2.talonHp} CP continuu) · vârf ${primaryP2.peakHp} CP</span></div>`
+          : ''
+      }
 
       <div class="model-card-radar">
         <div class="radial-chart-wrap radial-size-compact" data-radial-size="compact" data-radial-label="${escapeHtml(model.fullName)}" data-radial-scores="${safeJsonAttr(model.scores || {})}" data-radial-meta="${safeJsonAttr(radialMeta)}">
@@ -266,7 +331,7 @@ export function renderModelCard(model) {
           </div>
           <div class="tech-spec-cell">
             <span>Putere P.2</span>
-            <strong>${primaryTrim?.powerKw ?? model.minPowerKw} kW · ${primaryTrim?.powerHp ?? model.minPowerHp} CP</strong>
+            ${renderCardTechPowerHtml(primaryTrim, model)}
           </div>
           <div class="tech-spec-cell">
             <span>Greutate</span>
@@ -279,13 +344,14 @@ export function renderModelCard(model) {
         </div>
         <div class="tech-trims-list">
           ${trimsToShow
-            .map(
-              (t) => `<div class="mini-trim-row">
-                <span class="mini-trim-name">${escapeHtml(t.name)}</span>
+            .map((t) => {
+              const p2 = isContinuousP2Trim(t) ? getContinuousP2Info(t) : null;
+              return `<div class="mini-trim-row">
+                <span class="mini-trim-name">${escapeHtml(t.name)}${p2 ? ` <span class="mini-trim-p2" title="P.2: ${p2.powerKw} kW (${p2.talonHp} CP continuu), vârf ${p2.peakHp} CP. ${escapeHtml(P2_TOOLTIP_TEXT)}">P.2 ${p2.powerKw} kW</span>` : ''}</span>
                 <span class="mini-trim-ratio">${fmtNum(t.powerToWeight, 4)}</span>
                 ${statusBadge(t.legalStatus, true)}
-              </div>`
-            )
+              </div>`;
+            })
             .join('')}
         </div>
       </div>
@@ -657,9 +723,10 @@ export function renderCatalogPage({
     )
     .join('');
 
-  const priceMinBound = 1500;
-  const priceMaxBound = Math.max(45000, Math.ceil((ranges.price?.max || 40000) / 1000) * 1000);
-  const yearMinBound = Math.min(2004, ranges.year?.min || 2004);
+  const priceMinBound = 900;
+  const priceSliderMax = 60000;
+  const priceInputMax = Math.max(250000, Math.ceil((ranges.price?.max || 225000) / 10000) * 10000);
+  const yearMinBound = Math.min(1990, ranges.year?.min || 1990);
   const yearMaxBound = Math.max(2026, ranges.year?.max || 2026);
 
   return `
@@ -711,7 +778,7 @@ export function renderCatalogPage({
 
             <div class="filter-group">
               <label class="filter-label" for="filter-q">Căutare rapidă</label>
-              <input type="search" id="filter-q" name="q" value="${escapeHtml(f.q)}" placeholder="ex: Sandero, Golf, 1.5 dCi..." autocomplete="off">
+              <input type="search" id="filter-q" name="q" value="${escapeHtml(f.q)}" placeholder="ex: Sandero, Golf, Porsche, 1.5 dCi..." autocomplete="off">
             </div>
 
             <details class="filter-group" open>
@@ -720,16 +787,19 @@ export function renderCatalogPage({
                 nameMin: 'minPrice',
                 nameMax: 'maxPrice',
                 min: priceMinBound,
-                max: priceMaxBound,
+                max: priceSliderMax,
+                inputMin: priceMinBound,
+                inputMax: priceInputMax,
                 step: 500,
                 unit: '€',
                 valMin: f.minPrice,
                 valMax: f.maxPrice,
               })}
               <div class="quick-bracket-row">
+                <button type="button" class="mini-pill" data-quick-set='{"minPrice":"","maxPrice":"3000"}'>≤ 3.000 €</button>
                 <button type="button" class="mini-pill" data-quick-set='{"minPrice":"","maxPrice":"5000"}'>≤ 5.000 €</button>
                 <button type="button" class="mini-pill" data-quick-set='{"minPrice":"","maxPrice":"10000"}'>≤ 10.000 €</button>
-                <button type="button" class="mini-pill" data-quick-set='{"minPrice":"","maxPrice":"15000"}'>≤ 15.000 €</button>
+                <button type="button" class="mini-pill" data-quick-set='{"minPrice":"","maxPrice":"20000"}'>≤ 20.000 €</button>
               </div>
             </details>
 
@@ -746,9 +816,9 @@ export function renderCatalogPage({
                 valMax: f.maxYear,
               })}
               <div class="quick-bracket-row">
+                <button type="button" class="mini-pill" data-quick-set='{"minYear":"","maxYear":"2008"}'>≤ 2008</button>
                 <button type="button" class="mini-pill" data-quick-set='{"minYear":"2015","maxYear":""}'>2015+</button>
-                <button type="button" class="mini-pill" data-quick-set='{"minYear":"2019","maxYear":""}'>2019+</button>
-                <button type="button" class="mini-pill" data-quick-set='{"minYear":"2022","maxYear":""}'>2022+</button>
+                <button type="button" class="mini-pill" data-quick-set='{"minYear":"2020","maxYear":""}'>2020+</button>
               </div>
             </details>
 
@@ -804,7 +874,7 @@ export function renderCatalogPage({
 
             <details class="filter-group" open>
               <summary>Mărci (${(meta.brands || []).length})</summary>
-              <input type="search" id="brand-search" class="brand-search-input" placeholder="Caută marcă (ex: Dacia, BMW)..." autocomplete="off">
+              <input type="search" id="brand-search" class="brand-search-input" placeholder="Caută marcă (ex: Dacia, BMW, Porsche)..." autocomplete="off">
               <div class="check-list check-list-scroll" id="brand-filter-list">
                 ${(meta.brands || [])
                   .map((b) => {
@@ -843,8 +913,10 @@ export function renderCatalogPage({
               ${renderDualSlider({
                 nameMin: 'minPowerHp',
                 nameMax: 'maxPowerHp',
-                min: 40,
-                max: 300,
+                min: 35,
+                max: 350,
+                inputMin: 35,
+                inputMax: 750,
                 step: 5,
                 unit: 'CP',
                 valMin: f.minPowerHp,
@@ -857,8 +929,8 @@ export function renderCatalogPage({
               ${renderDualSlider({
                 nameMin: 'minConsumption',
                 nameMax: 'maxConsumption',
-                min: 2,
-                max: 12,
+                min: 1.5,
+                max: 18,
                 step: 0.2,
                 unit: 'l',
                 valMin: f.minConsumption,
@@ -871,7 +943,7 @@ export function renderCatalogPage({
               ${renderDualSlider({
                 nameMin: 'minReliability',
                 nameMax: 'maxReliability',
-                min: 50,
+                min: 30,
                 max: 100,
                 step: 1,
                 unit: '/100',
@@ -885,8 +957,10 @@ export function renderCatalogPage({
               ${renderDualSlider({
                 nameMin: 'minRatio',
                 nameMax: 'maxRatio',
-                min: 0.03,
-                max: 0.16,
+                min: 0.015,
+                max: 0.22,
+                inputMin: 0.01,
+                inputMax: 0.45,
                 step: 0.001,
                 unit: 'kW/kg',
                 valMin: f.minRatio,
@@ -902,7 +976,7 @@ export function renderCatalogPage({
                 nameMin: 'minCc',
                 nameMax: 'maxCc',
                 min: 0,
-                max: 3500,
+                max: 6000,
                 step: 50,
                 unit: 'cm³',
                 valMin: f.minCc,
@@ -920,8 +994,8 @@ export function renderCatalogPage({
               ${renderDualSlider({
                 nameMin: 'minWeight',
                 nameMax: 'maxWeight',
-                min: 750,
-                max: 2400,
+                min: 600,
+                max: 2800,
                 step: 25,
                 unit: 'kg',
                 valMin: f.minWeight,
@@ -935,7 +1009,7 @@ export function renderCatalogPage({
                 nameMin: 'minLength',
                 nameMax: 'maxLength',
                 min: 2600,
-                max: 5200,
+                max: 5300,
                 step: 50,
                 unit: 'mm',
                 valMin: f.minLength,
@@ -965,7 +1039,7 @@ export function renderCatalogPage({
             <details class="filter-group filter-group-advanced" data-advanced-filter="euro"${hasAnyField(['euro']) ? ' open' : ' hidden'}>
               <summary>Normă Euro</summary>
               <div class="check-list">
-                ${['Euro 6', 'Euro 5', 'Euro 4', 'Electric']
+                ${['Euro 6', 'Euro 5', 'Euro 4', 'Euro 3', 'Euro 2', 'Electric']
                   .map(
                     (euro) => `<label class="check-item">
                       <input type="checkbox" name="euro" value="${escapeHtml(euro)}"${isChecked(f.euro, euro)}>
@@ -1107,6 +1181,7 @@ export function renderMapPage({ stats, bodyTypes, fuelTypes }) {
 
           <select id="map-max-price" aria-label="Buget maxim">
             <option value="">Orice buget</option>
+            <option value="2500">≤ 2.500 €</option>
             <option value="4000">≤ 4.000 €</option>
             <option value="5000">≤ 5.000 €</option>
             <option value="8000">≤ 8.000 €</option>
@@ -1114,10 +1189,15 @@ export function renderMapPage({ stats, bodyTypes, fuelTypes }) {
             <option value="15000">≤ 15.000 €</option>
             <option value="20000">≤ 20.000 €</option>
             <option value="30000">≤ 30.000 €</option>
+            <option value="50000">≤ 50.000 €</option>
+            <option value="100000">≤ 100.000 €</option>
           </select>
 
           <select id="map-min-year" aria-label="An minim">
             <option value="">Orice an</option>
+            <option value="1995">1995+</option>
+            <option value="2000">2000+</option>
+            <option value="2005">2005+</option>
             <option value="2010">2010+</option>
             <option value="2014">2014+</option>
             <option value="2017">2017+</option>
@@ -1151,7 +1231,7 @@ export function renderMapPage({ stats, bodyTypes, fuelTypes }) {
             <option value="automata">Automată</option>
           </select>
 
-          <input type="search" id="map-search" placeholder="Evidențiază pe hartă (ex: Golf, Dacia)..." autocomplete="off">
+          <input type="search" id="map-search" placeholder="Evidențiază pe hartă (ex: Golf, Dacia, Porsche)..." autocomplete="off">
         </div>
       </div>
 
@@ -1201,9 +1281,6 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
     .map((trim) => {
       const isSelected = trim.id === selectedTrim.id;
       const st = trim.legalStatus?.status || 'legal';
-      const powerExtra = trim.peakKw
-        ? ` <span class="trim-name-sub">vârf ${trim.peakKw} kW · P.2 continuu</span>`
-        : '';
       const ccLabel = trim.displacementCc > 0 ? `${fmtNum(trim.displacementCc, 0)} cm³` : 'Electric';
 
       return `<tr class="trim-row${isSelected ? ' is-active' : ''}" data-trim-id="${escapeHtml(trim.id)}" data-status="${escapeHtml(st)}">
@@ -1212,7 +1289,7 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
           <span class="trim-name-sub">${escapeHtml(trim.fuelLabel)} · ${ccLabel} · ${escapeHtml(trim.transmission)} · ${escapeHtml(trim.euroNorm)}${trim.years ? ` · ${escapeHtml(trim.years)}` : ''}</span>
           ${trim.notes ? `<span class="trim-name-sub trim-note">${escapeHtml(trim.notes)}</span>` : ''}
         </td>
-        <td class="num-cell"><strong>${trim.powerHp} CP</strong><br><span class="trim-name-sub">${trim.powerKw} kW (P.2)</span>${powerExtra}</td>
+        <td class="num-cell">${renderPowerCellHtml(trim)}</td>
         <td class="num-cell">${fmtNum(trim.weightKg, 0)} kg</td>
         <td>
           <div class="num-cell" style="font-weight:700; margin-bottom:4px;">${fmtNum(trim.powerToWeight, 4)} kW/kg</div>
@@ -1244,6 +1321,26 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
         { name: model.fullName },
       ])}
 
+      ${
+        model.compliantTrimsCount === 0
+          ? `<div class="zero-legal-banner zero-legal-${escapeHtml(bestStatus.status)}" role="status">
+              <div class="zero-legal-copy">
+                <strong>${
+                  bestStatus.status === 'fine_only'
+                    ? 'Atenție: niciun motor de pe acest model nu se încadrează sub 0,075 kW/kg (zonă amendă)'
+                    : 'Model interzis șoferilor începători — toate motoarele depășesc pragul legal'
+                }</strong>
+                <p>${
+                  bestStatus.status === 'fine_only'
+                    ? 'Cea mai blândă motorizare intră în marja de amendă (0,0751 – 0,0820 kW/kg, fără suspendare), iar cele mai puternice aduc suspendarea permisului 90 de zile.'
+                    : 'Toate motorizările acestui model depășesc 0,0820 kW/kg și atrag amendă 1.946 – 4.325 lei + suspendarea permisului 90 de zile pentru șoferii cu sub 2 ani experiență.'
+                }</p>
+              </div>
+              <a href="#similar-legal-models" class="btn btn-secondary btn-sm">Vezi alternative legale ↓</a>
+            </div>`
+          : ''
+      }
+
       <div class="detail-hero card">
         <div class="detail-hero-grid">
           <div class="detail-hero-main">
@@ -1258,7 +1355,9 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
               ${
                 model.compliantTrimsCount > 0
                   ? `<span class="badge badge-legal">${model.compliantTrimsCount} din ${model.totalTrimsCount} motoare legale</span>`
-                  : `<span class="badge badge-suspended">Niciun motor legal sub 0,075 kW/kg</span>`
+                  : bestStatus.status === 'fine_only'
+                    ? `<span class="badge badge-fine_only">0 motoare legale · doar zonă amendă</span>`
+                    : `<span class="badge badge-suspended">Niciun motor legal sub 0,075 kW/kg</span>`
               }
             </div>
 
@@ -1432,7 +1531,7 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
 
       ${
         similarModels.length > 0
-          ? `<section class="section-sm" style="padding-bottom:0;">
+          ? `<section class="section-sm" id="similar-legal-models" style="padding-bottom:0;">
               <div class="section-header">
                 <div>
                   <h2>Alternative legale similare cu ${escapeHtml(model.fullName)}</h2>

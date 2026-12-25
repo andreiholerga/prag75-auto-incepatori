@@ -11,6 +11,8 @@ import { BRAND_MAP } from '../src/data/brands.js';
 import { MODELS_PART_1 } from '../src/data/modelsPart1.js';
 import { MODELS_PART_2 } from '../src/data/modelsPart2.js';
 import { MODELS_PART_3 } from '../src/data/modelsPart3.js';
+import { MODELS_PART_4 } from '../src/data/modelsPart4.js';
+import { MODELS_PART_5 } from '../src/data/modelsPart5.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PHOTO_MAP_PATH = path.resolve(__dirname, '../src/data/photoMap.json');
@@ -168,7 +170,13 @@ function buildCommonsQuery(model) {
 }
 
 async function main() {
-  const allTuples = [...MODELS_PART_1, ...MODELS_PART_2, ...MODELS_PART_3];
+  const allTuples = [
+    ...MODELS_PART_1,
+    ...MODELS_PART_2,
+    ...MODELS_PART_3,
+    ...MODELS_PART_4,
+    ...MODELS_PART_5
+  ];
   const models = allTuples.map((t) => ({
     slug: t[0],
     brandSlug: t[1],
@@ -179,19 +187,37 @@ async function main() {
     fallbackWikiTitle: t[9]
   }));
 
-  console.log(`🔍 Fetching real Wikimedia photos for ${models.length} models...`);
+  // Preserve already-verified entries from existing photoMap.json
+  const photoMap = {};
+  const validSlugs = new Set(models.map((m) => m.slug));
+  try {
+    const existingRaw = await fs.readFile(PHOTO_MAP_PATH, 'utf8');
+    const existing = JSON.parse(existingRaw);
+    for (const [slug, entry] of Object.entries(existing)) {
+      if (validSlugs.has(slug) && entry?.url && isValidCarPhotoUrl(entry.url, entry.width, entry.height)) {
+        photoMap[slug] = entry;
+      }
+    }
+  } catch {
+    // No existing photoMap.json yet
+  }
 
-  // Step 1: Query exact wikiTitle in batches of 45
-  const primaryTitles = models.map((m) => m.wikiTitle);
+  const toFetch = models.filter((m) => !photoMap[m.slug]);
+  console.log(
+    `🔍 Total models: ${models.length} | Cached valid photos: ${Object.keys(photoMap).length} | Fetching: ${toFetch.length}`
+  );
+
+  // Step 1: Query exact wikiTitle in batches of 45 for missing models
+  const primaryTitles = toFetch.map((m) => m.wikiTitle);
   const primaryMap = await queryWikipediaPageImages(primaryTitles);
   console.log(`   Step 1 (exact wikiTitle): ${primaryMap.size} unique titles matched`);
 
-  // Count how many models share the exact same resolved Wikipedia image URL
-  // so we can differentiate distinct generations via Wikimedia Commons!
-  const photoMap = {};
   const urlUsageCount = new Map();
+  for (const v of Object.values(photoMap)) {
+    urlUsageCount.set(v.url, (urlUsageCount.get(v.url) || 0) + 1);
+  }
 
-  for (const m of models) {
+  for (const m of toFetch) {
     const hit = primaryMap.get(m.wikiTitle);
     if (hit) {
       photoMap[m.slug] = hit;
@@ -199,9 +225,9 @@ async function main() {
     }
   }
 
-  // Step 2: For models missing a primary hit OR sharing a generic URL with another generation,
+  // Step 2: For newly added models missing a primary hit OR sharing a generic URL with another generation,
   // search Wikimedia Commons with generation-specific queries!
-  const needCommons = models.filter(
+  const needCommons = toFetch.filter(
     (m) => !photoMap[m.slug] || (urlUsageCount.get(photoMap[m.slug].url) || 0) > 1
   );
   console.log(`   Step 2 (Commons generation-specific lookup for ${needCommons.length} models)...`);

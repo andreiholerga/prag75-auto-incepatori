@@ -1,4 +1,28 @@
 {
+  "abarth-595": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Fiat_500_%282007%29_02.JPG/960px-Fiat_500_%282007%29_02.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 489,
+    "sourceTitle": "Fiat 500 (2007)"
+  },
+  "alfa-romeo-147": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/2002_Alfa_Romeo_147_%28MY02%29_Selespeed_Twin_Spark_5-door_hatchback_%282010-11-28%29.jpg/960px-2002_Alfa_Romeo_147_%28MY02%29_Selespeed_Twin_Spark_5-door_hatchback_%282010-11-28%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 375,
+    "sourceTitle": "Alfa Romeo 147"
+  },
+  "alfa-romeo-159": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Alfa_159_grey.jpg/960px-Alfa_159_grey.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 463,
+    "sourceTitle": "Alfa Romeo 159"
+  },
+  "alfa-romeo-giulia": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Alfa_952_26.06.19_JM_%281%29_%28cropped%29.jpg/960px-Alfa_952_26.06.19_JM_%281%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 332,
+    "sourceTitle": "Alfa Romeo Giulia (2015)"
+  },
   "alfa-romeo-giulietta": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/2011_Alfa_Romeo_Giulietta_Veloce_JTDm-2_2.0_Front.jpg/960px-2011_Alfa_Romeo_Giulietta_Veloce_JTDm-2_2.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -11,11 +35,29 @@
     "height": 358,
     "sourceTitle": "Alfa Romeo MiTo"
   },
+  "alfa-romeo-stelvio": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Alfa_Romeo_Stelvio_Suv_Free_Car_Picture_-_Give_Credit_Via_Link.%28cropped%29.jpg/960px-Alfa_Romeo_Stelvio_Suv_Free_Car_Picture_-_Give_Credit_Via_Link.%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "Alfa Romeo Stelvio"
+  },
   "alfa-romeo-tonale": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/2023-AR-Tonale-01_%28bearb_Sp_2%29.jpg/960px-2023-AR-Tonale-01_%28bearb_Sp_2%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 439,
     "sourceTitle": "Alfa Romeo Tonale"
+  },
+  "aston-martin-vantage": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/2019_Aston_Martin_Vantage_V8_Automatic_4.0_%281%29.jpg/960px-2019_Aston_Martin_Vantage_V8_Automatic_4.0_%281%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 360,
+    "sourceTitle": "Aston Martin Vantage (2018)"
+  },
+  "audi-80-b4": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Audi80-1992.JPG/960px-Audi80-1992.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 453,
+    "sourceTitle": "Audi 80"
   },
   "audi-a1-8x": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Audi_A1_BW_1.jpg/960px-Audi_A1_BW_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -28,6 +70,18 @@
     "width": 720,
     "height": 407,
     "sourceTitle": "File:Audi A1 citycarver 1X7A0302.jpg"
+  },
+  "audi-a2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Audi_A2_Diesel_1390cc_registered_April_2003_02.jpg/960px-Audi_A2_Diesel_1390cc_registered_April_2003_02.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 381,
+    "sourceTitle": "Audi A2"
+  },
+  "audi-a3-8l": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Audi_A3_8Y_Sedan_IMG_5936.jpg/960px-Audi_A3_8Y_Sedan_IMG_5936.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 392,
+    "sourceTitle": "Audi A3"
   },
   "audi-a3-8p": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Audi_A3_Cabriolet%2C_Baujahr_2008_%282008-10-21%29.jpg/960px-Audi_A3_Cabriolet%2C_Baujahr_2008_%282008-10-21%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -46,6 +100,18 @@
     "width": 720,
     "height": 392,
     "sourceTitle": "Audi A3"
+  },
+  "audi-a4-b5": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Audi_A4_B9_sedans_%28FL%29_1X7A2441.jpg/960px-Audi_A4_B9_sedans_%28FL%29_1X7A2441.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 375,
+    "sourceTitle": "Audi A4"
+  },
+  "audi-a4-b6": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Audi_A4_B6_TDI_Cabrio_%282019-03-27_Sp_r%29.JPG/960px-Audi_A4_B6_TDI_Cabrio_%282019-03-27_Sp_r%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "File:Audi A4 B6 TDI Cabrio (2019-03-27 Sp r).JPG"
   },
   "audi-a4-b7": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/AudiA4_B7_Sedan.jpg/960px-AudiA4_B7_Sedan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -71,6 +137,12 @@
     "height": 386,
     "sourceTitle": "Audi A5"
   },
+  "audi-a6-c5": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Audi_A6_C9_IAA_2025_DSC_1920.jpg/960px-Audi_A6_C9_IAA_2025_DSC_1920.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 333,
+    "sourceTitle": "Audi A6"
+  },
   "audi-a6-c6": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Audi_A6_3.0_diesel_Quattro_registered_June_2008_2969cc.jpg/960px-Audi_A6_3.0_diesel_Quattro_registered_June_2008_2969cc.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
@@ -82,6 +154,18 @@
     "width": 720,
     "height": 364,
     "sourceTitle": "File:Audi A6 S-line (C7) – Frontansicht, 1. Mai 2012, Düsseldorf.jpg"
+  },
+  "audi-a7-c8": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/2018_Audi_A7_S_Line_40_TDi_S-A_2.0.jpg/960px-2018_Audi_A7_S_Line_40_TDi_S-A_2.0.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 426,
+    "sourceTitle": "Audi A7"
+  },
+  "audi-a8-d3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/2018_Audi_A8_50_TDi_Quattro_Automatic_3.0.jpg/960px-2018_Audi_A8_50_TDi_Quattro_Automatic_3.0.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 368,
+    "sourceTitle": "Audi A8"
   },
   "audi-q2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/2017_Audi_Q2_Sport_TDi_1.6_Front.jpg/960px-2017_Audi_Q2_Sport_TDi_1.6_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -106,6 +190,90 @@
     "width": 720,
     "height": 407,
     "sourceTitle": "Audi Q5"
+  },
+  "audi-q7-4m": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Audi_Q7_4M_FL2_3.0_V6_MHEV_quattro_Satellite_Silver_Metallic_01_%28cropped%29.jpg/960px-Audi_Q7_4M_FL2_3.0_V6_MHEV_quattro_Satellite_Silver_Metallic_01_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 373,
+    "sourceTitle": "Audi Q7"
+  },
+  "audi-q8": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/2018_Audi_Q8_S_Line_50_TDi_Quattro_3.0_Front.jpg/960px-2018_Audi_Q8_S_Line_50_TDi_Quattro_3.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 379,
+    "sourceTitle": "Audi Q8"
+  },
+  "audi-r8-4s": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/2018_Audi_R8_Coupe_V10_plus_Front.jpg/960px-2018_Audi_R8_Coupe_V10_plus_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 299,
+    "sourceTitle": "Audi R8"
+  },
+  "audi-rs3-8y": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Audi_RS_e-tron_GT_2021-3.jpg/960px-Audi_RS_e-tron_GT_2021-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "File:Audi RS e-tron GT 2021-3.jpg"
+  },
+  "audi-rs6-c8": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/2021_Audi_RS6_Avant_in_Nardo_Gray%2C_front_right.jpg/960px-2021_Audi_RS6_Avant_in_Nardo_Gray%2C_front_right.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 477,
+    "sourceTitle": "Audi RS 6"
+  },
+  "audi-s3-8v": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Audi_S3_Sprintblau.JPG/960px-Audi_S3_Sprintblau.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 513,
+    "sourceTitle": "Audi S3"
+  },
+  "audi-tt-8s": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/2019_Audi_TT_Sport_40_TFSi_S-A_2.0_Front.jpg/960px-2019_Audi_TT_Sport_40_TFSi_S-A_2.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 362,
+    "sourceTitle": "Audi TT"
+  },
+  "bentley-continental-gt": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Bentley_Continental_GT_First_Edition_%2849919050697%29_%28cropped%29_%28cropped%29.jpg/960px-Bentley_Continental_GT_First_Edition_%2849919050697%29_%28cropped%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 293,
+    "sourceTitle": "Bentley Continental GT"
+  },
+  "bmw-i4": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/BMW_i4_IMG_6695.jpg/960px-BMW_i4_IMG_6695.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 345,
+    "sourceTitle": "BMW i4"
+  },
+  "bmw-m2-f87": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/BMW_G87_M2_1X7A1838.jpg/960px-BMW_G87_M2_1X7A1838.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 357,
+    "sourceTitle": "BMW M2"
+  },
+  "bmw-m3-f80": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/BMW_M3_Competition_%28G80%29_IMG_4041.jpg/960px-BMW_M3_Competition_%28G80%29_IMG_4041.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 401,
+    "sourceTitle": "BMW M3"
+  },
+  "bmw-m3-g80": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/2002_BMW_M3_GTR_Stra%C3%9Fenversion_Retro_Classics_2024_IMG_9112.jpg/960px-2002_BMW_M3_GTR_Stra%C3%9Fenversion_Retro_Classics_2024_IMG_9112.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 479,
+    "sourceTitle": "File:2002 BMW M3 GTR Straßenversion Retro Classics 2024 IMG 9112.jpg"
+  },
+  "bmw-m4-f82": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/2021_BMW_M4_Competition_Automatic_3.0_Front.jpg/960px-2021_BMW_M4_Competition_Automatic_3.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 370,
+    "sourceTitle": "BMW M4"
+  },
+  "bmw-m5-f90": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/BMW_M5_%28G90%29_IMG_3266.jpg/960px-BMW_M5_%28G90%29_IMG_3266.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 376,
+    "sourceTitle": "BMW M5"
   },
   "bmw-seria-1-e87": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/BMW_E87_front_20080417.jpg/960px-BMW_E87_front_20080417.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -137,6 +305,12 @@
     "height": 399,
     "sourceTitle": "BMW 2 Series Active Tourer"
   },
+  "bmw-seria-3-e36": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/1991-1996_BMW_318i_%28E36%29_sedan_%282011-04-02%29_01.jpg/960px-1991-1996_BMW_318i_%28E36%29_sedan_%282011-04-02%29_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 333,
+    "sourceTitle": "BMW 3 Series (E36)"
+  },
   "bmw-seria-3-e46": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/BMW_E46_front_20080328.jpg/960px-BMW_E46_front_20080328.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -167,6 +341,12 @@
     "height": 405,
     "sourceTitle": "BMW 4 Series (F32)"
   },
+  "bmw-seria-5-e39": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/2000-2003_BMW_525i_%28E39%29_Executive_sedan_%282010-10-02%29_01.jpg/960px-2000-2003_BMW_525i_%28E39%29_Executive_sedan_%282010-10-02%29_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 329,
+    "sourceTitle": "BMW 5 Series (E39)"
+  },
   "bmw-seria-5-e60": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/2003_BMW_520i_SE_2.2_Front.jpg/960px-2003_BMW_520i_SE_2.2_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -184,6 +364,18 @@
     "width": 720,
     "height": 334,
     "sourceTitle": "BMW 5 Series (G30)"
+  },
+  "bmw-seria-7-e65": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/BMW_7er_%28E65%29_front_20100918.jpg/960px-BMW_7er_%28E65%29_front_20100918.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 395,
+    "sourceTitle": "BMW 7 Series (E65)"
+  },
+  "bmw-seria-7-g11": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/2017_BMW_750i_%28G12%29_front_3.23.18.jpg/960px-2017_BMW_750i_%28G12%29_front_3.23.18.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 318,
+    "sourceTitle": "BMW 7 Series (G11)"
   },
   "bmw-x1-e84": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/BMW_X1_%28US%2C_first_gen%29_%28cropped%29.jpg/960px-BMW_X1_%28US%2C_first_gen%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -203,6 +395,36 @@
     "height": 405,
     "sourceTitle": "BMW X3"
   },
+  "bmw-x5-e53": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/2002_BMW_X5_Sport_Automatic_4.4_Front.jpg/960px-2002_BMW_X5_Sport_Automatic_4.4_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 371,
+    "sourceTitle": "BMW X5 (E53)"
+  },
+  "bmw-x5-f15": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/2016_BMW_X5_xDrive40d_M_Sport_Automatic_3.0_Front.jpg/960px-2016_BMW_X5_xDrive40d_M_Sport_Automatic_3.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 351,
+    "sourceTitle": "BMW X5 (F15)"
+  },
+  "bmw-x5-g05": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/BMW_G05_45e_IMG_3714.jpg/960px-BMW_G05_45e_IMG_3714.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 399,
+    "sourceTitle": "BMW X5 (G05)"
+  },
+  "bmw-x6-f16": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/BMW_G06_IMG_3142.jpg/960px-BMW_G06_IMG_3142.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 478,
+    "sourceTitle": "BMW X6"
+  },
+  "bmw-z4-e89": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/2011_BMW_Z4_sDrive23i_M_Sport_Highline_2.5.jpg/960px-2011_BMW_Z4_sDrive23i_M_Sport_Highline_2.5.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 378,
+    "sourceTitle": "BMW Z4 (E89)"
+  },
   "byd-atto-3": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/BYD_Atto_3_1X7A6491.jpg/960px-BYD_Atto_3_1X7A6491.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -215,17 +437,35 @@
     "height": 480,
     "sourceTitle": "BYD Dolphin"
   },
+  "byd-seal": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/2022_BYD_Seal.jpg/960px-2022_BYD_Seal.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 410,
+    "sourceTitle": "BYD Seal"
+  },
   "byd-seal-u": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/2023_BYD_Song_Plus_DM-i_%28front%29.jpg/960px-2023_BYD_Song_Plus_DM-i_%28front%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 444,
     "sourceTitle": "BYD Song Plus"
   },
+  "chery-tiggo-7-pro": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Chery_Tiggo_7_II_014_%28cropped%29.jpg/960px-Chery_Tiggo_7_II_014_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 432,
+    "sourceTitle": "Chery Tiggo 7"
+  },
   "chevrolet-aveo": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/2012_Chevrolet_Aveo_LTZ_1.4_Front.jpg/960px-2012_Chevrolet_Aveo_LTZ_1.4_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 356,
     "sourceTitle": "Chevrolet Aveo"
+  },
+  "chevrolet-camaro-6": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/2019_Chevrolet_Camaro_2SS_6.2L_front_3.16.19.jpg/960px-2019_Chevrolet_Camaro_2SS_6.2L_front_3.16.19.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 384,
+    "sourceTitle": "Chevrolet Camaro (sixth generation)"
   },
   "chevrolet-cruze": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/2017_Chevrolet_Cruze_LT_in_Arctic_Blue_Metallic%2C_Front_Left.jpg/960px-2017_Chevrolet_Cruze_LT_in_Arctic_Blue_Metallic%2C_Front_Left.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -239,11 +479,23 @@
     "height": 560,
     "sourceTitle": "Chevrolet Spark"
   },
+  "chrysler-300c": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/2016_Chrysler_300_Limited_AWD_front_4.22.19.jpg/960px-2016_Chrysler_300_Limited_AWD_front_4.22.19.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 361,
+    "sourceTitle": "Chrysler 300"
+  },
   "citroen-c1": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/2017_Citroen_C1_Flair_Puretech_1.2_Front.jpg/960px-2017_Citroen_C1_Flair_Puretech_1.2_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 394,
     "sourceTitle": "Citroën C1"
+  },
+  "citroen-c3-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Citro%C3%ABn_C3_Hybrid_110_%C3%AB-DSC6_Max_%28IV%29_%E2%80%93_f_05042026.jpg/960px-Citro%C3%ABn_C3_Hybrid_110_%C3%AB-DSC6_Max_%28IV%29_%E2%80%93_f_05042026.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 427,
+    "sourceTitle": "Citroën C3"
   },
   "citroen-c3-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Geneva_MotorShow_2013_-_Citroen_C3.jpg/960px-Geneva_MotorShow_2013_-_Citroen_C3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -269,6 +521,12 @@
     "height": 440,
     "sourceTitle": "Citroën C3 Aircross"
   },
+  "citroen-c4-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/2007_Citroen_C4_VTR_Cool_HDi_1.6_Rear.jpg/960px-2007_Citroen_C4_VTR_Cool_HDi_1.6_Rear.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 451,
+    "sourceTitle": "File:2007 Citroen C4 VTR Cool HDi 1.6 Rear.jpg"
+  },
   "citroen-c4-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Citroen_C4_%282020%29_1X7A5851.jpg/960px-Citroen_C4_%282020%29_1X7A5851.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -281,11 +539,23 @@
     "height": 479,
     "sourceTitle": "Citroën C4 Cactus"
   },
+  "citroen-c5-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Citro%C3%ABn_C5_2008_Front_%28cropped%29.jpg/960px-Citro%C3%ABn_C5_2008_Front_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 368,
+    "sourceTitle": "Citroën C5"
+  },
   "citroen-c5-aircross": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/2022_Citro%C3%ABn_C5_Aircross_Automesse_Ludwigsburg_2024_IMG_1342.jpg/960px-2022_Citro%C3%ABn_C5_Aircross_Automesse_Ludwigsburg_2024_IMG_1342.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 438,
     "sourceTitle": "Citroën C5 Aircross"
+  },
+  "citroen-xsara-picasso": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/2002_Citroen_Xsara_Picasso_HDi_Exclusive_2.0_Front.jpg/960px-2002_Citroen_Xsara_Picasso_HDi_Exclusive_2.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 382,
+    "sourceTitle": "Citroën Xsara Picasso"
   },
   "cupra-formentor": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Cupra_Formentor_IMG_9668.jpg/960px-Cupra_Formentor_IMG_9668.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -298,6 +568,12 @@
     "width": 720,
     "height": 352,
     "sourceTitle": "SEAT León"
+  },
+  "dacia-1310": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Dacia_1310_P_during_%E2%80%9EXXX_lat_motoryzacji_PRL%E2%80%9D_exhibition_at_Bonarka_City_Center_in_Krak%C3%B3w.JPG/960px-Dacia_1310_P_during_%E2%80%9EXXX_lat_motoryzacji_PRL%E2%80%9D_exhibition_at_Bonarka_City_Center_in_Krak%C3%B3w.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 540,
+    "sourceTitle": "Dacia 1310"
   },
   "dacia-bigster": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Dacia_Bigster_DSC_8686.jpg/960px-Dacia_Bigster_DSC_8686.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -377,11 +653,77 @@
     "height": 481,
     "sourceTitle": "Dacia Sandero"
   },
+  "dacia-solenza": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Dacia_in_Bucharest_2.jpg/960px-Dacia_in_Bucharest_2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 516,
+    "sourceTitle": "Dacia Solenza"
+  },
   "dacia-spring": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/2023_Dacia_Spring_1X7A6327_%282%29.jpg/960px-2023_Dacia_Spring_1X7A6327_%282%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 433,
     "sourceTitle": "Dacia Spring"
+  },
+  "dacia-supernova": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Dacia_SupeRNova_Rapsodie_by_Alofok.jpg/960px-Dacia_SupeRNova_Rapsodie_by_Alofok.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 367,
+    "sourceTitle": "Dacia SupeRNova"
+  },
+  "daewoo-cielo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/20101003_daewoo_lemans_1.jpg/960px-20101003_daewoo_lemans_1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 390,
+    "sourceTitle": "Daewoo LeMans"
+  },
+  "daewoo-lacetti": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/GM_Daewoo_Lacetti_5X_J200_Poly_Silver_%281%29.jpg/960px-GM_Daewoo_Lacetti_5X_J200_Poly_Silver_%281%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 540,
+    "sourceTitle": "Daewoo Lacetti"
+  },
+  "daewoo-matiz": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/2003_Daewoo_Matiz_%28M150%29_SE_hatchback_%282015-07-15%29_01.jpg/960px-2003_Daewoo_Matiz_%28M150%29_SE_hatchback_%282015-07-15%29_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 481,
+    "sourceTitle": "File:2003 Daewoo Matiz (M150) SE hatchback (2015-07-15) 01.jpg"
+  },
+  "daewoo-nubira-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/1999_Daewoo_Nubira_%28J100%29_SE_sedan_%282015-07-03%29_01.jpg/960px-1999_Daewoo_Nubira_%28J100%29_SE_sedan_%282015-07-03%29_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 481,
+    "sourceTitle": "Daewoo Nubira"
+  },
+  "daewoo-tico": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Daewoo_Tico_vl_%28cropped%29.png/960px-Daewoo_Tico_vl_%28cropped%29.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 430,
+    "sourceTitle": "Daewoo Tico"
+  },
+  "dodge-challenger": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Dodge_Challenger_SRT8_%282015%29_Hirschaid-20220709-RM-120221_%28cropped%29.jpg/960px-Dodge_Challenger_SRT8_%282015%29_Hirschaid-20220709-RM-120221_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 445,
+    "sourceTitle": "Dodge Challenger"
+  },
+  "ds-ds3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/DS_3_Crossback_PureTech_155_EAT8_So_Chic_%E2%80%93_f_25072020.jpg/960px-DS_3_Crossback_PureTech_155_EAT8_So_Chic_%E2%80%93_f_25072020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 383,
+    "sourceTitle": "DS 3"
+  },
+  "ds-ds7-crossback": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/2018_DS_7_Crossback_Ultra_Prestige_PTC_1.6_Front.jpg/960px-2018_DS_7_Crossback_Ultra_Prestige_PTC_1.6_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 383,
+    "sourceTitle": "DS 7 (crossover)"
+  },
+  "ferrari-488-gtb": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/2018_Ferrari_488_GTB_Spider_S-A_3.9_Front.jpg/960px-2018_Ferrari_488_GTB_Spider_S-A_3.9_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 297,
+    "sourceTitle": "Ferrari 488"
   },
   "fiat-500": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Fiat_500_%282007%29_02.JPG/960px-Fiat_500_%282007%29_02.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -389,11 +731,23 @@
     "height": 489,
     "sourceTitle": "Fiat 500 (2007)"
   },
+  "fiat-500l": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/2014_Fiat_500L_Lounge_1.4.jpg/960px-2014_Fiat_500L_Lounge_1.4.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 380,
+    "sourceTitle": "Fiat 500L"
+  },
   "fiat-500x": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/2017_Fiat_500X_POP_Star_Multiair_1.4_Front.jpg/960px-2017_Fiat_500X_POP_Star_Multiair_1.4_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 401,
     "sourceTitle": "Fiat 500X"
+  },
+  "fiat-bravo-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/2010_Fiat_Bravo_Sport_Multijet_165_2.0_Front.jpg/960px-2010_Fiat_Bravo_Sport_Multijet_165_2.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 366,
+    "sourceTitle": "Fiat Bravo (2007)"
   },
   "fiat-grande-punto": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Fiat_Punto_2012_5door_front.JPG/960px-Fiat_Punto_2012_5door_front.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -406,6 +760,18 @@
     "width": 720,
     "height": 429,
     "sourceTitle": "Fiat Panda"
+  },
+  "fiat-punto-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Fiat_Punto_2012_5door_front.JPG/960px-Fiat_Punto_2012_5door_front.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 476,
+    "sourceTitle": "Fiat Punto"
+  },
+  "fiat-stilo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Fiat_Stilo_front_20080711.jpg/960px-Fiat_Stilo_front_20080711.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 451,
+    "sourceTitle": "Fiat Stilo"
   },
   "fiat-tipo": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Fiat_Tipo_Sedan_Facelift_Leonberg_2022_1X7A0412.jpg/960px-Fiat_Tipo_Sedan_Facelift_Leonberg_2022_1X7A0412.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -437,6 +803,12 @@
     "height": 481,
     "sourceTitle": "Ford Fiesta (sixth generation)"
   },
+  "ford-fiesta-5": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/2005_Ford_Fiesta_%28WP%29_Ghia_5-door_hatchback_%282015-07-24%29_01.jpg/960px-2005_Ford_Fiesta_%28WP%29_Ghia_5-door_hatchback_%282015-07-24%29_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 481,
+    "sourceTitle": "Ford Fiesta (fifth generation)"
+  },
   "ford-fiesta-6": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/2005_Ford_Fiesta_%28WP%29_Ghia_5-door_hatchback_%282015-07-24%29_01.jpg/960px-2005_Ford_Fiesta_%28WP%29_Ghia_5-door_hatchback_%282015-07-24%29_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -448,6 +820,12 @@
     "width": 720,
     "height": 402,
     "sourceTitle": "Ford Fiesta (seventh generation)"
+  },
+  "ford-focus-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/1999_Ford_Focus_Zetec_1.8_Front.jpg/960px-1999_Ford_Focus_Zetec_1.8_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 379,
+    "sourceTitle": "Ford Focus (first generation)"
   },
   "ford-focus-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/2018_Ford_Focus_ST-Line_X_1.0.jpg/960px-2018_Ford_Focus_ST-Line_X_1.0.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -466,6 +844,24 @@
     "width": 720,
     "height": 348,
     "sourceTitle": "Ford Focus (fourth generation)"
+  },
+  "ford-focus-st-rs": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Ford_Focus_Mk_IV_Leonberg_2019_IMG_0049.jpg/960px-Ford_Focus_Mk_IV_Leonberg_2019_IMG_0049.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 522,
+    "sourceTitle": "File:Ford Focus Mk IV Leonberg 2019 IMG 0049.jpg"
+  },
+  "ford-fusion": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Ford_Fusion_front_20080222.jpg/960px-Ford_Fusion_front_20080222.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 468,
+    "sourceTitle": "Ford Fusion (Europe)"
+  },
+  "ford-ka-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/1997_Ford_Ka_1.3_Front.jpg/960px-1997_Ford_Ka_1.3_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 396,
+    "sourceTitle": "Ford Ka"
   },
   "ford-ka-plus": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/1997_Ford_Ka_1.3_Front.jpg/960px-1997_Ford_Ka_1.3_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -491,6 +887,12 @@
     "height": 506,
     "sourceTitle": "File:Ford Kuga II China 2014-04-29.jpg"
   },
+  "ford-mondeo-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/2003_Ford_Mondeo_LX_TDCi_2.0.jpg/960px-2003_Ford_Mondeo_LX_TDCi_2.0.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 376,
+    "sourceTitle": "Ford Mondeo (second generation)"
+  },
   "ford-mondeo-4": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/2009_Ford_Mondeo_Titanium_X_First_Patrol_2.0_Front.jpg/960px-2009_Ford_Mondeo_Titanium_X_First_Patrol_2.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -503,11 +905,29 @@
     "height": 391,
     "sourceTitle": "Ford Mondeo (fourth generation)"
   },
+  "ford-mustang-6": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/2019_Ford_Mustang_GT_5.0_facelift.jpg/960px-2019_Ford_Mustang_GT_5.0_facelift.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 358,
+    "sourceTitle": "Ford Mustang (sixth generation)"
+  },
   "ford-puma": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/2020_Ford_Puma_ST-Line_EcoBoost_in_Race_Red%2C_front_right.jpg/960px-2020_Ford_Puma_ST-Line_EcoBoost_in_Race_Red%2C_front_right.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 412,
     "sourceTitle": "Ford Puma (crossover)"
+  },
+  "ford-s-max-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/2018_Ford_S-Max_Vignale_TDCi_2.0.jpg/960px-2018_Ford_S-Max_Vignale_TDCi_2.0.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 399,
+    "sourceTitle": "Ford S-Max"
+  },
+  "honda-accord-7": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Honda_Accord_%28seventh_generation%29_%28front%29%2C_Serdang.jpg/960px-Honda_Accord_%28seventh_generation%29_%28front%29%2C_Serdang.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 312,
+    "sourceTitle": "File:Honda Accord (seventh generation) (front), Serdang.jpg"
   },
   "honda-civic-10": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/2017_Honda_Civic_SR_VTEC_1.0_Front.jpg/960px-2017_Honda_Civic_SR_VTEC_1.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -521,6 +941,12 @@
     "height": 376,
     "sourceTitle": "Honda Civic (eleventh generation)"
   },
+  "honda-civic-7": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/2002_Honda_Civic_%28MY02%29_GLi_sedan_%282015-05-29%29_01.jpg/960px-2002_Honda_Civic_%28MY02%29_GLi_sedan_%282015-05-29%29_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 389,
+    "sourceTitle": "Honda Civic (seventh generation)"
+  },
   "honda-civic-8": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/06-08_Honda_Civic_Hybrid.jpg/960px-06-08_Honda_Civic_Hybrid.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -532,6 +958,18 @@
     "width": 720,
     "height": 365,
     "sourceTitle": "Honda Civic (ninth generation)"
+  },
+  "honda-civic-type-r": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/2024_Honda_Civic_Type_R%2C_front_right%2C_06-15-2024.jpg/960px-2024_Honda_Civic_Type_R%2C_front_right%2C_06-15-2024.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 513,
+    "sourceTitle": "Honda Civic Type R"
+  },
+  "honda-cr-v-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/2006_Honda_CR-V_01.jpg/960px-2006_Honda_CR-V_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 405,
+    "sourceTitle": "Honda CR-V (third generation)"
   },
   "honda-hr-v-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/2023_Honda_HR-V_Advance_i-MMD_CVT_1.5.jpg/960px-2023_Honda_HR-V_Advance_i-MMD_CVT_1.5.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -563,6 +1001,12 @@
     "height": 410,
     "sourceTitle": "Hyundai Elantra"
   },
+  "hyundai-getz": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Hyundai_Getz_-_Flickr_-_mick_-_Lumix.jpg/960px-Hyundai_Getz_-_Flickr_-_mick_-_Lumix.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 461,
+    "sourceTitle": "Hyundai Getz"
+  },
   "hyundai-i10-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Hyundai_i10_1.0_Intro_%28III%29_%E2%80%93_f_03012021.jpg/960px-Hyundai_i10_1.0_Intro_%28III%29_%E2%80%93_f_03012021.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -587,17 +1031,35 @@
     "height": 435,
     "sourceTitle": "File:Hyundai i20 Trend (II) – Frontansicht, 21. Dezember 2014, Düsseldorf.jpg"
   },
+  "hyundai-i20-n": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Hyundai_i20_%28III%2C_Facelift%29_%E2%80%93_f_11102025.jpg/960px-Hyundai_i20_%28III%2C_Facelift%29_%E2%80%93_f_11102025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 361,
+    "sourceTitle": "Hyundai i20"
+  },
   "hyundai-i30": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Hyundai_i30_Advantage_%28III%2C_2._Facelift%29_%E2%80%93_h_01032025.jpg/960px-Hyundai_i30_Advantage_%28III%2C_2._Facelift%29_%E2%80%93_h_01032025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
     "height": 385,
     "sourceTitle": "File:Hyundai i30 Advantage (III, 2. Facelift) – h 01032025.jpg"
   },
+  "hyundai-i30-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Hyundai_i30_FD_02.jpg/960px-Hyundai_i30_FD_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "File:Hyundai i30 FD 02.jpg"
+  },
   "hyundai-i30-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/2015_Hyundai_i30_%28GD3_Series_II_MY16%29_Active_5-door_hatchback_%282015-11-13%29_01.jpg/960px-2015_Hyundai_i30_%28GD3_Series_II_MY16%29_Active_5-door_hatchback_%282015-11-13%29_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
     "height": 432,
     "sourceTitle": "File:2015 Hyundai i30 (GD3 Series II MY16) Active 5-door hatchback (2015-11-13) 01.jpg"
+  },
+  "hyundai-i30-n": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/2018_Hyundai_i30_SE_Nav_T-GDi_1.3_Front.jpg/960px-2018_Hyundai_i30_SE_Nav_T-GDi_1.3_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 362,
+    "sourceTitle": "Hyundai i30"
   },
   "hyundai-inster": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Hyundai_Inster_Prime_%E2%80%93_f_14022026.jpg/960px-Hyundai_Inster_Prime_%E2%80%93_f_14022026.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -629,17 +1091,53 @@
     "height": 387,
     "sourceTitle": "Hyundai Tucson"
   },
+  "infiniti-q50": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Infiniti_Q50_S_HYBRID_%28V37%29_%E2%80%93_Frontansicht%2C_14._Juni_2014%2C_D%C3%BCsseldorf.jpg/960px-Infiniti_Q50_S_HYBRID_%28V37%29_%E2%80%93_Frontansicht%2C_14._Juni_2014%2C_D%C3%BCsseldorf.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 335,
+    "sourceTitle": "Infiniti Q50"
+  },
+  "jaguar-f-pace": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Jaguar_F-Pace_AWD_20d_registered_March_2019_1999cc_01_%28cropped%29.jpg/960px-Jaguar_F-Pace_AWD_20d_registered_March_2019_1999cc_01_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 355,
+    "sourceTitle": "Jaguar F-Pace"
+  },
+  "jaguar-f-type": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/2017_Jaguar_F-Type_V6_R-Dynamic_Automatic_3.0_Front.jpg/960px-2017_Jaguar_F-Type_V6_R-Dynamic_Automatic_3.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 340,
+    "sourceTitle": "Jaguar F-Type"
+  },
+  "jaguar-xe": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/2019_Jaguar_XE_S_Automatic_2.0.jpg/960px-2019_Jaguar_XE_S_Automatic_2.0.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 348,
+    "sourceTitle": "Jaguar XE"
+  },
   "jeep-compass": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Jeep_Compass_e_%28J4U%29_IMG_6588.jpg/960px-Jeep_Compass_e_%28J4U%29_IMG_6588.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 391,
     "sourceTitle": "Jeep Compass"
   },
+  "jeep-grand-cherokee-wk2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/2012_Jeep_Grand_Cherokee_%28WK2_MY12%29_Laredo_CRD_4WD_wagon_%282012-10-26%29_01.jpg/960px-2012_Jeep_Grand_Cherokee_%28WK2_MY12%29_Laredo_CRD_4WD_wagon_%282012-10-26%29_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 404,
+    "sourceTitle": "Jeep Grand Cherokee (WK2)"
+  },
   "jeep-renegade": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Jeep_Renegade_1.6_MultiJet_2WD_Longitude_%E2%80%93_Frontansicht%2C_9._November_2014%2C_D%C3%BCsseldorf.jpg/960px-Jeep_Renegade_1.6_MultiJet_2WD_Longitude_%E2%80%93_Frontansicht%2C_9._November_2014%2C_D%C3%BCsseldorf.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 410,
     "sourceTitle": "Jeep Renegade"
+  },
+  "jeep-wrangler-jl": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Jeep_Wrangler_Unlimited_%28JL%29_PHEV_IMG_5808.jpg/960px-Jeep_Wrangler_Unlimited_%28JL%29_PHEV_IMG_5808.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 426,
+    "sourceTitle": "Jeep Wrangler (JL)"
   },
   "kgm-korando": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Ssangyong_Korando_%284th_generation%29_IMG_3084.jpg/960px-Ssangyong_Korando_%284th_generation%29_IMG_3084.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -658,6 +1156,12 @@
     "width": 720,
     "height": 480,
     "sourceTitle": "File:Kia Ceed 1.0 T-GDi (2021) (52076388488).jpg"
+  },
+  "kia-ceed-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/2010_Kia_Cee%27d_2_Top_Gear_GR24.jpg/960px-2010_Kia_Cee%27d_2_Top_Gear_GR24.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 468,
+    "sourceTitle": "File:2010 Kia Cee'd 2 Top Gear GR24.jpg"
   },
   "kia-ceed-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/2018_Kia_Ceed_First_Edition_1.4_Front.jpg/960px-2018_Kia_Ceed_First_Edition_1.4_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -689,6 +1193,12 @@
     "height": 405,
     "sourceTitle": "Kia Rio"
   },
+  "kia-sportage-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/2025_Kia_Sportage_S_front_only.jpg/960px-2025_Kia_Sportage_S_front_only.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 377,
+    "sourceTitle": "Kia Sportage"
+  },
   "kia-sportage-4": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/2025_Kia_Sportage_S_front_only.jpg/960px-2025_Kia_Sportage_S_front_only.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -700,6 +1210,12 @@
     "width": 720,
     "height": 377,
     "sourceTitle": "Kia Sportage"
+  },
+  "kia-stinger": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Kia_Stinger_Facelift_IMG_4468.jpg/960px-Kia_Stinger_Facelift_IMG_4468.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 352,
+    "sourceTitle": "Kia Stinger"
   },
   "kia-stonic": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/2017_Kia_Stonic_First_Edition_1.0.jpg/960px-2017_Kia_Stonic_First_Edition_1.0.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -713,17 +1229,107 @@
     "height": 342,
     "sourceTitle": "Kia Ceed"
   },
+  "lamborghini-huracan": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/2017_Lamborghini_Huracan_LP610.jpg/960px-2017_Lamborghini_Huracan_LP610.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 388,
+    "sourceTitle": "Lamborghini Huracán"
+  },
+  "lamborghini-urus": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Lamborghini_Urus_SE_DSC_8524.jpg/960px-Lamborghini_Urus_SE_DSC_8524.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 407,
+    "sourceTitle": "Lamborghini Urus"
+  },
+  "lancia-delta-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Lancia_Delta_LX_2012_02.jpg/960px-Lancia_Delta_LX_2012_02.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 450,
+    "sourceTitle": "Lancia Delta"
+  },
+  "lancia-ypsilon": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Lancia_Ypsilon_%282024%29_Front_1_%28cropped%29_%28cropped%29.jpg/960px-Lancia_Ypsilon_%282024%29_Front_1_%28cropped%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 445,
+    "sourceTitle": "Lancia Ypsilon"
+  },
+  "land-rover-discovery-sport": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/2016_Land_Rover_Discovery_Sport_SE_Tech_T_2.0_Front.jpg/960px-2016_Land_Rover_Discovery_Sport_SE_Tech_T_2.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 361,
+    "sourceTitle": "Land Rover Discovery Sport"
+  },
+  "land-rover-evoque-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/2019_Land_Rover_Range_Rover_Evoque_R-Dynamic_2.0.jpg/960px-2019_Land_Rover_Range_Rover_Evoque_R-Dynamic_2.0.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 390,
+    "sourceTitle": "Range Rover Evoque"
+  },
+  "land-rover-freelander-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/2013_Land_Rover_Freelander_Dynamic_SD4_Automatic_2.2_Front.jpg/960px-2013_Land_Rover_Freelander_Dynamic_SD4_Automatic_2.2_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 411,
+    "sourceTitle": "Land Rover Freelander"
+  },
+  "land-rover-range-rover-l405": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/2016_Range_Rover_Autobiography_in_Loire_Blue%2C_front_left.jpg/960px-2016_Range_Rover_Autobiography_in_Loire_Blue%2C_front_left.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 456,
+    "sourceTitle": "Range Rover (L405)"
+  },
+  "land-rover-range-rover-sport-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/2015_Land_Rover_Range_Rover_Sport_HSE_3.0_Front.jpg/960px-2015_Land_Rover_Range_Rover_Sport_HSE_3.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 380,
+    "sourceTitle": "Range Rover Sport"
+  },
+  "land-rover-velar": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/2017_Land_Rover_Range_Rover_Velar_First_Edition_D3_3.0_Front.jpg/960px-2017_Land_Rover_Range_Rover_Velar_First_Edition_D3_3.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 325,
+    "sourceTitle": "Range Rover Velar"
+  },
   "lexus-ct-200h": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/2018_Lexus_CT_200h_Premier_CVT_1.8_Front.jpg/960px-2018_Lexus_CT_200h_Premier_CVT_1.8_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 371,
     "sourceTitle": "Lexus CT"
   },
+  "lexus-is-300h": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/2021_Lexus_IS300_F-Sport%2C_Front_Left%2C_10-10-2021.jpg/960px-2021_Lexus_IS300_F-Sport%2C_Front_Left%2C_10-10-2021.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 398,
+    "sourceTitle": "Lexus IS"
+  },
+  "lexus-nx-300h": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/2023_Lexus_NX_450h%2C_front_4.5.23.jpg/960px-2023_Lexus_NX_450h%2C_front_4.5.23.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 371,
+    "sourceTitle": "Lexus NX"
+  },
+  "lexus-rx-450h": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Lexus_RX_500h_F_SPORT%2B_%28V%29_%E2%80%93_f_14072024.jpg/960px-Lexus_RX_500h_F_SPORT%2B_%28V%29_%E2%80%93_f_14072024.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 380,
+    "sourceTitle": "Lexus RX"
+  },
   "lexus-ux": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Lexus_UX_250h_IMG_2810.jpg/960px-Lexus_UX_250h_IMG_2810.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 417,
     "sourceTitle": "Lexus UX"
+  },
+  "maserati-ghibli": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Maserati_Ghibli_M157_Gold.jpg/960px-Maserati_Ghibli_M157_Gold.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 319,
+    "sourceTitle": "Maserati Ghibli (M157)"
+  },
+  "maserati-levante": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Maserati_Levante_S_%2801%29.jpg/960px-Maserati_Levante_S_%2801%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 391,
+    "sourceTitle": "Maserati Levante"
   },
   "mazda-2-dj": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/2021_Mazda2_GT_Sport_NAV_MHEV_1.5_Front.jpg/960px-2021_Mazda2_GT_Sport_NAV_MHEV_1.5_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -742,6 +1348,12 @@
     "width": 720,
     "height": 377,
     "sourceTitle": "Mazda3"
+  },
+  "mazda-6-gh": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Mazda6_2.5L_2007.jpg/960px-Mazda6_2.5L_2007.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 540,
+    "sourceTitle": "File:Mazda6 2.5L 2007.jpg"
   },
   "mazda-6-gj": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/2018_Mazda6_Sport_NAV%2B_Diesel_2.2_Front.jpg/960px-2018_Mazda6_Sport_NAV%2B_Diesel_2.2_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -772,6 +1384,42 @@
     "width": 720,
     "height": 530,
     "sourceTitle": "File:MAZDA CX-5 (KE) China (16).jpg"
+  },
+  "mazda-rx8": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Mazda_RX-8.jpg/960px-Mazda_RX-8.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 354,
+    "sourceTitle": "Mazda RX-8"
+  },
+  "mercedes-amg-a45": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Mercedes-Benz_A_180_Progressive_%28W_177%29_%E2%80%93_f_16032019.jpg/960px-Mercedes-Benz_A_180_Progressive_%28W_177%29_%E2%80%93_f_16032019.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 375,
+    "sourceTitle": "Mercedes-Benz A-Class (W177)"
+  },
+  "mercedes-amg-c63": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Mercedes_Benz_AMG_C_Coup%C3%A9_at_Legendy_2018_in_Prague.jpg/960px-Mercedes_Benz_AMG_C_Coup%C3%A9_at_Legendy_2018_in_Prague.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "File:Mercedes Benz AMG C Coupé at Legendy 2018 in Prague.jpg"
+  },
+  "mercedes-amg-gt": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Festival_automobile_international_2015_-_Mercedes_AMG_GT_-_003.jpg/960px-Festival_automobile_international_2015_-_Mercedes_AMG_GT_-_003.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 333,
+    "sourceTitle": "Mercedes-AMG GT"
+  },
+  "mercedes-c-w202": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Mercedes-Benz_W202_C_280_DSC_8896.jpg/960px-Mercedes-Benz_W202_C_280_DSC_8896.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 402,
+    "sourceTitle": "Mercedes-Benz C-Class (W202)"
+  },
+  "mercedes-c-w203": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Mercedes-Benz_W203_front_20171214.jpg/960px-Mercedes-Benz_W203_front_20171214.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 363,
+    "sourceTitle": "Mercedes-Benz C-Class (W203)"
   },
   "mercedes-cla-c117": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Mercedes-Benz_C118_IMG_2673.jpg/960px-Mercedes-Benz_C118_IMG_2673.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -833,6 +1481,30 @@
     "height": 322,
     "sourceTitle": "Mercedes-Benz E-Class (W212)"
   },
+  "mercedes-cls-c218": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Festival_automobile_international_2011_-_Mercedes_CLS_350_-_02.jpg/960px-Festival_automobile_international_2011_-_Mercedes_CLS_350_-_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "File:Festival automobile international 2011 - Mercedes CLS 350 - 02.jpg"
+  },
+  "mercedes-e-w210": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Mercedes-Benz_W210_AMG_50_1X7A2522.jpg/960px-Mercedes-Benz_W210_AMG_50_1X7A2522.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 420,
+    "sourceTitle": "Mercedes-Benz E-Class (W210)"
+  },
+  "mercedes-e-w211": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/2005_Mercedes-Benz_E-Class_E220_Classic_%28S211%29_-_2.2_CDI_%28150PS%29_automatic_-_2025-04-05%2C_front_left.jpg/960px-2005_Mercedes-Benz_E-Class_E220_Classic_%28S211%29_-_2.2_CDI_%28150PS%29_automatic_-_2025-04-05%2C_front_left.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 349,
+    "sourceTitle": "Mercedes-Benz E-Class (W211)"
+  },
+  "mercedes-g-w463": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Mercedes-Benz_W463_G_350_BlueTEC_01_%28cropped%29.jpg/960px-Mercedes-Benz_W463_G_350_BlueTEC_01_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 445,
+    "sourceTitle": "Mercedes-Benz G-Class"
+  },
   "mercedes-gla-h247": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Mercedes-AMG_GLA_45_S_4MATIC%2B_%28H247%29_1X7A5827.jpg/960px-Mercedes-AMG_GLA_45_S_4MATIC%2B_%28H247%29_1X7A5827.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
@@ -844,6 +1516,24 @@
     "width": 720,
     "height": 405,
     "sourceTitle": "File:MERCEDES-BENZ GLA (X156) China (2).jpg"
+  },
+  "mercedes-gle-v167": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Mercedes-Benz_GLE-Klasse_%28V167%29_GLE_300_d_4MATIC_%282021%29_%2853327035420%29.jpg/960px-Mercedes-Benz_GLE-Klasse_%28V167%29_GLE_300_d_4MATIC_%282021%29_%2853327035420%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "File:Mercedes-Benz GLE-Klasse (V167) GLE 300 d 4MATIC (2021) (53327035420).jpg"
+  },
+  "mercedes-ml-w164": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Mercedes-Benz_GLE_350_d_4MATIC_AMG_Line_%28V_167%29_%E2%80%93_f_18042021.jpg/960px-Mercedes-Benz_GLE_350_d_4MATIC_AMG_Line_%28V_167%29_%E2%80%93_f_18042021.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 394,
+    "sourceTitle": "Mercedes-Benz GLE"
+  },
+  "mercedes-s-w222": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Mercedes-Benz_W_222_S_350_Bluetec.JPG/960px-Mercedes-Benz_W_222_S_350_Bluetec.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "Mercedes-Benz S-Class (W222)"
   },
   "mg-3-hybrid": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/MG_3_%283rd_generation%29_Automesse_Ludwigsburg_2024_IMG_1571_%28cropped%29.jpg/960px-MG_3_%283rd_generation%29_Automesse_Ludwigsburg_2024_IMG_1571_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -911,6 +1601,24 @@
     "height": 439,
     "sourceTitle": "Mitsubishi Mirage"
   },
+  "nissan-370z": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/2012-2017_Nissan_Fairlady_Z.jpg/960px-2012-2017_Nissan_Fairlady_Z.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 326,
+    "sourceTitle": "Nissan 370Z"
+  },
+  "nissan-almera-n16": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Nissan_Almera_N18_1.0_VL_Turbo_Gun_Metallic.jpg/960px-Nissan_Almera_N18_1.0_VL_Turbo_Gun_Metallic.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 369,
+    "sourceTitle": "Nissan Almera"
+  },
+  "nissan-gt-r": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/2009-2010_Nissan_GT-R_%28R35%29_coupe_01.jpg/960px-2009-2010_Nissan_GT-R_%28R35%29_coupe_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 301,
+    "sourceTitle": "Nissan GT-R"
+  },
   "nissan-juke-1": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Nissan_Juke_%28F16%29_IMG_4903.jpg/960px-Nissan_Juke_%28F16%29_IMG_4903.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -959,6 +1667,30 @@
     "height": 401,
     "sourceTitle": "File:2024 Nissan Qashqai (J12) IMG 1831.jpg"
   },
+  "omoda-5": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/2023_Omoda_C5_front_view.png/960px-2023_Omoda_C5_front_view.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 432,
+    "sourceTitle": "Omoda C5"
+  },
+  "opel-agila": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Opel_Agila_B_front-2.jpg/960px-Opel_Agila_B_front-2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 455,
+    "sourceTitle": "Opel Agila"
+  },
+  "opel-antara": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Opel_Antara_2.0_CDTI_front_20100516.jpg/960px-Opel_Antara_2.0_CDTI_front_20100516.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 510,
+    "sourceTitle": "Opel Antara"
+  },
+  "opel-astra-f": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Opel_Astra_1.2_Turbo_Ultimate_%28L%29_%E2%80%93_f_13122024.jpg/960px-Opel_Astra_1.2_Turbo_Ultimate_%28L%29_%E2%80%93_f_13122024.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 366,
+    "sourceTitle": "Opel Astra"
+  },
   "opel-astra-g": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Opel_Astra_G_front_20081128.jpg/960px-Opel_Astra_G_front_20081128.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
@@ -988,6 +1720,12 @@
     "width": 720,
     "height": 378,
     "sourceTitle": "File:Opel Astra L 1X7A1907.jpg"
+  },
+  "opel-corsa-b": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Opel_Corsa-e_at_IAA_2019_IMG_0738.jpg/960px-Opel_Corsa-e_at_IAA_2019_IMG_0738.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 445,
+    "sourceTitle": "Opel Corsa"
   },
   "opel-corsa-c": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Opel_Corsa_C_1.2_Elegance_front_20100912.jpg/960px-Opel_Corsa_C_1.2_Elegance_front_20100912.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -1049,6 +1787,18 @@
     "height": 425,
     "sourceTitle": "File:Opel Mokka Elegance 2023 (53460225261).jpg"
   },
+  "opel-omega-b": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Opel_Omega_front_20080118.jpg/960px-Opel_Omega_front_20080118.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 477,
+    "sourceTitle": "Opel Omega"
+  },
+  "opel-vectra-b": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/OPEL_VECTRA_B_SEDAN_China.jpg/960px-OPEL_VECTRA_B_SEDAN_China.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "File:OPEL VECTRA B SEDAN China.jpg"
+  },
   "opel-vectra-c": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Opel_Vectra_C_2.2_Direkt_front.JPG/960px-Opel_Vectra_C_2.2_Direkt_front.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -1067,6 +1817,12 @@
     "height": 540,
     "sourceTitle": "File:Opel Zafira C 2016 facelift at Schaffen Diest (2017).jpg"
   },
+  "peugeot-107": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/2007_Peugeot_107_Urban_1.0_Front.jpg/960px-2007_Peugeot_107_Urban_1.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 421,
+    "sourceTitle": "Peugeot 107"
+  },
   "peugeot-2008-1": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Peugeot_407_%28first_generation%29_%28front%29%2C_Serdang.jpg/960px-Peugeot_407_%28first_generation%29_%28front%29%2C_Serdang.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
@@ -1078,6 +1834,12 @@
     "width": 720,
     "height": 412,
     "sourceTitle": "Peugeot 2008"
+  },
+  "peugeot-206": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/2002_Peugeot_206_LX_1.4_Front.jpg/960px-2002_Peugeot_206_LX_1.4_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 356,
+    "sourceTitle": "Peugeot 206"
   },
   "peugeot-207": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Peugeot_207_75_Forever_%28Facelift%29_%E2%80%93_Frontansicht%2C_5._Mai_2012%2C_Ratingen_%28cropped%29.jpg/960px-Peugeot_207_75_Forever_%28Facelift%29_%E2%80%93_Frontansicht%2C_5._Mai_2012%2C_Ratingen_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1103,6 +1865,12 @@
     "height": 439,
     "sourceTitle": "Peugeot 3008"
   },
+  "peugeot-307": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/2002_Peugeot_307_Rapier_16V_1.6_Front.jpg/960px-2002_Peugeot_307_Rapier_16V_1.6_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 393,
+    "sourceTitle": "Peugeot 307"
+  },
   "peugeot-308-1": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/2022_-_Peugeot_308_III_%28C%29_-_196.jpg/960px-2022_-_Peugeot_308_III_%28C%29_-_196.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
@@ -1121,11 +1889,77 @@
     "height": 364,
     "sourceTitle": "File:Peugeot 308 SW Active Pack (III) – f 08072024.jpg"
   },
+  "peugeot-407": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/2008_Peugeot_407_Sport_HDi_2.0_Front.jpg/960px-2008_Peugeot_407_Sport_HDi_2.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 359,
+    "sourceTitle": "Peugeot 407"
+  },
   "peugeot-508-1": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/PEUGEOT_508_RXH_2015_001.JPG/960px-PEUGEOT_508_RXH_2015_001.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
     "height": 540,
     "sourceTitle": "File:PEUGEOT 508 RXH 2015 001.JPG"
+  },
+  "peugeot-rcz": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Peugeot_RCZ_%28Facelift%29_%E2%80%93_Frontansicht%2C_7._Dezember_2014%2C_Ratingen.jpg/960px-Peugeot_RCZ_%28Facelift%29_%E2%80%93_Frontansicht%2C_7._Dezember_2014%2C_Ratingen.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 336,
+    "sourceTitle": "Peugeot RCZ"
+  },
+  "polestar-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Polestar_2_%E2%80%93_f_02042021.jpg/960px-Polestar_2_%E2%80%93_f_02042021.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 376,
+    "sourceTitle": "Polestar 2"
+  },
+  "porsche-718-cayman": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/2018_Porsche_718_Cayman_S_S-A_2.5_Front.jpg/960px-2018_Porsche_718_Cayman_S_S-A_2.5_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 319,
+    "sourceTitle": "Porsche 718 Boxster and Cayman (982)"
+  },
+  "porsche-911-992": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/2025_Porsche_992_Carrera_convertible_DSC_7026.jpg/960px-2025_Porsche_992_Carrera_convertible_DSC_7026.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 481,
+    "sourceTitle": "Porsche 911 (992)"
+  },
+  "porsche-911-997": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Porsche_997_Turbo_-_Flickr_-_Alexandre_Pr%C3%A9vot_%288%29.jpg/960px-Porsche_997_Turbo_-_Flickr_-_Alexandre_Pr%C3%A9vot_%288%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 451,
+    "sourceTitle": "Porsche 911 (997)"
+  },
+  "porsche-cayenne-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/PORSCHE_CAYENNE_SECOND_GENERATION_China_%2826%29.jpg/960px-PORSCHE_CAYENNE_SECOND_GENERATION_China_%2826%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 471,
+    "sourceTitle": "File:PORSCHE CAYENNE SECOND GENERATION China (26).jpg"
+  },
+  "porsche-cayenne-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Porsche_Cayenne_%28III%2C_Facelift%29_%E2%80%93_f_01012025.jpg/960px-Porsche_Cayenne_%28III%2C_Facelift%29_%E2%80%93_f_01012025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 375,
+    "sourceTitle": "Porsche Cayenne"
+  },
+  "porsche-macan-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Porsche_Macan_4_IMG_2153.jpg/960px-Porsche_Macan_4_IMG_2153.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 479,
+    "sourceTitle": "Porsche Macan"
+  },
+  "porsche-panamera-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Porsche_972_Turbo_E-Hybrid_IMG_0445.jpg/960px-Porsche_972_Turbo_E-Hybrid_IMG_0445.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 479,
+    "sourceTitle": "Porsche Panamera"
+  },
+  "porsche-taycan": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/2020_Porsche_Taycan_4S_79kWh_Front.jpg/960px-2020_Porsche_Taycan_4S_79kWh_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 310,
+    "sourceTitle": "Porsche Taycan"
   },
   "renault-5-e-tech": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/2025_Renault_5_E-Tech_in_Jaune_Pop_nacr%C3%A9%2C_front_left.jpg/960px-2025_Renault_5_E-Tech_in_Jaune_Pop_nacr%C3%A9%2C_front_left.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1157,6 +1991,12 @@
     "height": 407,
     "sourceTitle": "Renault Captur"
   },
+  "renault-clio-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Renault_Clio_%28V%2C_Facelift%29_%E2%80%93_f_02092025.jpg/960px-Renault_Clio_%28V%2C_Facelift%29_%E2%80%93_f_02092025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 409,
+    "sourceTitle": "Renault Clio"
+  },
   "renault-clio-3": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Renault_Clio_III_20090527_front.JPG/960px-Renault_Clio_III_20090527_front.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
@@ -1175,6 +2015,12 @@
     "height": 426,
     "sourceTitle": "File:Renault Clio V 1X7A0392.jpg"
   },
+  "renault-espace-4": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/2015-present_Renault_Espace_Front.jpg/960px-2015-present_Renault_Espace_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 367,
+    "sourceTitle": "Renault Espace"
+  },
   "renault-fluence": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Renault_Fluence_front_20100918.jpg/960px-Renault_Fluence_front_20100918.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -1186,6 +2032,24 @@
     "width": 720,
     "height": 377,
     "sourceTitle": "Renault Kadjar"
+  },
+  "renault-laguna-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/2010_Renaut_Laguna_TomTom_Edition_DCi_2.0_Front.jpg/960px-2010_Renaut_Laguna_TomTom_Edition_DCi_2.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 321,
+    "sourceTitle": "Renault Laguna"
+  },
+  "renault-laguna-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/2010_Renaut_Laguna_TomTom_Edition_DCi_2.0_Front.jpg/960px-2010_Renaut_Laguna_TomTom_Edition_DCi_2.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 321,
+    "sourceTitle": "Renault Laguna"
+  },
+  "renault-megane-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/2017_Renault_Megane_Dynamique_S_NAV_DC_1.5_Front.jpg/960px-2017_Renault_Megane_Dynamique_S_NAV_DC_1.5_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 355,
+    "sourceTitle": "Renault Mégane"
   },
   "renault-megane-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Renault-Megane-IMG_1910.jpg/960px-Renault-Megane-IMG_1910.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -1211,6 +2075,12 @@
     "height": 412,
     "sourceTitle": "Renault Megane E-Tech Electric"
   },
+  "renault-scenic-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/2019_Renault_Grand_Scenic_Iconic_TCE_1.3.jpg/960px-2019_Renault_Grand_Scenic_Iconic_TCE_1.3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 431,
+    "sourceTitle": "Renault Scénic"
+  },
   "renault-scenic-3": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Renault_Sc%C3%A9nic_Dynamique_ENERGY_dCi_130_Start_%26_Stop_%28III%2C_Facelift%29_%E2%80%93_Frontansicht%2C_21._Juli_2012%2C_D%C3%BCsseldorf.jpg/960px-Renault_Sc%C3%A9nic_Dynamique_ENERGY_dCi_130_Start_%26_Stop_%28III%2C_Facelift%29_%E2%80%93_Frontansicht%2C_21._Juli_2012%2C_D%C3%BCsseldorf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
@@ -1222,6 +2092,24 @@
     "width": 720,
     "height": 432,
     "sourceTitle": "Renault Zoe"
+  },
+  "rover-75": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Rover_75.jpg/960px-Rover_75.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 432,
+    "sourceTitle": "Rover 75"
+  },
+  "saab-9-3-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/08-09_Saab_9-3_sedan_.jpg/960px-08-09_Saab_9-3_sedan_.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 388,
+    "sourceTitle": "Saab 9-3"
+  },
+  "seat-altea": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/2007_SEAT_Altea_Reference_TDi_1.9_Front.jpg/960px-2007_SEAT_Altea_Reference_TDi_1.9_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 437,
+    "sourceTitle": "SEAT Altea"
   },
   "seat-arona": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/2018_SEAT_Arona_SE_Technology_TSi_1.0_Front_%281%29.jpg/960px-2018_SEAT_Arona_SE_Technology_TSi_1.0_Front_%281%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1235,6 +2123,12 @@
     "height": 359,
     "sourceTitle": "SEAT Ateca"
   },
+  "seat-ibiza-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/2026_SEAT_Ibiza_FR_6F_Auto_Zuerich_2025_DSC_3262.jpg/960px-2026_SEAT_Ibiza_FR_6F_Auto_Zuerich_2025_DSC_3262.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 444,
+    "sourceTitle": "SEAT Ibiza"
+  },
   "seat-ibiza-4": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/2026_SEAT_Ibiza_FR_6F_Auto_Zuerich_2025_DSC_3262.jpg/960px-2026_SEAT_Ibiza_FR_6F_Auto_Zuerich_2025_DSC_3262.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -1246,6 +2140,12 @@
     "width": 720,
     "height": 444,
     "sourceTitle": "SEAT Ibiza"
+  },
+  "seat-leon-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/2020_SEAT_Leon_FR_TSi_Evo_1.5_Front.jpg/960px-2020_SEAT_Leon_FR_TSi_Evo_1.5_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 352,
+    "sourceTitle": "SEAT León"
   },
   "seat-leon-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/2020_SEAT_Leon_FR_TSi_Evo_1.5_Front.jpg/960px-2020_SEAT_Leon_FR_TSi_Evo_1.5_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1277,6 +2177,12 @@
     "height": 494,
     "sourceTitle": "File:2018 Skoda Fabia facelift.jpg"
   },
+  "skoda-fabia-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Skoda_Fabia%2C_40._ADAC_Stormarn_Rallye%2C_Luetjensee_%2820250405-20250405-TR256981%29.jpg/960px-Skoda_Fabia%2C_40._ADAC_Stormarn_Rallye%2C_Luetjensee_%2820250405-20250405-TR256981%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "File:Skoda Fabia, 40. ADAC Stormarn Rallye, Luetjensee (20250405-20250405-TR256981).jpg"
+  },
   "skoda-fabia-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/%C5%A0koda_Fabia_II_facelift_Shishi_01_2022-05-18.jpg/960px-%C5%A0koda_Fabia_II_facelift_Shishi_01_2022-05-18.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
@@ -1307,6 +2213,12 @@
     "height": 375,
     "sourceTitle": "Škoda Kodiaq"
   },
+  "skoda-octavia-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Skoda_Octavia_IV_liftback_%28cropped%29.jpg/960px-Skoda_Octavia_IV_liftback_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 381,
+    "sourceTitle": "Škoda Octavia"
+  },
   "skoda-octavia-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Skoda_Octavia_Wagon_Mk2_%28Facelift-Silver%29_%E2%80%93_Front.png/960px-Skoda_Octavia_Wagon_Mk2_%28Facelift-Silver%29_%E2%80%93_Front.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
@@ -1325,6 +2237,12 @@
     "height": 381,
     "sourceTitle": "Škoda Octavia"
   },
+  "skoda-octavia-rs": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Skoda_Octavia_IV_liftback_%28cropped%29.jpg/960px-Skoda_Octavia_IV_liftback_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 381,
+    "sourceTitle": "Škoda Octavia"
+  },
   "skoda-rapid": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/2014_Skoda_Rapid_SE_Connect_TSi_1.2_Front.jpg/960px-2014_Skoda_Rapid_SE_Connect_TSi_1.2_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -1336,6 +2254,12 @@
     "width": 720,
     "height": 416,
     "sourceTitle": "Škoda Scala"
+  },
+  "skoda-superb-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/DSC05636_%C5%A0koda_Superb%2C_Bundesheer%2C_Front_Left%2C_2023-10.jpg/960px-DSC05636_%C5%A0koda_Superb%2C_Bundesheer%2C_Front_Left%2C_2023-10.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "File:DSC05636 Škoda Superb, Bundesheer, Front Left, 2023-10.jpg"
   },
   "skoda-superb-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/SkodaSuperbII.jpg/960px-SkodaSuperbII.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -1385,6 +2309,12 @@
     "height": 404,
     "sourceTitle": "Subaru Impreza"
   },
+  "subaru-wrx-sti": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/2022_Subaru_WRX_Sport-Tech_in_World_Rally_Blue_Pearl%2C_Front_Left%2C_06-03-2022.jpg/960px-2022_Subaru_WRX_Sport-Tech_in_World_Rally_Blue_Pearl%2C_Front_Left%2C_06-03-2022.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 411,
+    "sourceTitle": "Subaru WRX"
+  },
   "subaru-xv": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Subaru_Crosstrek_2.0ie_Active_%28III%29_%E2%80%93_f_31052025.jpg/960px-Subaru_Crosstrek_2.0ie_Active_%28III%29_%E2%80%93_f_31052025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -1396,6 +2326,12 @@
     "width": 720,
     "height": 366,
     "sourceTitle": "Suzuki Baleno (2015)"
+  },
+  "suzuki-grand-vitara-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/2018_Suzuki_Vitara_%28LY%29_S_Turbo_wagon_%282018-11-02%29_01.jpg/960px-2018_Suzuki_Vitara_%28LY%29_S_Turbo_wagon_%282018-11-02%29_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 364,
+    "sourceTitle": "Suzuki Vitara"
   },
   "suzuki-ignis": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/2018_Suzuki_Ignis_SZ5_SHVS_Allgrip_1.2_Front.jpg/960px-2018_Suzuki_Ignis_SZ5_SHVS_Allgrip_1.2_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1433,6 +2369,30 @@
     "height": 364,
     "sourceTitle": "Suzuki Vitara"
   },
+  "tesla-model-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Tesla_Model_3_%282023%29_Autofr%C3%BChling_Ulm_IMG_9282.jpg/960px-Tesla_Model_3_%282023%29_Autofr%C3%BChling_Ulm_IMG_9282.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 479,
+    "sourceTitle": "Tesla Model 3"
+  },
+  "tesla-model-s": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Tesla_Model_S_%28Facelift_ab_04-2016%29_%28cropped%29.jpg/960px-Tesla_Model_S_%28Facelift_ab_04-2016%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 357,
+    "sourceTitle": "Tesla Model S"
+  },
+  "tesla-model-x": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/2017_Tesla_Model_X_100D_Front.jpg/960px-2017_Tesla_Model_X_100D_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 364,
+    "sourceTitle": "Tesla Model X"
+  },
+  "tesla-model-y": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Tesla_Model_Y_Premium_%28Facelift%29_%E2%80%93_f_05052026.jpg/960px-Tesla_Model_Y_Premium_%28Facelift%29_%E2%80%93_f_05052026.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 386,
+    "sourceTitle": "Tesla Model Y"
+  },
   "toyota-auris-1": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Toyota_Auris%2C_GIMS_2018%2C_Le_Grand-Saconnex_%281X7A1630%29.jpg/960px-Toyota_Auris%2C_GIMS_2018%2C_Le_Grand-Saconnex_%281X7A1630%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
@@ -1444,6 +2404,12 @@
     "width": 720,
     "height": 364,
     "sourceTitle": "Toyota Auris"
+  },
+  "toyota-avensis-t25": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/2011_Toyota_Avensis_in_Aspen_Grey%2C_front_left%2C_06-06-2025.jpg/960px-2011_Toyota_Avensis_in_Aspen_Grey%2C_front_left%2C_06-06-2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 386,
+    "sourceTitle": "Toyota Avensis"
   },
   "toyota-avensis-t27": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/2011_Toyota_Avensis_in_Aspen_Grey%2C_front_left%2C_06-06-2025.jpg/960px-2011_Toyota_Avensis_in_Aspen_Grey%2C_front_left%2C_06-06-2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1481,17 +2447,53 @@
     "height": 355,
     "sourceTitle": "Toyota Corolla (E210)"
   },
+  "toyota-corolla-e120": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/2003-2004_Toyota_Corolla_%28ZZE122R%29_Conquest_sedan_01.jpg/960px-2003-2004_Toyota_Corolla_%28ZZE122R%29_Conquest_sedan_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 355,
+    "sourceTitle": "Toyota Corolla (E120)"
+  },
   "toyota-corolla-e150": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/2011_Toyota_Corolla_Base_in_Super_White%2C_Front_Left%2C_08-06-2022.jpg/960px-2011_Toyota_Corolla_Base_in_Super_White%2C_Front_Left%2C_08-06-2022.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 400,
     "sourceTitle": "Toyota Corolla (E140)"
   },
+  "toyota-gr-supra": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/2020_Toyota_GR_Supra_%28United_States%29.png/960px-2020_Toyota_GR_Supra_%28United_States%29.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 343,
+    "sourceTitle": "Toyota Supra"
+  },
+  "toyota-gr-yaris": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Toyota_GR_Yaris_%28XP21%29_%E2%80%93_f_03052021.jpg/960px-Toyota_GR_Yaris_%28XP21%29_%E2%80%93_f_03052021.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 386,
+    "sourceTitle": "Toyota GR Yaris"
+  },
+  "toyota-gt86-gr86": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/2022_Toyota_GR86_Premium_in_Halo%2C_Front_Right%2C_04-10-2022.jpg/960px-2022_Toyota_GR86_Premium_in_Halo%2C_Front_Right%2C_04-10-2022.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 479,
+    "sourceTitle": "Toyota 86"
+  },
+  "toyota-prius-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/2nd_Toyota_Prius.jpg/960px-2nd_Toyota_Prius.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 466,
+    "sourceTitle": "Toyota Prius (XW20)"
+  },
   "toyota-prius-3": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/2009_Toyota_Prius_%28ZVW30R%29_liftback_%282011-12-06%29_01.jpg/960px-2009_Toyota_Prius_%28ZVW30R%29_liftback_%282011-12-06%29_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
     "height": 348,
     "sourceTitle": "Toyota Prius (XW30)"
+  },
+  "toyota-rav4-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/2024_Toyota_RAV4_Prime_XSE_Premium_in_Silver_Sky_with_Midnight_Black_roof%2C_front_left.jpg/960px-2024_Toyota_RAV4_Prime_XSE_Premium_in_Silver_Sky_with_Midnight_Black_roof%2C_front_left.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 431,
+    "sourceTitle": "Toyota RAV4"
   },
   "toyota-rav4-4": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/TOYOTA_RAV4_%28XA40%29_China.jpg/960px-TOYOTA_RAV4_%28XA40%29_China.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -1504,6 +2506,12 @@
     "width": 720,
     "height": 576,
     "sourceTitle": "File:(USA-New York) NYC Medallion Cab Toyota RAV4 NY-Taxi-Y202490C 2024-06-15.jpg"
+  },
+  "toyota-yaris-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/2020_Toyota_Yaris_Design_HEV_CVT_1.5_Front.jpg/960px-2020_Toyota_Yaris_Design_HEV_CVT_1.5_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 442,
+    "sourceTitle": "Toyota Yaris"
   },
   "toyota-yaris-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Toyota_Yaris_%28XP90%29_sedan_1X7A1816.jpg/960px-Toyota_Yaris_%28XP90%29_sedan_1X7A1816.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -1534,6 +2542,30 @@
     "width": 720,
     "height": 348,
     "sourceTitle": "Volkswagen Arteon"
+  },
+  "volkswagen-bora": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/2003_Volkswagen_Bora_S_TDi_1.9_Front.jpg/960px-2003_Volkswagen_Bora_S_TDi_1.9_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 368,
+    "sourceTitle": "Volkswagen Bora"
+  },
+  "volkswagen-eos": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/2006_Volkswagen_EOS_Sport_TDi_2.0_Front.jpg/960px-2006_Volkswagen_EOS_Sport_TDi_2.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 343,
+    "sourceTitle": "Volkswagen Eos"
+  },
+  "volkswagen-fox": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Volkswagen_Fox_2015_in_Punta_del_Este_01.JPG/960px-Volkswagen_Fox_2015_in_Punta_del_Este_01.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 480,
+    "sourceTitle": "Volkswagen Fox"
+  },
+  "volkswagen-golf-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/1996-1998_Volkswagen_Golf_%281H%29_CL_5-door_hatchback_03.jpg/960px-1996-1998_Volkswagen_Golf_%281H%29_CL_5-door_hatchback_03.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 406,
+    "sourceTitle": "Volkswagen Golf Mk3"
   },
   "volkswagen-golf-4": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/2003_Volkswagen_Golf_Match_-_1390cc_1.4_%2875PS%29_Petrol_-_Reflex_Silver_-_02-2025%2C_Front.jpg/960px-2003_Volkswagen_Golf_Match_-_1390cc_1.4_%2875PS%29_Petrol_-_Reflex_Silver_-_02-2025%2C_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1577,6 +2609,24 @@
     "height": 383,
     "sourceTitle": "Volkswagen Jetta (A6)"
   },
+  "volkswagen-lupo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/2002_Volkswagen_Lupo_E_1.0_Front_%281%29.jpg/960px-2002_Volkswagen_Lupo_E_1.0_Front_%281%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 408,
+    "sourceTitle": "Volkswagen Lupo"
+  },
+  "volkswagen-new-beetle": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/2002_Volkswagen_New_Beetle_%289C_MY02.5%29_2.0_coupe_%282010-10-01%29_01.jpg/960px-2002_Volkswagen_New_Beetle_%289C_MY02.5%29_2.0_coupe_%282010-10-01%29_01.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 386,
+    "sourceTitle": "Volkswagen New Beetle"
+  },
+  "volkswagen-passat-b5": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/1998_Volkswagen_Passat_S_TDi_1.9_Front.jpg/960px-1998_Volkswagen_Passat_S_TDi_1.9_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 341,
+    "sourceTitle": "Volkswagen Passat (B5)"
+  },
   "volkswagen-passat-b6": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/2010_Volkswagen_Passat_Highline_TDi_140_2.0_Front.jpg/960px-2010_Volkswagen_Passat_Highline_TDi_140_2.0_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -1601,6 +2651,18 @@
     "height": 363,
     "sourceTitle": "Volkswagen Passat (B9)"
   },
+  "volkswagen-passat-cc": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/VW_Passat_CC_2.0_TDI_DSG_Reflexsilber.JPG/960px-VW_Passat_CC_2.0_TDI_DSG_Reflexsilber.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 481,
+    "sourceTitle": "Volkswagen CC"
+  },
+  "volkswagen-phaeton": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/2005_VW_Phaeton.jpg/960px-2005_VW_Phaeton.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 446,
+    "sourceTitle": "Volkswagen Phaeton"
+  },
   "volkswagen-polo-4": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/2005_Volkswagen_Polo_E_1.2_Front.jpg/960px-2005_Volkswagen_Polo_E_1.2_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -1618,6 +2680,18 @@
     "width": 720,
     "height": 380,
     "sourceTitle": "Volkswagen Polo Mk6"
+  },
+  "volkswagen-scirocco-3": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/2015_Volkswagen_Scirocco_GT_BlueMotion_Tech_2.0.jpg/960px-2015_Volkswagen_Scirocco_GT_BlueMotion_Tech_2.0.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 363,
+    "sourceTitle": "Volkswagen Scirocco"
+  },
+  "volkswagen-sharan-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/2018_Volkswagen_Sharan_SEL_BlueMotion_Technology_2.0.jpg/960px-2018_Volkswagen_Sharan_SEL_BlueMotion_Technology_2.0.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 414,
+    "sourceTitle": "Volkswagen Sharan"
   },
   "volkswagen-t-cross": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/VW_T-Cross_Style_%28Facelift%29_%E2%80%93_f_22022025.jpg/960px-VW_T-Cross_Style_%28Facelift%29_%E2%80%93_f_22022025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -1655,6 +2729,18 @@
     "height": 427,
     "sourceTitle": "Volkswagen Tiguan"
   },
+  "volkswagen-touareg-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Volkswagen_Touareg_%282023%29_IMG_2080.jpg/960px-Volkswagen_Touareg_%282023%29_IMG_2080.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 384,
+    "sourceTitle": "Volkswagen Touareg"
+  },
+  "volkswagen-touareg-2": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Volkswagen_Touareg_%282023%29_IMG_2080.jpg/960px-Volkswagen_Touareg_%282023%29_IMG_2080.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 384,
+    "sourceTitle": "Volkswagen Touareg"
+  },
   "volkswagen-touran-1": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/DSC07722_Volkswagen_Crafter_and_Volkswagen_Touran%2C_Wiener_Stadtg%C3%A4rten%2C_2025-07.jpg/960px-DSC07722_Volkswagen_Crafter_and_Volkswagen_Touran%2C_Wiener_Stadtg%C3%A4rten%2C_2025-07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "width": 720,
@@ -1685,6 +2771,12 @@
     "height": 421,
     "sourceTitle": "Volvo S40"
   },
+  "volvo-s60-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Volvo_S60_%283rd_generation%29_IMG_8468.jpg/960px-Volvo_S60_%283rd_generation%29_IMG_8468.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 401,
+    "sourceTitle": "Volvo S60"
+  },
   "volvo-s60-2": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Volvo_S60_%283rd_generation%29_IMG_8468.jpg/960px-Volvo_S60_%283rd_generation%29_IMG_8468.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "width": 720,
@@ -1702,5 +2794,17 @@
     "width": 720,
     "height": 423,
     "sourceTitle": "Volvo XC40"
+  },
+  "volvo-xc90-1": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Volvo_XC90_T8_AWD_Plug-in_Hybrid_Plus_%28II%2C_2._Facelift%29_%E2%80%93_f_03102025.jpg/960px-Volvo_XC90_T8_AWD_Plug-in_Hybrid_Plus_%28II%2C_2._Facelift%29_%E2%80%93_f_03102025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 397,
+    "sourceTitle": "Volvo XC90"
+  },
+  "vw-golf-r": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/2013_Volkswagen_Golf_SE_BlueMotion_Technology_1.4_Front.jpg/960px-2013_Volkswagen_Golf_SE_BlueMotion_Technology_1.4_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 720,
+    "height": 370,
+    "sourceTitle": "Volkswagen Golf Mk7"
   }
 }

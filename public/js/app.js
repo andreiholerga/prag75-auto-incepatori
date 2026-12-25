@@ -333,6 +333,58 @@ function renderCarPhotoHtml(imageUrl, fullName, brand, name) {
   return `<div class="car-photo-fallback" aria-hidden="true"><span>${escapeHtml(brand || '')}</span><strong>${escapeHtml(name || fullName || '')}</strong></div>`;
 }
 
+const P2_TOOLTIP_TEXT =
+  'La electrice/hibride, legea folosește puterea continuă pe 30 de minute din rubrica P.2 a talonului (nu puterea de vârf). Verifică exact CIV-ul!';
+
+export function isContinuousP2Trim(trim) {
+  if (!trim) return false;
+  if (trim.isContinuousP2) return true;
+  const kw = Number(trim.powerKw);
+  const peak = Number(trim.peakKw);
+  return Number.isFinite(kw) && Number.isFinite(peak) && peak > kw + 4;
+}
+
+export function getContinuousP2Info(trim) {
+  const powerKw = Number(trim?.powerKw ?? 0);
+  const talonHp = Number.isFinite(Number(trim?.talonHp))
+    ? Number(trim.talonHp)
+    : Math.round(powerKw * 1.35962);
+  const peakKw = Number.isFinite(Number(trim?.peakKw)) && Number(trim.peakKw) > 0 ? Number(trim.peakKw) : null;
+  const peakHp =
+    Number.isFinite(Number(trim?.peakHp)) && Number(trim.peakHp) > 0
+      ? Number(trim.peakHp)
+      : Number.isFinite(Number(trim?.powerHp)) && Number(trim.powerHp) > 0
+        ? Number(trim.powerHp)
+        : peakKw
+          ? Math.round(peakKw * 1.35962)
+          : talonHp;
+  return { isContinuous: isContinuousP2Trim(trim), powerKw, talonHp, peakKw, peakHp };
+}
+
+export function renderPowerCellHtml(trim) {
+  const info = getContinuousP2Info(trim);
+  if (info.isContinuous) {
+    return `<div class="p2-power-cell">
+      <strong>P.2: ${info.powerKw} kW (${info.talonHp} CP continuu)</strong>
+      <span class="trim-name-sub">vârf ${info.peakHp} CP${info.peakKw ? ` (${info.peakKw} kW)` : ''}</span>
+      <span class="p2-pill" tabindex="0" title="${escapeHtml(P2_TOOLTIP_TEXT)}" data-tooltip="${escapeHtml(P2_TOOLTIP_TEXT)}">EV/Hibrid · P.2 30 min</span>
+    </div>`;
+  }
+  return `<strong>${info.peakHp} CP</strong><br><span class="trim-name-sub">${info.powerKw} kW (P.2)</span>`;
+}
+
+function renderCardTechPowerHtml(primaryTrim, model) {
+  if (primaryTrim && isContinuousP2Trim(primaryTrim)) {
+    const info = getContinuousP2Info(primaryTrim);
+    return `<strong>P.2: ${info.powerKw} kW (${info.talonHp} CP continuu)</strong>
+      <span class="tech-p2-sub">vârf ${info.peakHp} CP</span>
+      <span class="p2-pill p2-pill-sm" tabindex="0" title="${escapeHtml(P2_TOOLTIP_TEXT)}" data-tooltip="${escapeHtml(P2_TOOLTIP_TEXT)}">EV/Hibrid · P.2 30 min</span>`;
+  }
+  const kw = primaryTrim?.powerKw ?? model.minPowerKw ?? '—';
+  const hp = primaryTrim?.powerHp ?? model.minPowerHp ?? '—';
+  return `<strong>${kw} kW · ${hp} CP</strong>`;
+}
+
 function buildModelCardHtml(model) {
   const trimsToShow = (
     model.matchingTrims && model.matchingTrims.length > 0 ? model.matchingTrims : model.trims || []
@@ -364,6 +416,8 @@ function buildModelCardHtml(model) {
   const highlightLine = consVal
     ? `${legalCountPhrase} · de la ${fmtNum(consVal, 1)} ${consUnit}`
     : legalCountPhrase;
+
+  const primaryP2 = primaryTrim && isContinuousP2Trim(primaryTrim) ? getContinuousP2Info(primaryTrim) : null;
 
   const radialMeta = {
     consumption: consVal ?? null,
@@ -397,6 +451,11 @@ function buildModelCardHtml(model) {
       </div>
 
       <p class="model-card-highlight">${escapeHtml(highlightLine)}</p>
+      ${
+        primaryP2
+          ? `<div class="card-p2-note"><span class="p2-pill p2-pill-sm" tabindex="0" title="${escapeHtml(P2_TOOLTIP_TEXT)}" data-tooltip="${escapeHtml(P2_TOOLTIP_TEXT)}">EV/Hibrid · P.2 30 min</span><span class="card-p2-text">P.2: ${primaryP2.powerKw} kW (${primaryP2.talonHp} CP continuu) · vârf ${primaryP2.peakHp} CP</span></div>`
+          : ''
+      }
 
       <div class="model-card-radar">
         <div class="radial-chart-wrap radial-size-compact" data-radial-size="compact" data-radial-label="${escapeHtml(model.fullName)}" data-radial-scores='${escapeHtml(JSON.stringify(model.scores || {}))}' data-radial-meta='${escapeHtml(JSON.stringify(radialMeta))}'></div>
@@ -410,7 +469,7 @@ function buildModelCardHtml(model) {
           </div>
           <div class="tech-spec-cell">
             <span>Putere P.2</span>
-            <strong>${primaryTrim?.powerKw ?? model.minPowerKw} kW · ${primaryTrim?.powerHp ?? model.minPowerHp} CP</strong>
+            ${renderCardTechPowerHtml(primaryTrim, model)}
           </div>
           <div class="tech-spec-cell">
             <span>Greutate</span>
@@ -423,13 +482,14 @@ function buildModelCardHtml(model) {
         </div>
         <div class="tech-trims-list">
           ${trimsToShow
-            .map(
-              (t) => `<div class="mini-trim-row">
-                <span class="mini-trim-name">${escapeHtml(t.name)}</span>
+            .map((t) => {
+              const p2 = isContinuousP2Trim(t) ? getContinuousP2Info(t) : null;
+              return `<div class="mini-trim-row">
+                <span class="mini-trim-name">${escapeHtml(t.name)}${p2 ? ` <span class="mini-trim-p2" title="P.2: ${p2.powerKw} kW (${p2.talonHp} CP continuu), vârf ${p2.peakHp} CP. ${escapeHtml(P2_TOOLTIP_TEXT)}">P.2 ${p2.powerKw} kW</span>` : ''}</span>
                 <span class="mini-trim-ratio">${fmtNum(t.powerToWeight, 4)}</span>
                 ${statusBadgeHtml(t.legalStatus, true)}
-              </div>`
-            )
+              </div>`;
+            })
             .join('')}
         </div>
       </div>
@@ -467,6 +527,10 @@ const PRESET_DEFINITIONS = {
     label: 'Cât mai puternice (dar legale)',
     set: { legal: 'legal', minRatio: '0.064', maxRatio: '0.075', sort: 'ratio_desc' },
     reveal: ['ratio'],
+  },
+  sport_forbidden: {
+    label: 'Doar interzise / Sport (> 0,082)',
+    set: { legal: 'suspended', sort: 'power_desc' },
   },
 };
 
@@ -1328,9 +1392,6 @@ function initModelDetailPage() {
       .map((trim) => {
         const isSelected = activeTrim && trim.id === activeTrim.id;
         const st = trim.legalStatus?.status || 'legal';
-        const powerExtra = trim.peakKw
-          ? ` <span class="trim-name-sub">vârf ${trim.peakKw} kW · P.2 continuu</span>`
-          : '';
         const ccLabel = trim.displacementCc > 0 ? `${fmtNum(trim.displacementCc, 0)} cm³` : 'Electric';
         return `<tr class="trim-row${isSelected ? ' is-active' : ''}" data-trim-id="${escapeHtml(trim.id)}" data-status="${escapeHtml(st)}">
           <td>
@@ -1338,7 +1399,7 @@ function initModelDetailPage() {
             <span class="trim-name-sub">${escapeHtml(trim.fuelLabel)} · ${ccLabel} · ${escapeHtml(trim.transmission)} · ${escapeHtml(trim.euroNorm)}${trim.years ? ` · ${escapeHtml(trim.years)}` : ''}</span>
             ${trim.notes ? `<span class="trim-name-sub trim-note">${escapeHtml(trim.notes)}</span>` : ''}
           </td>
-          <td class="num-cell"><strong>${trim.powerHp} CP</strong><br><span class="trim-name-sub">${trim.powerKw} kW (P.2)</span>${powerExtra}</td>
+          <td class="num-cell">${renderPowerCellHtml(trim)}</td>
           <td class="num-cell">${fmtNum(trim.weightKg, 0)} kg</td>
           <td>
             <div class="num-cell" style="font-weight:700; margin-bottom:4px;">${fmtNum(trim.powerToWeight, 4)} kW/kg</div>

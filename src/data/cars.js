@@ -1,6 +1,6 @@
 /**
  * Prag75 — Catalog auto complet pentru șoferi începători din România (Legea nr. 241/2026)
- * 284 modele distincte (pe generații), 33 mărci, 12 țări, toate cele 7 tipuri de caroserie
+ * 468 modele distincte (pe generații, 1990–2026), 54 mărci, 12 țări, toate cele 7 tipuri de caroserie
  * și toate cele 6 tipuri de propulsie. Toate rapoartele kW/kg, agregatele și fotografiile
  * sunt atașate determinist prin enrichModel().
  */
@@ -11,6 +11,8 @@ import photoMap from './photoMap.json' with { type: 'json' };
 import { MODELS_PART_1 } from './modelsPart1.js';
 import { MODELS_PART_2 } from './modelsPart2.js';
 import { MODELS_PART_3 } from './modelsPart3.js';
+import { MODELS_PART_4 } from './modelsPart4.js';
+import { MODELS_PART_5 } from './modelsPart5.js';
 
 export const BODY_TYPES = [
   {
@@ -86,6 +88,50 @@ export const FUEL_TYPE_MAP = Object.fromEntries(FUEL_TYPES.map((f) => [f.key, f]
 
 const clampScore = (val) => Math.max(1, Math.min(100, Math.round(val)));
 
+/**
+ * Calibrate real-world reliability for legacy Parts 1-3 trims (which originally sat in 76-98)
+ * based on well-documented European/Romanian mechanical reliability data (TÜV/ADAC/mechanics).
+ * Parts 4 and 5 already ship pre-calibrated across 34-95.
+ */
+function recalibrateLegacyReliability(raw, trim) {
+  let rel = trim.scores.reliability;
+  const text = `${raw.slug} ${trim.name} ${trim.code || ''} ${trim.notes || ''}`.toLowerCase();
+
+  // High-risk / notorious engines & wet-belt / timing-chain / oil-burner families
+  if (/puretech|eb2|1\.2 turbo.*(opel|corsa-f|mokka-b|astra-l|crossland)/.test(text) && raw.yearStart <= 2023) {
+    rel -= 34; // Curea distribuție în ulei (PureTech 2014-2022)
+  } else if (/ecoboost/.test(text) && raw.yearStart <= 2019) {
+    rel -= 28; // 1.0 EcoBoost curea în ulei / răcire (2012-2019)
+  } else if (/(1\.4 tsi|1\.2 tsi|caxa|cavd|cbzb)/.test(text) && raw.yearStart <= 2012) {
+    rel -= 26; // EA111 lanț distribuție
+  } else if (/(1\.8 tfsi|2\.0 tfsi|cdaa|cdnb|cdnc)/.test(text) && raw.yearStart <= 2013) {
+    rel -= 30; // EA888 Gen1-2 consum ulei segmenți
+  } else if (/(n47|n43|n14|prince|1\.6 thp|1\.6 vti|ep6)/.test(text)) {
+    rel -= 30; // BMW N47 / MINI Prince / PSA THP
+  } else if (/1\.2 tce|1\.2 dig-t|h5ft/.test(text)) {
+    rel -= 28; // Renault/Nissan 1.2 TCe / DIG-T consum ulei
+  } else if (/twinair|multiair/.test(text)) {
+    rel -= 24; // Fiat/Alfa/Jeep TwinAir / MultiAir
+  } else if (/1\.5 bluehdi|dv5/.test(text) && raw.yearStart <= 2022) {
+    rel -= 22; // PSA 1.5 BlueHDi lanț 7 mm + AdBlue
+  } else if (/insignia-a|opel-vectra|opel-zafira-b|bmw-seria-5-e60|peugeot-207|peugeot-308-1|renault-megane-2|mini-cooper-r56|chevrolet-/.test(raw.slug)) {
+    rel -= 22;
+  } else if (/(alfa-romeo|jeep|fiat|citroen|peugeot|mini|smart)/.test(raw.brandSlug)) {
+    rel -= 14;
+  } else if (/(bmw|audi|mercedes-benz|opel|renault|ford|volvo|nissan)/.test(raw.brandSlug)) {
+    rel -= raw.yearEnd <= 2014 ? 14 : 8;
+  } else if (/(volkswagen|skoda|seat|cupra|dacia)/.test(raw.brandSlug)) {
+    rel -= raw.yearEnd <= 2014 ? 10 : 5;
+  } else if (/(hyundai|kia|byd|mg|kgm)/.test(raw.brandSlug)) {
+    rel -= 4;
+  }
+  // Age penalty for very old SH generations (wear/corrosion)
+  if (raw.yearEnd <= 2010) rel -= 6;
+  else if (raw.yearEnd <= 2015) rel -= 3;
+
+  return clampScore(Math.max(38, rel));
+}
+
 function computeTrimRecommendedScore(scores, status, ratio) {
   let legalSafety = 10;
   if (status === 'legal') {
@@ -102,7 +148,7 @@ function computeTrimRecommendedScore(scores, status, ratio) {
   return clampScore(weighted);
 }
 
-function expandCompactModel(tuple) {
+function expandCompactModel(tuple, isLegacyPart = false) {
   const [
     slug,
     brandSlug,
@@ -138,6 +184,7 @@ function expandCompactModel(tuple) {
     beginnerVerdict,
     pros,
     cons,
+    _isLegacyPart: isLegacyPart,
     trims: compactTrims.map((t) => {
       const [
         idSuffix,
@@ -193,10 +240,12 @@ function expandCompactModel(tuple) {
 }
 
 export const RAW_MODELS = [
-  ...MODELS_PART_1,
-  ...MODELS_PART_2,
-  ...MODELS_PART_3
-].map(expandCompactModel);
+  ...MODELS_PART_1.map((t) => expandCompactModel(t, true)),
+  ...MODELS_PART_2.map((t) => expandCompactModel(t, true)),
+  ...MODELS_PART_3.map((t) => expandCompactModel(t, true)),
+  ...MODELS_PART_4.map((t) => expandCompactModel(t, false)),
+  ...MODELS_PART_5.map((t) => expandCompactModel(t, false))
+];
 
 function enrichModel(raw) {
   const brandInfo = BRAND_MAP[raw.brandSlug];
@@ -208,7 +257,14 @@ function enrichModel(raw) {
     throw new Error(`Unknown bodyType "${raw.bodyType}" on model "${raw.slug}"`);
   }
 
-  const fullName = `${brandInfo.name} ${raw.name}`;
+  // Prevent double brand names like "Renault Renault 5 E-Tech" or "Mazda Mazda3"
+  const normBrand = brandInfo.name.toLowerCase();
+  const normName = raw.name.toLowerCase();
+  const fullName =
+    normName.startsWith(normBrand) || (raw.brandSlug === 'land-rover' && normName.startsWith('range rover'))
+      ? raw.name
+      : `${brandInfo.name} ${raw.name}`;
+
   const avgYear = Math.round((raw.yearStart + raw.yearEnd) / 2);
   const ageYears = Math.max(0, 2026 - raw.yearEnd);
   const photoEntry = photoMap[raw.slug] || null;
@@ -219,23 +275,53 @@ function enrichModel(raw) {
     if (!fuelInfo) {
       throw new Error(`Unknown fuel "${trim.fuel}" on trim "${trim.id}"`);
     }
+
+    const talonHp = Math.round(trim.powerKw * 1.35962);
+    const isContinuousP2 = Boolean(trim.peakKw && trim.peakKw > trim.powerKw + 4);
+    const peakHp = isContinuousP2 ? Math.round(trim.peakKw * 1.35962) : talonHp;
+
+    // Enforce exact kW <-> CP consistency on all pure ICE trims (benzina, diesel, gpl)
+    const normalizedPowerHp = isContinuousP2
+      ? Math.max(trim.powerHp || peakHp, talonHp)
+      : Math.abs((trim.powerHp || 0) - talonHp) > 2
+        ? talonHp
+        : trim.powerHp;
+
     const powerToWeight = +(trim.powerKw / trim.weightKg).toFixed(4);
     const legalStatus = classifyRatio(powerToWeight);
     const consumptionUnit = fuelInfo.unit;
-    const recommended = computeTrimRecommendedScore(trim.scores, legalStatus.status, powerToWeight);
+
+    const calibratedRel = raw._isLegacyPart
+      ? recalibrateLegacyReliability(raw, trim)
+      : clampScore(trim.scores.reliability);
+
+    const calibratedScores = {
+      popularity: clampScore(trim.scores.popularity),
+      reliability: calibratedRel,
+      economy: clampScore(trim.scores.economy),
+      affordability: clampScore(trim.scores.affordability)
+    };
+    const recommended = computeTrimRecommendedScore(calibratedScores, legalStatus.status, powerToWeight);
+
+    let notes = trim.notes || '';
+    if (isContinuousP2 && !/P\.2|continuu|30 min/i.test(notes)) {
+      notes = `${notes} (În talon rubrica P.2: ${trim.powerKw} kW / ${talonHp} CP continuu 30 min; putere vârf ${trim.peakKw} kW / ${normalizedPowerHp} CP.)`.trim();
+    }
 
     return {
       ...trim,
+      powerHp: normalizedPowerHp,
+      talonHp,
+      peakHp: isContinuousP2 ? normalizedPowerHp : talonHp,
+      isContinuousP2,
       fuelLabel: fuelInfo.label,
       consumptionUnit,
       powerToWeight,
       legalStatus,
       isLegal: legalStatus.status === 'legal',
+      notes,
       scores: {
-        popularity: clampScore(trim.scores.popularity),
-        reliability: clampScore(trim.scores.reliability),
-        economy: clampScore(trim.scores.economy),
-        affordability: clampScore(trim.scores.affordability),
+        ...calibratedScores,
         recommended
       }
     };
@@ -252,6 +338,9 @@ function enrichModel(raw) {
   const primaryTrim = [...scoreSource].sort(
     (a, b) => b.scores.recommended - a.scores.recommended || a.avgPriceEur - b.avgPriceEur
   )[0];
+
+  const bestStatus =
+    compliantTrims.length > 0 ? 'legal' : fineOnlyTrims.length > 0 ? 'fine_only' : 'suspended';
 
   const prices = enrichedTrims.map((t) => t.avgPriceEur);
   const compliantPrices = compliantTrims.map((t) => t.avgPriceEur);
@@ -278,13 +367,45 @@ function enrichModel(raw) {
   const minConsumptionPool = liquidAll.length > 0 ? liquidAll : enrichedTrims;
   const minConsumption = Math.min(...minConsumptionPool.map((t) => t.consumption));
 
+  const normalizedPros = [...(raw.pros || [])];
+  if (normalizedPros.length < 2) {
+    if (compliantTrims.length > 0) {
+      normalizedPros.push(`Disponibil cu ${compliantTrims.length} motorizări legale sub pragul de 0,075 kW/kg`);
+    } else if (raw.dimensions?.trunkLiters >= 450) {
+      normalizedPros.push(`Habitaclu generos și portbagaj de ${raw.dimensions.trunkLiters} litri`);
+    } else if (Math.max(...powersHp) >= 300) {
+      normalizedPros.push(`Performanțe dinamice de top (până la ${Math.max(...powersHp)} CP) și șasiu dedicat`);
+    } else {
+      normalizedPros.push(`Design recognoscibil și echipare bogată în segmentul ${bodyInfo.shortLabel}`);
+    }
+  }
+
+  const normalizedCons = [...(raw.cons || [])];
+  if (normalizedCons.length < 2) {
+    if (compliantTrims.length === 0) {
+      normalizedCons.push(
+        bestStatus === 'fine_only'
+          ? 'Niciun motor sub 0,075 kW/kg — toate versiunile intră în zona de amendă sau suspendare'
+          : 'Niciun motor legal pentru începători — risc de suspendare a permisului 90 de zile'
+      );
+    } else if (Math.min(...prices) <= 2500) {
+      normalizedCons.push('Vârstă avansată — necesită verificare atentă la rugină, frâne și direcție');
+    } else {
+      normalizedCons.push('Costuri de asigurare RCA și întreținere mai ridicate decât la modelele de oraș');
+    }
+  }
+
+  const { _isLegacyPart, ...cleanRaw } = raw;
   return {
-    ...raw,
+    ...cleanRaw,
+    pros: normalizedPros,
+    cons: normalizedCons,
     brand: brandInfo.name,
     country: brandInfo.country,
     countryCode: brandInfo.countryCode,
     fullName,
     bodyLabel: bodyInfo.label,
+    bestStatus,
     avgYear,
     ageYears,
     imageUrl,

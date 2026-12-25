@@ -13,6 +13,8 @@ import {
   statusBadgeHtml,
   getCompareItems,
   saveCompareItems,
+  getContinuousP2Info,
+  renderPowerCellHtml,
 } from './app.js';
 
 const SERIES_COLORS = ['#1D4ED8', '#059669', '#EA580C'];
@@ -155,15 +157,19 @@ async function initComparator() {
         } else {
           dropdown.innerHTML = matches
             .slice(0, 14)
-            .map(
-              (t) => `<button type="button" class="compare-dropdown-item" data-pick-id="${escapeHtml(t.id)}">
+            .map((t) => {
+              const p2 = getContinuousP2Info(t);
+              const powerMeta = p2.isContinuous
+                ? `P.2 ${p2.powerKw} kW (${p2.talonHp} CP cont. · vârf ${p2.peakHp} CP)`
+                : `${p2.peakHp} CP (${p2.powerKw} kW)`;
+              return `<button type="button" class="compare-dropdown-item" data-pick-id="${escapeHtml(t.id)}">
                 <span>
                   <strong>${escapeHtml(t.fullName)}</strong> ${escapeHtml(t.name)}
-                  <span class="compare-dropdown-meta">${escapeHtml(t.fuelLabel)} · ${t.powerHp} CP (${t.powerKw} kW) · ${fmtPrice(t.avgPriceEur)}</span>
+                  <span class="compare-dropdown-meta">${escapeHtml(t.fuelLabel)} · ${powerMeta} · ${fmtPrice(t.avgPriceEur)}</span>
                 </span>
                 ${statusBadgeHtml(t.legalStatus, true)}
-              </button>`
-            )
+              </button>`;
+            })
             .join('');
 
           dropdown.querySelectorAll('[data-pick-id]').forEach((pickBtn) => {
@@ -320,8 +326,8 @@ async function initComparator() {
                   .join('')}
               </tr>
               <tr>
-                <td><strong>Putere motor</strong></td>
-                ${items.map((it) => `<td class="num-cell">${it.trim.powerHp} CP (${it.trim.powerKw} kW)</td>`).join('')}
+                <td><strong>Putere motor (P.2)</strong></td>
+                ${items.map((it) => `<td class="num-cell">${renderPowerCellHtml(it.trim)}</td>`).join('')}
               </tr>
               <tr>
                 <td><strong>Greutate proprie (CIV)</strong></td>

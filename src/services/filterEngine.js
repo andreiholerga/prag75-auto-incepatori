@@ -52,6 +52,12 @@ export const PRESETS = Object.freeze({
     description: 'Aproape de limita legală, fără risc de amendă',
     params: { legal: 'legal', minRatio: 0.064, maxRatio: 0.075, sort: 'ratio_desc' },
   },
+  sport_forbidden: {
+    id: 'sport_forbidden',
+    label: 'Doar interzise / Sport (> 0,082)',
+    description: 'Modele sport și puternice peste pragul de suspendare permis',
+    params: { legal: 'suspended', sort: 'power_desc' },
+  },
 });
 
 // Backwards-compatibility aliases so older shared links keep working seamlessly
@@ -107,7 +113,7 @@ function parsePositiveInt(value, fallback, min = 1, max = 1000) {
 
 export function effectiveConsumption(trim) {
   const val = Number(trim?.consumption);
-  if (!Number.isFinite(val)) return 99;
+  if (!Number.isFinite(val) || val <= 0) return 99;
   if (trim?.consumptionUnit === 'kWh/100km' || trim?.fuel === 'electric') {
     // Equivalent petrol consumption (~1 kWh ≈ 0.18 l cost-equivalent)
     return +(val * 0.18).toFixed(2);
@@ -116,53 +122,62 @@ export function effectiveConsumption(trim) {
 }
 
 function getTrimPowerHp(trim) {
-  if (Number.isFinite(Number(trim?.powerHp))) return Number(trim.powerHp);
-  if (Number.isFinite(Number(trim?.powerKw))) return Math.round(Number(trim.powerKw) * 1.35962);
+  const hp = Number(trim?.powerHp);
+  if (Number.isFinite(hp) && hp > 0) return hp;
+  const talonHp = Number(trim?.talonHp);
+  if (Number.isFinite(talonHp) && talonHp > 0) return talonHp;
+  const kw = Number(trim?.powerKw);
+  if (Number.isFinite(kw) && kw > 0) return Math.round(kw * 1.35962);
   return 0;
+}
+
+function safeNum(val, fallback) {
+  const n = Number(val);
+  return Number.isFinite(n) ? n : fallback;
 }
 
 /**
  * Sort trims array cleanly without mutating the input.
  */
 export function sortTrims(trims, sortBy = 'recommended') {
-  const list = [...(trims || [])];
+  const list = [...(trims || [])].filter(Boolean);
   list.sort((a, b) => {
     switch (sortBy) {
       case 'popular':
         return (
-          (b.scores?.popularity ?? 0) - (a.scores?.popularity ?? 0) ||
-          (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0)
+          safeNum(b.scores?.popularity, 0) - safeNum(a.scores?.popularity, 0) ||
+          safeNum(b.scores?.recommended, 0) - safeNum(a.scores?.recommended, 0)
         );
       case 'reliable':
         return (
-          (b.scores?.reliability ?? 0) - (a.scores?.reliability ?? 0) ||
-          (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0)
+          safeNum(b.scores?.reliability, 0) - safeNum(a.scores?.reliability, 0) ||
+          safeNum(b.scores?.recommended, 0) - safeNum(a.scores?.recommended, 0)
         );
       case 'consumption':
         return (
           effectiveConsumption(a) - effectiveConsumption(b) ||
-          (b.scores?.economy ?? 0) - (a.scores?.economy ?? 0)
+          safeNum(b.scores?.economy, 0) - safeNum(a.scores?.economy, 0)
         );
       case 'price_asc':
-        return (a.avgPriceEur ?? 999999) - (b.avgPriceEur ?? 999999);
+        return safeNum(a.avgPriceEur, 9999999) - safeNum(b.avgPriceEur, 9999999);
       case 'price_desc':
-        return (b.avgPriceEur ?? 0) - (a.avgPriceEur ?? 0);
+        return safeNum(b.avgPriceEur, 0) - safeNum(a.avgPriceEur, 0);
       case 'year_desc':
         return (
-          (b.yearEnd ?? 0) - (a.yearEnd ?? 0) ||
-          (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0)
+          safeNum(b.yearEnd, 0) - safeNum(a.yearEnd, 0) ||
+          safeNum(b.scores?.recommended, 0) - safeNum(a.scores?.recommended, 0)
         );
       case 'ratio_asc':
-        return (a.powerToWeight ?? 9) - (b.powerToWeight ?? 9);
+        return safeNum(a.powerToWeight, 9) - safeNum(b.powerToWeight, 9);
       case 'ratio_desc':
-        return (b.powerToWeight ?? 0) - (a.powerToWeight ?? 0);
+        return safeNum(b.powerToWeight, 0) - safeNum(a.powerToWeight, 0);
       case 'power_desc':
-        return getTrimPowerHp(b) - getTrimPowerHp(a) || (b.powerKw ?? 0) - (a.powerKw ?? 0);
+        return getTrimPowerHp(b) - getTrimPowerHp(a) || safeNum(b.powerKw, 0) - safeNum(a.powerKw, 0);
       case 'recommended':
       default:
         return (
-          (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0) ||
-          (b.scores?.reliability ?? 0) - (a.scores?.reliability ?? 0)
+          safeNum(b.scores?.recommended, 0) - safeNum(a.scores?.recommended, 0) ||
+          safeNum(b.scores?.reliability, 0) - safeNum(a.scores?.reliability, 0)
         );
     }
   });
@@ -234,6 +249,7 @@ export function parseFilterQuery(rawQuery = {}, { defaultLegal = 'legal' } = {})
 }
 
 function trimMatchesFilters(trim, model, filters, modelTextMatched) {
+  if (!trim) return false;
   const status = trim.legalStatus?.status || 'legal';
   if (filters.legal !== 'all' && status !== filters.legal) {
     return false;
@@ -256,30 +272,35 @@ function trimMatchesFilters(trim, model, filters, modelTextMatched) {
     if (!matchedEuro) return false;
   }
 
-  if (filters.minPrice !== null && trim.avgPriceEur < filters.minPrice) return false;
-  if (filters.maxPrice !== null && trim.avgPriceEur > filters.maxPrice) return false;
+  const price = Number(trim.avgPriceEur);
+  if (filters.minPrice !== null && (!Number.isFinite(price) || price < filters.minPrice)) return false;
+  if (filters.maxPrice !== null && (!Number.isFinite(price) || price > filters.maxPrice)) return false;
 
-  if (filters.minCc !== null && trim.displacementCc < filters.minCc) return false;
-  if (filters.maxCc !== null && trim.displacementCc > filters.maxCc) return false;
+  const cc = Number(trim.displacementCc);
+  if (filters.minCc !== null && (!Number.isFinite(cc) || cc < filters.minCc)) return false;
+  if (filters.maxCc !== null && (!Number.isFinite(cc) || cc > filters.maxCc)) return false;
 
-  if (filters.minWeight !== null && trim.weightKg < filters.minWeight) return false;
-  if (filters.maxWeight !== null && trim.weightKg > filters.maxWeight) return false;
+  const weight = Number(trim.weightKg);
+  if (filters.minWeight !== null && (!Number.isFinite(weight) || weight < filters.minWeight)) return false;
+  if (filters.maxWeight !== null && (!Number.isFinite(weight) || weight > filters.maxWeight)) return false;
 
-  if (filters.minPowerKw !== null && trim.powerKw < filters.minPowerKw) return false;
-  if (filters.maxPowerKw !== null && trim.powerKw > filters.maxPowerKw) return false;
+  const kw = Number(trim.powerKw);
+  if (filters.minPowerKw !== null && (!Number.isFinite(kw) || kw < filters.minPowerKw)) return false;
+  if (filters.maxPowerKw !== null && (!Number.isFinite(kw) || kw > filters.maxPowerKw)) return false;
 
   const hp = getTrimPowerHp(trim);
   if (filters.minPowerHp !== null && hp < filters.minPowerHp) return false;
   if (filters.maxPowerHp !== null && hp > filters.maxPowerHp) return false;
 
-  if (filters.minRatio !== null && trim.powerToWeight < filters.minRatio) return false;
-  if (filters.maxRatio !== null && trim.powerToWeight > filters.maxRatio) return false;
+  const ratio = Number(trim.powerToWeight);
+  if (filters.minRatio !== null && (!Number.isFinite(ratio) || ratio < filters.minRatio)) return false;
+  if (filters.maxRatio !== null && (!Number.isFinite(ratio) || ratio > filters.maxRatio)) return false;
 
   const cons = effectiveConsumption(trim);
   if (filters.minConsumption !== null && cons < filters.minConsumption) return false;
   if (filters.maxConsumption !== null && cons > filters.maxConsumption) return false;
 
-  const rel = trim.scores?.reliability ?? 0;
+  const rel = safeNum(trim.scores?.reliability, 0);
   if (filters.minReliability !== null && rel < filters.minReliability) return false;
   if (filters.maxReliability !== null && rel > filters.maxReliability) return false;
 
@@ -315,44 +336,51 @@ function modelMatchesModelLevelFilters(model, filters) {
   }
 
   // Year range overlap check: model production span [yearStart..yearEnd] overlaps [minYear..maxYear]
-  if (filters.minYear !== null && (model.yearEnd ?? 9999) < filters.minYear) return false;
-  if (filters.maxYear !== null && (model.yearStart ?? 0) > filters.maxYear) return false;
+  if (filters.minYear !== null && safeNum(model.yearEnd, 9999) < filters.minYear) return false;
+  if (filters.maxYear !== null && safeNum(model.yearStart, 0) > filters.maxYear) return false;
 
   const dims = model.dimensions || {};
-  if (filters.minLength !== null && (dims.lengthMm ?? 0) < filters.minLength) return false;
-  if (filters.maxLength !== null && (dims.lengthMm ?? 99999) > filters.maxLength) return false;
-  if (filters.maxWidth !== null && (dims.widthMm ?? 99999) > filters.maxWidth) return false;
-  if (filters.maxHeight !== null && (dims.heightMm ?? 99999) > filters.maxHeight) return false;
+  if (filters.minLength !== null && safeNum(dims.lengthMm, 0) < filters.minLength) return false;
+  if (filters.maxLength !== null && safeNum(dims.lengthMm, 99999) > filters.maxLength) return false;
+  if (filters.maxWidth !== null && safeNum(dims.widthMm, 99999) > filters.maxWidth) return false;
+  if (filters.maxHeight !== null && safeNum(dims.heightMm, 99999) > filters.maxHeight) return false;
 
   return true;
 }
 
 function getModelSortValue(entry, sortBy) {
-  const best = entry.bestMatchingTrim || entry.matchingTrims[0] || entry.trims[0];
+  const trims = entry.matchingTrims && entry.matchingTrims.length > 0
+    ? entry.matchingTrims
+    : entry.trims || [];
+  const best = entry.bestMatchingTrim || trims[0] || null;
+  if (trims.length === 0) {
+    return sortBy === 'price_asc' ? 9999999 : sortBy === 'consumption' ? 99 : sortBy === 'ratio_asc' ? 9 : 0;
+  }
+
   switch (sortBy) {
     case 'popular':
-      return entry.scores?.popularity ?? best?.scores?.popularity ?? 0;
+      return safeNum(entry.scores?.popularity, safeNum(best?.scores?.popularity, 0));
     case 'reliable':
-      return Math.max(...entry.matchingTrims.map((t) => t.scores?.reliability ?? 0));
+      return Math.max(...trims.map((t) => safeNum(t.scores?.reliability, 0)));
     case 'consumption':
-      return Math.min(...entry.matchingTrims.map((t) => effectiveConsumption(t)));
+      return Math.min(...trims.map((t) => effectiveConsumption(t)));
     case 'price_asc':
-      return Math.min(...entry.matchingTrims.map((t) => t.avgPriceEur ?? 999999));
+      return Math.min(...trims.map((t) => safeNum(t.avgPriceEur, 9999999)));
     case 'price_desc':
-      return Math.max(...entry.matchingTrims.map((t) => t.avgPriceEur ?? 0));
+      return Math.max(...trims.map((t) => safeNum(t.avgPriceEur, 0)));
     case 'year_desc':
-      return (entry.yearEnd ?? 0) * 100 + (entry.yearStart ?? 0) * 0.01;
+      return safeNum(entry.yearEnd, 0) * 100 + safeNum(entry.yearStart, 0) * 0.01;
     case 'ratio_asc':
-      return Math.min(...entry.matchingTrims.map((t) => t.powerToWeight ?? 9));
+      return Math.min(...trims.map((t) => safeNum(t.powerToWeight, 9)));
     case 'ratio_desc':
-      return Math.max(...entry.matchingTrims.map((t) => t.powerToWeight ?? 0));
+      return Math.max(...trims.map((t) => safeNum(t.powerToWeight, 0)));
     case 'power_desc':
-      return Math.max(...entry.matchingTrims.map((t) => getTrimPowerHp(t)));
+      return Math.max(...trims.map((t) => getTrimPowerHp(t)));
     case 'recommended':
     default:
       return Math.max(
-        entry.scores?.recommended ?? 0,
-        ...entry.matchingTrims.map((t) => t.scores?.recommended ?? 0)
+        safeNum(entry.scores?.recommended, 0),
+        ...trims.map((t) => safeNum(t.scores?.recommended, 0))
       );
   }
 }

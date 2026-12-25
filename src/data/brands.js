@@ -1,6 +1,6 @@
 /**
- * Prag75 — Catalog mărci auto și țări de origine (33 mărci, 12 țări)
- * Acoperă piața reală din România (mașini second-hand și modele noi 2025–2026).
+ * Prag75 — Catalog mărci auto și țări de origine (54 mărci, 12 țări)
+ * Acoperă întreaga piață din România: mașini vechi, accesibile, de volum, premium, electrice și sport/exotice.
  */
 
 export const BRANDS = [
@@ -333,6 +333,216 @@ export const BRANDS = [
     segment: 'SUV / Accesibil',
     description:
       'Fostul SsangYong, foarte popular în România datorită SUV-urilor Tivoli și Korando cu garanție mare și raport excelent preț/dotări.'
+  },
+  {
+    slug: 'porsche',
+    name: 'Porsche',
+    country: 'Germania',
+    countryCode: 'DE',
+    founded: 1931,
+    segment: 'Sport / Lux',
+    description:
+      'Marcă germană de referință pentru mașini sport și SUV-uri de performanță. Aproape toate modelele depășesc clar limita de 0,075 kW/kg pentru începători.'
+  },
+  {
+    slug: 'tesla',
+    name: 'Tesla',
+    country: 'SUA',
+    countryCode: 'US',
+    founded: 2003,
+    segment: 'Electric / Premium',
+    description:
+      'Liderul mașinilor electrice din România (Model 3, Model Y). Atenție la rubrica P.2 din talon: puterea continuă pe 30 de minute este mult mai mică decât puterea de vârf, dar majoritatea versiunilor rămân peste prag.'
+  },
+  {
+    slug: 'land-rover',
+    name: 'Land Rover',
+    country: 'Marea Britanie',
+    countryCode: 'GB',
+    founded: 1948,
+    segment: 'SUV / Premium',
+    description:
+      'SUV-uri britanice cu capacități off-road și imagine premium. Versiunile diesel de bază de pe Freelander 2, Evoque și Discovery Sport pot intra legal datorită masei mari, dar costurile de întreținere sunt ridicate.'
+  },
+  {
+    slug: 'jaguar',
+    name: 'Jaguar',
+    country: 'Marea Britanie',
+    countryCode: 'GB',
+    founded: 1922,
+    segment: 'Premium / Sport',
+    description:
+      'Berline și SUV-uri britanice cu design elegant. Motoarele 2.0 diesel de intrare de pe XE, XF și E-Pace sunt aproape de prag, însă întreținerea și motoarele Ingenium necesită atenție sporită.'
+  },
+  {
+    slug: 'maserati',
+    name: 'Maserati',
+    country: 'Italia',
+    countryCode: 'IT',
+    founded: 1914,
+    segment: 'Lux / Sport',
+    description:
+      'Marcă italiană de lux cu motoare puternice V6 și V8. Toate modelele depășesc pragul legal pentru șoferii începători și implică costuri mari de exploatare.'
+  },
+  {
+    slug: 'ferrari',
+    name: 'Ferrari',
+    country: 'Italia',
+    countryCode: 'IT',
+    founded: 1939,
+    segment: 'Supercar / Exotic',
+    description:
+      'Simbolul supercarurilor italiene. Nicio versiune nu este legală pentru începători — raportul putere/masă depășește de 4–6 ori limita admisă de Legea 241/2026.'
+  },
+  {
+    slug: 'lamborghini',
+    name: 'Lamborghini',
+    country: 'Italia',
+    countryCode: 'IT',
+    founded: 1963,
+    segment: 'Supercar / Exotic',
+    description:
+      'Supercaruri și SUV-uri extreme din Sant’Agata Bolognese. Complet interzise șoferilor începători din cauza raportului masiv putere/greutate.'
+  },
+  {
+    slug: 'aston-martin',
+    name: 'Aston Martin',
+    country: 'Marea Britanie',
+    countryCode: 'GB',
+    founded: 1913,
+    segment: 'Lux / GT',
+    description:
+      'Grand Tourere și SUV-uri britanice de lux cu motoare V8 și V12. Toate versiunile depășesc categoric limita legală pentru începători.'
+  },
+  {
+    slug: 'bentley',
+    name: 'Bentley',
+    country: 'Marea Britanie',
+    countryCode: 'GB',
+    founded: 1919,
+    segment: 'Ultra-Lux',
+    description:
+      'Limuzine, coupé-uri și SUV-uri ultra-luxoase. În ciuda masei de peste 2,3 tone, motoarele V8 și W12 depășesc cu mult pragul de 0,075 kW/kg.'
+  },
+  {
+    slug: 'dodge',
+    name: 'Dodge',
+    country: 'SUA',
+    countryCode: 'US',
+    founded: 1900,
+    segment: 'American / Muscle',
+    description:
+      'Cunoscut în România atât prin modelele accesibile vechi (Caliber, Journey), cât și prin muscle car-urile Challenger și Charger care depășesc masiv limita.'
+  },
+  {
+    slug: 'chrysler',
+    name: 'Chrysler',
+    country: 'SUA',
+    countryCode: 'US',
+    founded: 1925,
+    segment: 'American / SH',
+    description:
+      'Marcă americană prezentă pe piața SH din România prin modele precum 300C, PT Cruiser și Voyager, cu motoare diesel și benzină mari.'
+  },
+  {
+    slug: 'lancia',
+    name: 'Lancia',
+    country: 'Italia',
+    countryCode: 'IT',
+    founded: 1906,
+    segment: 'Urban / Stil SH',
+    description:
+      'Marcă italiană cu mecanică Fiat. Ypsilon și Delta au motoare mici și economice pe piața second-hand, majoritatea legale pentru începători.'
+  },
+  {
+    slug: 'saab',
+    name: 'Saab',
+    country: 'Suedia',
+    countryCode: 'SE',
+    founded: 1945,
+    segment: 'Clasic / SH',
+    description:
+      'Marcă suedeză dispărută, dar apreciată de pasionați. 9-3 și 9-5 au motoare diesel 1.9 TiD și benzină turbo, cu piese specifice mai greu de găsit.'
+  },
+  {
+    slug: 'daewoo',
+    name: 'Daewoo',
+    country: 'Coreea de Sud',
+    countryCode: 'KR',
+    founded: 1967,
+    segment: 'Ultra-Buget / SH',
+    description:
+      'Fostă marcă fabricată și la Craiova (Matiz, Cielo, Nubira, Tico). Extrem de ieftine la achiziție și 100% legale, dar afectate sever de vârstă, rugină și siguranță slabă.'
+  },
+  {
+    slug: 'ds',
+    name: 'DS Automobiles',
+    country: 'Franța',
+    countryCode: 'FR',
+    founded: 2014,
+    segment: 'Premium / Design',
+    description:
+      'Divizia premium a grupului Stellantis (fost Citroën DS). DS 3, DS 4 și DS 7 au versiuni diesel BlueHDi legale, dar versiunile 1.2 PureTech necesită verificarea curelei în ulei.'
+  },
+  {
+    slug: 'polestar',
+    name: 'Polestar',
+    country: 'Suedia',
+    countryCode: 'SE',
+    founded: 2017,
+    segment: 'Electric / Premium',
+    description:
+      'Marcă electrică scandinavă desprinsă din Volvo. Polestar 2 are versiuni cu putere continuă P.2 în talon aproape de limita legală.'
+  },
+  {
+    slug: 'infiniti',
+    name: 'Infiniti',
+    country: 'Japonia',
+    countryCode: 'JP',
+    founded: 1989,
+    segment: 'Premium / SH',
+    description:
+      'Divizia de lux Nissan, retrasă din Europa. Q30 și Q50 cu motoare 1.5d/2.2d de origine Mercedes pot intra legal, dar piesele de caroserie sunt scumpe.'
+  },
+  {
+    slug: 'omoda',
+    name: 'Omoda',
+    country: 'China',
+    countryCode: 'CN',
+    founded: 2022,
+    segment: 'SUV / Nou',
+    description:
+      'Marcă nouă din grupul Chery intrată recent pe piața din România cu SUV-uri moderne (Omoda 5 benzină și electric), garanție extinsă și preț competitiv.'
+  },
+  {
+    slug: 'chery',
+    name: 'Chery',
+    country: 'China',
+    countryCode: 'CN',
+    founded: 1997,
+    segment: 'SUV / Accesibil',
+    description:
+      'Unul dintre cei mai mari constructori chinezi, prezent în Europa cu gama Tiggo (benzină și plug-in hybrid) la prețuri accesibile.'
+  },
+  {
+    slug: 'abarth',
+    name: 'Abarth',
+    country: 'Italia',
+    countryCode: 'IT',
+    founded: 1949,
+    segment: 'Hot Hatch / Sport',
+    description:
+      'Divizia sportivă a lui Fiat. Modelele 595 și 695 sunt foarte ușoare (~1.035 kg) și puternice (145–180 CP), depășind clar limita pentru începători.'
+  },
+  {
+    slug: 'rover',
+    name: 'Rover',
+    country: 'Marea Britanie',
+    countryCode: 'GB',
+    founded: 1904,
+    segment: 'Clasic / Ultra-Buget SH',
+    description:
+      'Marcă britanică istorică ieșită din producție în 2005 (Rover 25, 45, 75). Încă prezentă ocazional pe piața SH din România la prețuri mici, dar cu fiabilitate și piese problematice.'
   }
 ];
 

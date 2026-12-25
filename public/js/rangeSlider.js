@@ -335,19 +335,23 @@ function setupDualSlider(container) {
     const rawMin = minInput.value.trim();
     const rawMax = maxInput.value.trim();
     const fmtVal = (v) => (dec > 0 ? Number(v).toFixed(dec) : String(Math.round(v)));
+    const allowAboveMax = parseNum(maxInput.dataset.allowAboveSlider, absMax);
+    const effectiveMaxCap = Math.max(absMax, allowAboveMax);
 
     if (rawMin !== '') {
-      const clampedMin = snapToStep(parseNum(rawMin, absMin), absMin, absMax, step);
-      state.curMin = clampedMin;
+      const clampedMin = snapToStep(parseNum(rawMin, absMin), absMin, effectiveMaxCap, step);
+      state.curMin = Math.min(absMax, clampedMin);
       minInput.value = isClose(clampedMin, absMin, step) ? '' : fmtVal(clampedMin);
     } else {
       state.curMin = absMin;
     }
 
     if (rawMax !== '') {
-      const clampedMax = snapToStep(parseNum(rawMax, absMax), absMin, absMax, step);
-      state.curMax = clampedMax;
-      maxInput.value = isClose(clampedMax, absMax, step) ? '' : fmtVal(clampedMax);
+      const parsedMax = parseNum(rawMax, absMax);
+      const clampedMax = snapToStep(parsedMax, absMin, effectiveMaxCap, step);
+      state.curMax = Math.min(absMax, clampedMax);
+      const isAtDefaultTrackMax = effectiveMaxCap === absMax && isClose(clampedMax, absMax, step);
+      maxInput.value = isAtDefaultTrackMax ? '' : fmtVal(clampedMax);
     } else {
       state.curMax = absMax;
     }

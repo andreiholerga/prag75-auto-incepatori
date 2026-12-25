@@ -166,7 +166,7 @@ const METRICS = {
     formatTick: (v) => String(Math.round(v)),
     formatValue: (v, m) =>
       m && m.yearStart && m.yearEnd ? `${m.yearStart}–${m.yearEnd}` : String(Math.round(v)),
-    hardMin: 1998,
+    hardMin: 1989,
     hardMax: 2027.5,
     minSpan: 3,
     padRatio: 0.07,
@@ -179,7 +179,7 @@ const METRICS = {
     accessor: (m) => toFinite(m.scores?.recommended),
     formatTick: (v) => String(Math.round(v)),
     formatValue: (v) => `${Math.round(v)}/100`,
-    hardMin: 25,
+    hardMin: 20,
     hardMax: 102,
     minSpan: 8,
     padRatio: 0.08,
@@ -205,7 +205,7 @@ const METRICS = {
     accessor: (m) => toFinite(m.minRatio),
     formatTick: (v) => fmtRo(v, 3),
     formatValue: (v) => `${fmtRo(v, 4)} kW/kg`,
-    hardMin: 0.025,
+    hardMin: 0.012,
     minSpan: 0.008,
     padRatio: 0.1,
     referenceLine: {
@@ -300,14 +300,14 @@ const COLOR_SCHEMES = {
   era: {
     label: 'Generație',
     categories: [
-      { key: 'era_old', label: '2004–2012', fill: '#64748B', stroke: '#475569' },
-      { key: 'era_mid', label: '2013–2018', fill: '#0284C7', stroke: '#0369A1' },
-      { key: 'era_new', label: '2019–2026', fill: '#059669', stroke: '#047857' },
+      { key: 'era_old', label: '1990–2008', fill: '#64748B', stroke: '#475569' },
+      { key: 'era_mid', label: '2009–2017', fill: '#0284C7', stroke: '#0369A1' },
+      { key: 'era_new', label: '2018–2026', fill: '#059669', stroke: '#047857' },
     ],
     getKey(m) {
       const y = METRICS.year.accessor(m) ?? 2016;
-      if (y <= 2012) return 'era_old';
-      if (y <= 2018) return 'era_mid';
+      if (y <= 2008) return 'era_old';
+      if (y <= 2017) return 'era_mid';
       return 'era_new';
     },
   },
@@ -731,9 +731,14 @@ class CarMapExplorer {
     if (this.els.size) this.els.size.value = preset.size;
     if (this.els.color) this.els.color.value = preset.color;
 
+    // On "Preț vs Limită legală", show ALL models (green, amber, red) around the 0.075 kW/kg line
+    if (presetKey === 'power' && this.els.onlyLegal && this.els.onlyLegal.type === 'checkbox') {
+      this.els.onlyLegal.checked = false;
+    }
+
     this.syncPresetButtons();
-    this.renderLegend();
     this.onMetricChange();
+    this.renderLegend();
   }
 
   detectMatchingPreset() {
@@ -801,7 +806,7 @@ class CarMapExplorer {
         const price = toFinite(m.avgPriceEur) ?? toFinite(m.minPriceEur);
         if (price !== null && price > f.maxPrice) return false;
       }
-      if (f.minYear !== null && f.minYear > 1990) {
+      if (f.minYear !== null && f.minYear >= 1990) {
         if (m.yearEnd < f.minYear) return false;
       }
       if (f.fuel && !m.fuels.includes(f.fuel)) return false;
@@ -912,8 +917,8 @@ class CarMapExplorer {
 
   getPlotBox() {
     const narrow = this.width < 560;
-    const left = narrow ? 54 : 74;
-    const right = narrow ? 16 : 24;
+    const left = narrow ? 56 : 76;
+    const right = narrow ? 24 : 32;
     const top = 24;
     const bottom = narrow ? 48 : 54;
     const pw = Math.max(120, this.width - left - right);
@@ -2206,6 +2211,14 @@ class CarMapExplorer {
             <strong class="map-stat-value map-stat-ratio-${escapeHtml(status)}">${escapeHtml(ratioStr)}</strong>
           </div>
         </div>
+        ${
+          model.primaryIsContinuousP2 && model.primaryPowerKw
+            ? `<div class="map-preview-p2">
+                <span class="p2-pill p2-pill-sm" tabindex="0" title="La electrice/hibride, legea folosește puterea continuă pe 30 de minute din rubrica P.2 a talonului (nu puterea de vârf). Verifică exact CIV-ul!" data-tooltip="La electrice/hibride, legea folosește puterea continuă pe 30 de minute din rubrica P.2 a talonului (nu puterea de vârf). Verifică exact CIV-ul!">EV/Hibrid · P.2 30 min</span>
+                <span>P.2: ${escapeHtml(model.primaryPowerKw)} kW (${escapeHtml(model.primaryTalonHp || Math.round(model.primaryPowerKw * 1.35962))} CP continuu) · vârf ${escapeHtml(model.primaryPeakHp || model.primaryPowerHp)} CP</span>
+              </div>`
+            : ''
+        }
 
         <div class="map-preview-radial" id="map-preview-radial"></div>
 

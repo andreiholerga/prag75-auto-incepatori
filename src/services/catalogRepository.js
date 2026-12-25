@@ -181,6 +181,32 @@ export function getSimilarCompliantTrims({ ratio = 0.065, weightKg = null, limit
 
 let cachedMapDataset = null;
 
+function isTrimContinuousP2(trim) {
+  if (!trim) return false;
+  if (trim.isContinuousP2) return true;
+  const kw = Number(trim.powerKw);
+  const peak = Number(trim.peakKw);
+  return Number.isFinite(kw) && Number.isFinite(peak) && peak > kw + 4;
+}
+
+function safeRange(values, fallbackMin, fallbackMax, decimals = null) {
+  const valid = (values || []).filter((v) => Number.isFinite(v));
+  if (valid.length === 0) {
+    return { min: fallbackMin, max: fallbackMax };
+  }
+  let min = valid[0];
+  let max = valid[0];
+  for (let i = 1; i < valid.length; i++) {
+    if (valid[i] < min) min = valid[i];
+    if (valid[i] > max) max = valid[i];
+  }
+  if (decimals !== null) {
+    min = +min.toFixed(decimals);
+    max = +max.toFixed(decimals);
+  }
+  return { min, max };
+}
+
 /**
  * Lightweight dataset of ALL models optimized for the Interactive "Harta Mașinilor" (/harta & /api/map).
  */
@@ -196,11 +222,12 @@ export function getMapDataset() {
     const primaryTrim = sortedLegal[0] || sortedAll[0] || null;
 
     const bestStatus =
-      legalTrims.length > 0
+      model.bestStatus ||
+      (legalTrims.length > 0
         ? 'legal'
         : fineOnlyTrims.length > 0
           ? 'fine_only'
-          : 'suspended';
+          : 'suspended');
 
     const consumptionPool = legalTrims.length > 0 ? legalTrims : trims;
     const bestConsTrim = consumptionPool.reduce(
@@ -209,18 +236,54 @@ export function getMapDataset() {
       null
     );
 
-    const bestConsumption = bestConsTrim
-      ? +effectiveConsumption(bestConsTrim).toFixed(1)
-      : Number(model.bestCompliantConsumption ?? model.minConsumption ?? 6);
+    const bestConsRaw = bestConsTrim ? effectiveConsumption(bestConsTrim) : null;
+    const bestConsumption = Number.isFinite(bestConsRaw) && bestConsRaw < 99
+      ? +bestConsRaw.toFixed(1)
+      : Number.isFinite(Number(model.bestCompliantConsumption))
+        ? Number(model.bestCompliantConsumption)
+        : Number.isFinite(Number(model.minConsumption))
+          ? Number(model.minConsumption)
+          : 6;
 
     const maxLegalHp =
       legalTrims.length > 0
-        ? Math.max(...legalTrims.map((t) => t.powerHp || Math.round((t.powerKw || 0) * 1.35962)))
+        ? Math.max(
+            ...legalTrims.map(
+              (t) =>
+                Number(t.powerHp) ||
+                Number(t.talonHp) ||
+                Math.round((Number(t.powerKw) || 0) * 1.35962)
+            )
+          )
         : null;
 
     const avgYear =
       model.avgYear ??
       Math.round(((model.yearStart || 2018) + (model.yearEnd || 2022)) / 2);
+
+    const primaryPowerKw = Number.isFinite(Number(primaryTrim?.powerKw))
+      ? Number(primaryTrim.powerKw)
+      : null;
+    const primaryPowerHp = Number.isFinite(Number(primaryTrim?.powerHp))
+      ? Number(primaryTrim.powerHp)
+      : primaryPowerKw !== null
+        ? Math.round(primaryPowerKw * 1.35962)
+        : null;
+    const primaryTalonHp = Number.isFinite(Number(primaryTrim?.talonHp))
+      ? Number(primaryTrim.talonHp)
+      : primaryPowerKw !== null
+        ? Math.round(primaryPowerKw * 1.35962)
+        : null;
+    const primaryPeakKw = Number.isFinite(Number(primaryTrim?.peakKw))
+      ? Number(primaryTrim.peakKw)
+      : null;
+    const primaryPeakHp = Number.isFinite(Number(primaryTrim?.peakHp))
+      ? Number(primaryTrim.peakHp)
+      : primaryPeakKw !== null
+        ? Math.round(primaryPeakKw * 1.35962)
+        : primaryPowerHp;
+    const primaryIsContinuousP2 = isTrimContinuousP2(primaryTrim);
+    const hasContinuousP2 = trims.some((t) => isTrimContinuousP2(t));
 
     return {
       slug: model.slug,
@@ -236,16 +299,16 @@ export function getMapDataset() {
       yearEnd: model.yearEnd,
       avgYear,
       imageUrl: model.imageUrl || null,
-      minPriceEur: model.minPriceEur,
-      avgPriceEur: model.avgPriceEur,
+      minPriceEur: model.minPriceEur ?? primaryTrim?.avgPriceEur ?? null,
+      avgPriceEur: model.avgPriceEur ?? primaryTrim?.avgPriceEur ?? null,
       bestConsumption,
       rawConsumption: bestConsTrim?.consumption ?? bestConsumption,
       consumptionUnit: bestConsTrim?.consumptionUnit || 'l/100km',
-      minRatio: model.minRatio,
-      maxRatio: model.maxRatio,
+      minRatio: model.minRatio ?? primaryTrim?.powerToWeight ?? null,
+      maxRatio: model.maxRatio ?? primaryTrim?.powerToWeight ?? null,
       maxLegalHp,
-      minPowerHp: model.minPowerHp,
-      maxPowerHp: model.maxPowerHp,
+      minPowerHp: model.minPowerHp ?? primaryPowerHp,
+      maxPowerHp: model.maxPowerHp ?? primaryPeakHp ?? primaryPowerHp,
       lengthMm: model.dimensions?.lengthMm ?? null,
       weightKg: primaryTrim?.weightKg ?? model.minWeightKg ?? null,
       trunkLiters: model.dimensions?.trunkLiters ?? null,
@@ -266,6 +329,13 @@ export function getMapDataset() {
       },
       primaryTrimId: primaryTrim?.id || null,
       primaryTrimName: primaryTrim?.name || null,
+      primaryPowerKw,
+      primaryPowerHp,
+      primaryTalonHp,
+      primaryPeakKw,
+      primaryPeakHp,
+      primaryIsContinuousP2,
+      hasContinuousP2,
     };
   });
 
@@ -283,27 +353,52 @@ export function getCatalogStats() {
   const suspendedTrims = trims.filter((t) => t.legalStatus?.status === 'suspended');
   const compliantModels = CAR_MODELS.filter((m) => (m.compliantTrimsCount ?? 0) > 0);
 
-  const prices = trims.map((t) => t.avgPriceEur).filter(Number.isFinite);
-  const ccs = trims.map((t) => t.displacementCc).filter((v) => Number.isFinite(v) && v > 0);
-  const weights = trims.map((t) => t.weightKg).filter(Number.isFinite);
-  const powers = trims.map((t) => t.powerKw).filter(Number.isFinite);
+  const prices = trims.map((t) => Number(t.avgPriceEur)).filter((v) => Number.isFinite(v) && v > 0);
+  const ccs = trims.map((t) => Number(t.displacementCc)).filter((v) => Number.isFinite(v) && v > 0);
+  const weights = trims.map((t) => Number(t.weightKg)).filter((v) => Number.isFinite(v) && v > 0);
+  const powersKw = trims.map((t) => Number(t.powerKw)).filter((v) => Number.isFinite(v) && v > 0);
   const powersHp = trims
-    .map((t) => t.powerHp ?? Math.round((t.powerKw || 0) * 1.35962))
-    .filter(Number.isFinite);
-  const ratios = trims.map((t) => t.powerToWeight).filter(Number.isFinite);
+    .map((t) => {
+      const hp = Number(t.powerHp);
+      if (Number.isFinite(hp) && hp > 0) return hp;
+      const kw = Number(t.powerKw);
+      return Number.isFinite(kw) && kw > 0 ? Math.round(kw * 1.35962) : NaN;
+    })
+    .filter((v) => Number.isFinite(v) && v > 0);
+  const ratios = trims.map((t) => Number(t.powerToWeight)).filter((v) => Number.isFinite(v) && v > 0);
   const consumptions = trims
     .map((t) => effectiveConsumption(t))
-    .filter((v) => Number.isFinite(v) && v < 50);
-  const reliabilities = trims.map((t) => t.scores?.reliability).filter(Number.isFinite);
-  const yearsStart = CAR_MODELS.map((m) => m.yearStart).filter(Number.isFinite);
-  const yearsEnd = CAR_MODELS.map((m) => m.yearEnd).filter(Number.isFinite);
-  const lengths = CAR_MODELS.map((m) => m.dimensions?.lengthMm).filter(Number.isFinite);
-  const widths = CAR_MODELS.map((m) => m.dimensions?.widthMm).filter(Number.isFinite);
-  const heights = CAR_MODELS.map((m) => m.dimensions?.heightMm).filter(Number.isFinite);
+    .filter((v) => Number.isFinite(v) && v > 0 && v < 50);
+  const reliabilities = [
+    ...trims.map((t) => Number(t.scores?.reliability)),
+    ...CAR_MODELS.map((m) => Number(m.scores?.reliability)),
+  ].filter((v) => Number.isFinite(v) && v > 0);
+  const yearsStart = CAR_MODELS.map((m) => Number(m.yearStart)).filter((v) => Number.isFinite(v) && v > 1900);
+  const yearsEnd = CAR_MODELS.map((m) => Number(m.yearEnd)).filter((v) => Number.isFinite(v) && v > 1900);
+  const lengths = CAR_MODELS.map((m) => Number(m.dimensions?.lengthMm)).filter((v) => Number.isFinite(v) && v > 0);
+  const widths = CAR_MODELS.map((m) => Number(m.dimensions?.widthMm)).filter((v) => Number.isFinite(v) && v > 0);
+  const heights = CAR_MODELS.map((m) => Number(m.dimensions?.heightMm)).filter((v) => Number.isFinite(v) && v > 0);
+
+  const priceRange = safeRange(prices, 900, 240000);
+  const yearRange = {
+    min: safeRange(yearsStart, 1990, 2026).min,
+    max: safeRange(yearsEnd, 1990, 2026).max,
+  };
+  const ccRange = safeRange(ccs, 600, 6000);
+  const weightRange = safeRange(weights, 750, 2600);
+  const powerKwRange = safeRange(powersKw, 25, 550);
+  const powerHpRange = safeRange(powersHp, 40, 750);
+  const ratioRange = safeRange(ratios, 0.02, 0.35, 4);
+  const consumptionRange = safeRange(consumptions, 1.5, 16.0, 1);
+  const reliabilityRange = safeRange(reliabilities, 35, 97);
+  const lengthRange = safeRange(lengths, 2600, 5200);
+  const widthRange = safeRange(widths, 1450, 2100);
+  const heightRange = safeRange(heights, 1200, 2000);
 
   cachedStats = {
     totalModels: CAR_MODELS.length,
     compliantModelsCount: compliantModels.length,
+    nonCompliantModelsCount: CAR_MODELS.length - compliantModels.length,
     totalTrims: trims.length,
     compliantTrimsCount: compliantTrims.length,
     fineOnlyTrimsCount: fineOnlyTrims.length,
@@ -313,27 +408,35 @@ export function getCatalogStats() {
     bodyTypesCount: BODY_TYPES.length,
     fuelTypesCount: FUEL_TYPES.length,
     ranges: {
-      price: { min: Math.min(...prices), max: Math.max(...prices) },
-      year: {
-        min: yearsStart.length ? Math.min(...yearsStart) : 2004,
-        max: yearsEnd.length ? Math.max(...yearsEnd) : 2026,
-      },
-      displacementCc: { min: Math.min(...ccs), max: Math.max(...ccs) },
-      weightKg: { min: Math.min(...weights), max: Math.max(...weights) },
-      powerKw: { min: Math.min(...powers), max: Math.max(...powers) },
-      powerHp: { min: Math.min(...powersHp), max: Math.max(...powersHp) },
-      ratio: { min: Math.min(...ratios), max: Math.max(...ratios) },
-      consumption: {
-        min: consumptions.length ? +Math.min(...consumptions).toFixed(1) : 2.0,
-        max: consumptions.length ? +Math.max(...consumptions).toFixed(1) : 12.0,
-      },
-      reliability: {
-        min: reliabilities.length ? Math.min(...reliabilities) : 50,
-        max: reliabilities.length ? Math.max(...reliabilities) : 99,
-      },
-      lengthMm: { min: Math.min(...lengths), max: Math.max(...lengths) },
-      widthMm: { min: Math.min(...widths), max: Math.max(...widths) },
-      heightMm: { min: Math.min(...heights), max: Math.max(...heights) },
+      price: priceRange,
+      year: yearRange,
+      displacementCc: ccRange,
+      weightKg: weightRange,
+      powerKw: powerKwRange,
+      powerHp: powerHpRange,
+      ratio: ratioRange,
+      consumption: consumptionRange,
+      reliability: reliabilityRange,
+      lengthMm: lengthRange,
+      widthMm: widthRange,
+      heightMm: heightRange,
+      // Flat convenience bounds for wide-spectrum dynamic controls & API consumers
+      minPrice: priceRange.min,
+      maxPrice: priceRange.max,
+      minYear: yearRange.min,
+      maxYear: yearRange.max,
+      minReliability: reliabilityRange.min,
+      maxReliability: reliabilityRange.max,
+      minPowerHp: powerHpRange.min,
+      maxPowerHp: powerHpRange.max,
+      minRatio: ratioRange.min,
+      maxRatio: ratioRange.max,
+      minWeight: weightRange.min,
+      maxWeight: weightRange.max,
+      minCc: ccRange.min,
+      maxCc: ccRange.max,
+      minLength: lengthRange.min,
+      maxLength: lengthRange.max,
     },
   };
 

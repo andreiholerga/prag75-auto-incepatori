@@ -30,6 +30,7 @@ import {
   getFuelTypeBySlug,
   getSimilarCompliantModels,
   getSimilarCompliantTrims,
+  getMapDataset,
   getCatalogStats,
   getMetaPayload,
 } from './src/services/catalogRepository.js';
@@ -47,6 +48,7 @@ import {
   buildCanonical,
   buildHomeMeta,
   buildCatalogMeta,
+  buildMapMeta,
   buildModelMeta,
   buildBrandMeta,
   buildBodyMeta,
@@ -60,6 +62,7 @@ import { renderLayout, escapeHtml } from './src/views/layout.js';
 import {
   renderHomePage,
   renderCatalogPage,
+  renderMapPage,
   renderModelDetailPage,
   renderCalculatorPage,
   renderComparePage,
@@ -96,7 +99,10 @@ app.use(
 // Helper: Compute detailed legal calculation payload
 function computeTalonCalculation(rawKw, rawWeight) {
   const powerKw = Math.max(1, Math.min(1000, Number(String(rawKw ?? 74).replace(',', '.')) || 74));
-  const weightKg = Math.max(300, Math.min(5000, Number(String(rawWeight ?? 1152).replace(',', '.')) || 1152));
+  const weightKg = Math.max(
+    300,
+    Math.min(5000, Number(String(rawWeight ?? 1152).replace(',', '.')) || 1152)
+  );
   const ratio = +(powerKw / weightKg).toFixed(4);
   const kwPerTonne = +(ratio * 1000).toFixed(1);
   const hpPerTonne = +(ratio * 1359.62).toFixed(1);
@@ -140,10 +146,11 @@ function resolveCompareTrims(idsParam) {
   const trims = requestedIds.map((id) => getTrimById(id)).filter(Boolean);
   if (trims.length > 0) return trims;
 
-  // Iconic defaults: Dacia Sandero ECO-G, VW Golf VII 1.6 TDI, Toyota Yaris Hybrid
   const all = getAllTrims().filter((t) => t.legalStatus?.status === 'legal');
   const preferredPatterns = [
-    (t) => t.modelSlug.includes('sandero') && (t.fuel === 'gpl' || t.name.toLowerCase().includes('eco-g')),
+    (t) =>
+      t.modelSlug.includes('sandero') &&
+      (t.fuel === 'gpl' || t.name.toLowerCase().includes('eco-g')),
     (t) => t.modelSlug.includes('golf') && (t.fuel === 'diesel' || t.name.includes('1.6 TDI')),
     (t) => t.modelSlug.includes('yaris') && t.fuel === 'hibrid',
   ];
@@ -158,7 +165,6 @@ function resolveCompareTrims(idsParam) {
     }
   }
 
-  // Fallback fill to 3 distinct models
   for (const t of sortTrims(all, 'recommended')) {
     if (picked.length >= 3) break;
     if (!usedModels.has(t.modelSlug)) {
@@ -221,6 +227,14 @@ app.get('/api/meta', (_req, res) => {
   res.json({
     ...getMetaPayload(),
     defaultFuelPrices: DEFAULT_FUEL_PRICES,
+  });
+});
+
+app.get('/api/map', (_req, res) => {
+  const models = getMapDataset();
+  res.json({
+    total: models.length,
+    models,
   });
 });
 
@@ -307,6 +321,7 @@ app.get('/sitemap.xml', (req, res) => {
   const urls = [
     { loc: '/', priority: '1.0', changefreq: 'weekly' },
     { loc: '/masini', priority: '0.95', changefreq: 'weekly' },
+    { loc: '/harta', priority: '0.9', changefreq: 'weekly' },
     { loc: '/calculator', priority: '0.9', changefreq: 'monthly' },
     { loc: '/comparatie', priority: '0.85', changefreq: 'monthly' },
     { loc: '/lege', priority: '0.9', changefreq: 'monthly' },
@@ -356,24 +371,26 @@ ${urls
 app.get('/', (req, res) => {
   const baseUrl = getBaseUrl(req);
   const stats = getCatalogStats();
-  const filtered = filterAndSortCatalog(getAllModels(), { legal: 'legal', sort: 'recommended' });
-  const topModels = filtered.models.slice(0, 6);
+  const filtered = filterAndSortCatalog(
+    getAllModels(),
+    { legal: 'legal', sort: 'recommended', pageSize: 8 },
+    { defaultLegal: 'legal' }
+  );
+  const topModels = filtered.models.slice(0, 8);
 
   const brandsWithCounts = BRANDS.map((b) => {
     const brandModels = getModelsByBrand(b.slug);
     const compliantTrimsCount = brandModels.reduce((sum, m) => sum + (m.compliantTrimsCount || 0), 0);
     return { ...b, modelsCount: brandModels.length, compliantTrimsCount };
-  }).filter((b) => b.modelsCount > 0);
+  })
+    .filter((b) => b.modelsCount > 0)
+    .sort((a, b) => b.modelsCount - a.modelsCount || b.compliantTrimsCount - a.compliantTrimsCount);
 
-  const initialCalc = computeTalonCalculation(74, 1152);
   const meta = buildHomeMeta(baseUrl, stats);
   const content = renderHomePage({
     stats,
     topModels,
     brands: brandsWithCounts,
-    bodyTypes: BODY_TYPES,
-    fuelTypes: FUEL_TYPES,
-    initialCalc,
   });
 
   res.send(
@@ -382,7 +399,6 @@ app.get('/', (req, res) => {
       activeNav: 'home',
       bodyClass: 'page-home',
       content,
-      extraScripts: ['/js/calculator.js'],
     })
   );
 });
@@ -409,6 +425,33 @@ app.get('/masini', (req, res) => {
       activeNav: 'catalog',
       bodyClass: 'page-catalog',
       content,
+      extraScripts: ['/js/rangeSlider.js'],
+    })
+  );
+});
+
+app.get('/harta', (req, res) => {
+  const baseUrl = getBaseUrl(req);
+  const stats = getCatalogStats();
+  const mapModels = getMapDataset();
+  const seoMeta = buildMapMeta(baseUrl, stats);
+  const content = renderMapPage({
+    stats,
+    bodyTypes: BODY_TYPES,
+    fuelTypes: FUEL_TYPES,
+  });
+
+  res.send(
+    renderLayout({
+      meta: seoMeta,
+      activeNav: 'map',
+      bodyClass: 'page-map',
+      content,
+      extraScripts: ['/js/carMap.js'],
+      inlineData: {
+        page: 'map',
+        models: mapModels,
+      },
     })
   );
 });
@@ -486,11 +529,11 @@ app.get('/marca/:brandSlug', (req, res) => {
   const categoryIntro = `
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
       <div style="max-width:68ch;">
-        <div class="section-kicker">${escapeHtml(brand.country)} · Fondată în ${brand.founded} · ${escapeHtml(brand.segment)}</div>
+        <div class="eyebrow-text">${escapeHtml(brand.country)} · Fondată în ${brand.founded} · ${escapeHtml(brand.segment)}</div>
         <p style="margin-top:6px;">${escapeHtml(brand.description)}</p>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <span class="badge badge-legal">${compliantTrims} motorizări legale</span>
+        <span class="badge badge-legal">${compliantTrims} motoare legale</span>
         <span class="badge badge-neutral">${totalTrims} total analizate</span>
       </div>
     </div>`;
@@ -499,10 +542,10 @@ app.get('/marca/:brandSlug', (req, res) => {
     result,
     meta: catalogMeta,
     pageTitle: `Mașini ${brand.name} pentru șoferi începători`,
-    pageSubtitle: `Verifică toate modelele ${brand.name} și vezi care motorizări respectă pragul de 0,075 kW/kg din Legea nr. 241/2026.`,
+    pageSubtitle: `Toate modelele ${brand.name} din catalog și motoarele care se încadrează sub limita legală.`,
     breadcrumbs: [
       { name: 'Acasă', url: '/' },
-      { name: 'Catalog Mașini', url: '/masini' },
+      { name: 'Mașini', url: '/masini' },
       { name: brand.name },
     ],
     basePath: `/marca/${brand.slug}`,
@@ -516,6 +559,7 @@ app.get('/marca/:brandSlug', (req, res) => {
       activeNav: 'catalog',
       bodyClass: 'page-catalog page-brand',
       content,
+      extraScripts: ['/js/rangeSlider.js'],
     })
   );
 });
@@ -543,13 +587,13 @@ app.get('/caroserie/:bodySlug', (req, res) => {
   const content = renderCatalogPage({
     result,
     meta: catalogMeta,
-    pageTitle: `Mașini ${label} pentru șoferi începători (≤ 0,075 kW/kg)`,
+    pageTitle: `Mașini ${label} legale pentru începători`,
     pageSubtitle:
       bodyObj.description ||
-      `Modele ${label} populare în România, filtrate după raportul putere/masă, consum și preț mediu.`,
+      `Modele ${label} populare în România, filtrate după buget, consum, fiabilitate și limita legală.`,
     breadcrumbs: [
       { name: 'Acasă', url: '/' },
-      { name: 'Catalog Mașini', url: '/masini' },
+      { name: 'Mașini', url: '/masini' },
       { name: label },
     ],
     basePath: `/caroserie/${slug}`,
@@ -562,6 +606,7 @@ app.get('/caroserie/:bodySlug', (req, res) => {
       activeNav: 'catalog',
       bodyClass: 'page-catalog page-body',
       content,
+      extraScripts: ['/js/rangeSlider.js'],
     })
   );
 });
@@ -589,13 +634,13 @@ app.get('/combustibil/:fuelSlug', (req, res) => {
   const content = renderCatalogPage({
     result,
     meta: catalogMeta,
-    pageTitle: `Mașini ${label} legale pentru începători (≤ 0,075 kW/kg)`,
+    pageTitle: `Mașini ${label} pentru șoferi începători`,
     pageSubtitle:
       fuelObj.description ||
-      `Motorizări ${label} verificate conform Legii nr. 241/2026, cu consum real și estimare impozit 2026.`,
+      `Motorizări ${label} legale pentru începători, cu consum real și estimare de cost anual.`,
     breadcrumbs: [
       { name: 'Acasă', url: '/' },
-      { name: 'Catalog Mașini', url: '/masini' },
+      { name: 'Mașini', url: '/masini' },
       { name: label },
     ],
     basePath: `/combustibil/${slug}`,
@@ -608,6 +653,7 @@ app.get('/combustibil/:fuelSlug', (req, res) => {
       activeNav: 'catalog',
       bodyClass: 'page-catalog page-fuel',
       content,
+      extraScripts: ['/js/rangeSlider.js'],
     })
   );
 });

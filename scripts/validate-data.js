@@ -1,5 +1,5 @@
 /**
- * Prag75 — Script de validare a integrității datelor auto și legislative
+ * Prag75 — Script de validare a integrității datelor auto, fotografiilor și legislației
  * Rulează cu: node /home/antigravity/scripts/validate-data.js
  */
 
@@ -61,8 +61,8 @@ check(classifyRatio(0.0821).status === 'suspended', '0.0821 trebuie să fie susp
 check(classifyRatio(0.11).status === 'suspended', '0.1100 trebuie să fie suspended');
 
 // 2. Validare brands.js
-check(Array.isArray(BRANDS) && BRANDS.length >= 22, `BRANDS trebuie să aibă cel puțin 22 mărci (are ${BRANDS.length})`);
-check(COUNTRIES.length === 11, `COUNTRIES trebuie să aibă 11 țări (are ${COUNTRIES.length})`);
+check(Array.isArray(BRANDS) && BRANDS.length >= 32, `BRANDS trebuie să aibă cel puțin 32 mărci (are ${BRANDS.length})`);
+check(COUNTRIES.length >= 12, `COUNTRIES trebuie să aibă cel puțin 12 țări (are ${COUNTRIES.length})`);
 
 const brandSlugs = new Set();
 for (const brand of BRANDS) {
@@ -79,7 +79,7 @@ for (const brand of BRANDS) {
 check(BODY_TYPES.length === 7, `BODY_TYPES trebuie să aibă 7 tipuri (are ${BODY_TYPES.length})`);
 check(FUEL_TYPES.length === 6, `FUEL_TYPES trebuie să aibă 6 combustibili (are ${FUEL_TYPES.length})`);
 check(CAR_MODELS.length === RAW_MODELS.length, 'CAR_MODELS și RAW_MODELS trebuie să aibă aceeași lungime');
-check(CAR_MODELS.length >= 34, `Trebuie cel puțin 34 modele (avem ${CAR_MODELS.length})`);
+check(CAR_MODELS.length >= 230, `Trebuie cel puțin 230 modele (avem ${CAR_MODELS.length})`);
 
 const modelSlugs = new Set();
 const trimIds = new Set();
@@ -92,6 +92,8 @@ const fuelCounts = {};
 const fuelCompliantCounts = {};
 const countryCounts = {};
 const brandModelCounts = {};
+let modelsWithPhotos = 0;
+const uniquePhotoUrls = new Set();
 
 for (const model of CAR_MODELS) {
   check(!modelSlugs.has(model.slug), `Slug model duplicat: ${model.slug}`);
@@ -100,6 +102,18 @@ for (const model of CAR_MODELS) {
 
   check(Boolean(BRAND_MAP[model.brandSlug]), `brandSlug invalid pe ${model.slug}: ${model.brandSlug}`);
   check(Boolean(BODY_TYPE_MAP[model.bodyType]), `bodyType invalid pe ${model.slug}: ${model.bodyType}`);
+  check(Number.isInteger(model.yearStart) && Number.isInteger(model.yearEnd) && model.yearEnd >= model.yearStart, `Ani invalizi pe ${model.slug}`);
+  check(Number.isInteger(model.avgYear) && model.avgYear >= model.yearStart && model.avgYear <= model.yearEnd, `avgYear invalid pe ${model.slug}`);
+  check(Number.isInteger(model.ageYears) && model.ageYears >= 0, `ageYears invalid pe ${model.slug}`);
+
+  if (model.imageUrl) {
+    check(
+      model.imageUrl.startsWith('https://') && model.imageUrl.includes('wikimedia.org') && !/\.svg(\?|$)/i.test(model.imageUrl),
+      `URL foto invalid pe ${model.slug}: ${model.imageUrl}`
+    );
+    modelsWithPhotos += 1;
+    uniquePhotoUrls.add(model.imageUrl);
+  }
 
   const d = model.dimensions;
   check(
@@ -111,13 +125,13 @@ for (const model of CAR_MODELS) {
       Number.isInteger(d.heightMm) &&
       d.heightMm > 1200 &&
       Number.isInteger(d.wheelbaseMm) &&
-      d.wheelbaseMm > 2000 &&
+      d.wheelbaseMm > 1800 &&
       Number.isInteger(d.trunkLiters) &&
       d.trunkLiters >= 150,
     `Dimensiuni invalide pe ${model.slug}`
   );
 
-  check(Array.isArray(model.trims) && model.trims.length >= 2, `Modelul ${model.slug} trebuie să aibă cel puțin 2 motorizări`);
+  check(Array.isArray(model.trims) && model.trims.length >= 1, `Modelul ${model.slug} trebuie să aibă cel puțin 1 motorizare`);
   check(model.summary && model.beginnerVerdict, `Lipsă descriere pe ${model.slug}`);
   check(Array.isArray(model.pros) && model.pros.length >= 2, `Lipsă pros pe ${model.slug}`);
   check(Array.isArray(model.cons) && model.cons.length >= 2, `Lipsă cons pe ${model.slug}`);
@@ -140,7 +154,7 @@ for (const model of CAR_MODELS) {
 
     check(Boolean(FUEL_TYPE_MAP[trim.fuel]), `Fuel invalid pe ${trim.id}: ${trim.fuel}`);
     check(trim.powerKw > 0 && trim.weightKg > 500, `Putere/masă invalidă pe ${trim.id}`);
-    check(trim.powerHp > 0 && trim.avgPriceEur >= 3000, `CP/preț invalid pe ${trim.id}`);
+    check(trim.powerHp > 0 && trim.avgPriceEur >= 1500, `CP/preț invalid pe ${trim.id}`);
     check(trim.transmissionType === 'manuala' || trim.transmissionType === 'automata', `transmissionType invalid pe ${trim.id}`);
 
     const expectedRatio = +(trim.powerKw / trim.weightKg).toFixed(4);
@@ -168,6 +182,12 @@ for (const model of CAR_MODELS) {
   }
 }
 
+const photoCoveragePct = (modelsWithPhotos / CAR_MODELS.length) * 100;
+check(
+  photoCoveragePct >= 98,
+  `Acoperire foto insuficientă: ${modelsWithPhotos}/${CAR_MODELS.length} (${photoCoveragePct.toFixed(1)}% < 98%)`
+);
+
 check(ALL_TRIMS.length === trimIds.size, `ALL_TRIMS (${ALL_TRIMS.length}) nu corespunde cu totalul trim-urilor (${trimIds.size})`);
 
 // Verificare acoperire completă caroserii, combustibili, țări, mărci
@@ -185,11 +205,12 @@ for (const br of BRANDS) {
 }
 
 console.log('═══════════════════════════════════════════════════════════');
-console.log('  PRAG75 — RAPORT VALIDARE CATALOG & LEGISLAȚIE');
+console.log('  PRAG75 v2 — RAPORT VALIDARE CATALOG, POZE & LEGISLAȚIE');
 console.log('═══════════════════════════════════════════════════════════');
 console.log(`Modele totale:      ${CAR_MODELS.length}`);
 console.log(`Motorizări totale:  ${ALL_TRIMS.length}`);
 console.log(`Mărci / Țări:       ${BRANDS.length} mărci din ${COUNTRIES.length} țări`);
+console.log(`Acoperire poze:     ${modelsWithPhotos}/${CAR_MODELS.length} (${photoCoveragePct.toFixed(1)}%) · ${uniquePhotoUrls.size} unice`);
 console.log('───────────────────────────────────────────────────────────');
 console.log('Distribuție legală (Legea nr. 241/2026):');
 console.log(`  ✅ Legal (≤ 0,0750):              ${statusCounts.legal}`);
@@ -198,7 +219,7 @@ console.log(`  ⛔ Suspendare 90 zile (> 0,0820): ${statusCounts.suspended}`);
 console.log('───────────────────────────────────────────────────────────');
 console.log('Acoperire caroserii (modele / cu versiuni legale):');
 for (const b of BODY_TYPES) {
-  console.log(`  • ${b.key.padEnd(10)} ${String(bodyCounts[b.key] || 0).padStart(2)} modele (${bodyCompliantModels[b.key] || 0} conforme)`);
+  console.log(`  • ${b.key.padEnd(10)} ${String(bodyCounts[b.key] || 0).padStart(3)} modele (${bodyCompliantModels[b.key] || 0} conforme)`);
 }
 console.log('───────────────────────────────────────────────────────────');
 console.log('Acoperire propulsie (motorizări / legale):');

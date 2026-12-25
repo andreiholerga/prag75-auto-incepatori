@@ -1,5 +1,6 @@
 /**
- * Prag75 — Catalog mărci auto și țări de origine (22 mărci, 11 țări)
+ * Prag75 — Catalog mărci auto și țări de origine (33 mărci, 12 țări)
+ * Acoperă piața reală din România (mașini second-hand și modele noi 2025–2026).
  */
 
 export const BRANDS = [
@@ -9,9 +10,9 @@ export const BRANDS = [
     country: 'România',
     countryCode: 'RO',
     founded: 1966,
-    segment: 'Volum / Accesibil',
+    segment: 'Accesibil / Volum',
     description:
-      'Liderul pieței din România, recunoscut pentru costuri minime de întreținere, versiuni ECO-G cu GPL din fabrică și aproape întreaga gamă conformă cu pragul de 0,075 kW/kg.'
+      'Cea mai cumpărată marcă din România. Întreținere foarte ieftină, versiuni cu GPL din fabrică și aproape toate motoarele sunt legale pentru șoferii începători.'
   },
   {
     slug: 'volkswagen',
@@ -21,7 +22,17 @@ export const BRANDS = [
     founded: 1937,
     segment: 'Volum / Referință',
     description:
-      'Referința segmentului compact și mediu pe piața SH din România, cu piese ușor de găsit și numeroase motorizări TSI și TDI conforme pentru începători.'
+      'Liderul pieței second-hand din România. Piese pe toate drumurile, confort solid și o mulțime de motoare 1.0–1.6 pe benzină și diesel care respectă limita de putere.'
+  },
+  {
+    slug: 'skoda',
+    name: 'Škoda',
+    country: 'Cehia',
+    countryCode: 'CZ',
+    founded: 1895,
+    segment: 'Practic / Familie',
+    description:
+      'Mecanică Volkswagen într-un pachet mai spațios și mai accesibil. Fabia, Octavia și Kamiq sunt printre cele mai sigure pariuri pentru prima mașină.'
   },
   {
     slug: 'opel',
@@ -29,9 +40,19 @@ export const BRANDS = [
     country: 'Germania',
     countryCode: 'DE',
     founded: 1862,
-    segment: 'Volum',
+    segment: 'Accesibil / Volum',
     description:
-      'Alternative accesibile și practice din segmentul B și C, cu costuri rezonabile de achiziție și o variantă electrică Corsa-e avantajoasă prin puterea continuă P.2.'
+      'Prețuri prietenoase la achiziție și piese ușor de găsit. Corsa și Astra sunt prezente în toate bugetele, de la 2.000 € până la modele aproape noi.'
+  },
+  {
+    slug: 'ford',
+    name: 'Ford',
+    country: 'SUA',
+    countryCode: 'US',
+    founded: 1903,
+    segment: 'Volum / Dinamic',
+    description:
+      'Direcție precisă și stabilitate foarte bună în curbe. Fiesta, Focus și Puma fabricat la Craiova oferă multe variante economice și legale pentru începători.'
   },
   {
     slug: 'bmw',
@@ -41,7 +62,7 @@ export const BRANDS = [
     founded: 1916,
     segment: 'Premium',
     description:
-      'Constructor premium german; versiunile de bază (114i, 116d, 316d, 316i, 318d, 218i) rămân sub 0,075 kW/kg datorită masei proprii solide, în timp ce 20d/30i sunt interzise.'
+      'Marcă premium foarte populară în România. Versiunile de intrare (114i, 116d, 316d, 318d, X1 sDrive16d) sunt legale datorită greutății, însă 20d/30i depășesc limita.'
   },
   {
     slug: 'audi',
@@ -51,7 +72,7 @@ export const BRANDS = [
     founded: 1909,
     segment: 'Premium',
     description:
-      'Calitate interioară de top și motorizări din grupul VAG (1.0 TFSI, 1.6 TDI, 1.4 TFSI 125) care permit începătorilor accesul legal în segmentul premium compact.'
+      'Interior bine finisat și motoare din grupul VW (1.0 TFSI, 1.6 TDI, 2.0 TDI 136/143) care le permit începătorilor să conducă legal un model premium.'
   },
   {
     slug: 'mercedes-benz',
@@ -61,77 +82,17 @@ export const BRANDS = [
     founded: 1926,
     segment: 'Premium',
     description:
-      'Standard de siguranță și rafinament; pe Clasa A W176, versiunile A 160, A 180, A 180 d și A 200 d se încadrează legal în pragul de 0,075 kW/kg.'
+      'Confort, siguranță și imagine premium. Versiunile 160, 180 și 180 d de pe Clasa A, B, C și GLA rămân confortabil sub pragul pentru începători.'
   },
   {
-    slug: 'toyota',
-    name: 'Toyota',
-    country: 'Japonia',
-    countryCode: 'JP',
-    founded: 1937,
-    segment: 'Volum / Hibrid',
+    slug: 'smart',
+    name: 'Smart',
+    country: 'Germania',
+    countryCode: 'DE',
+    founded: 1994,
+    segment: 'Urban / Mini',
     description:
-      'Etalon de fiabilitate și eficiență hibridă în oraș, cu transmisie automată e-CVT extrem de prietenoasă pentru șoferii la început de drum.'
-  },
-  {
-    slug: 'suzuki',
-    name: 'Suzuki',
-    country: 'Japonia',
-    countryCode: 'JP',
-    founded: 1909,
-    segment: 'Volum / Compact',
-    description:
-      'Specialiști în mașini ușoare, simple mecanic și fiabile (Swift, Vitara), unde masa proprie redusă cere atenție la motorizările turbo BoosterJet.'
-  },
-  {
-    slug: 'mazda',
-    name: 'Mazda',
-    country: 'Japonia',
-    countryCode: 'JP',
-    founded: 1920,
-    segment: 'Volum / Semi-premium',
-    description:
-      'Renumită pentru motoarele aspirate Skyactiv-G fără turbină, cu fiabilitate excelentă și comportament liniar ideal pentru începători (Mazda 3 2.0 G122).'
-  },
-  {
-    slug: 'honda',
-    name: 'Honda',
-    country: 'Japonia',
-    countryCode: 'JP',
-    founded: 1948,
-    segment: 'Volum / Tehnic',
-    description:
-      'Inginerie japoneză apreciată pentru cutiile manuale precise și dieselul economic 1.6 i-DTEC de 120 CP, confortabil sub limita de 0,075 kW/kg.'
-  },
-  {
-    slug: 'nissan',
-    name: 'Nissan',
-    country: 'Japonia',
-    countryCode: 'JP',
-    founded: 1933,
-    segment: 'Volum / Crossover',
-    description:
-      'Pionierul segmentului crossover cu Qashqai, beneficiind de motoare economice dCi și DIG-T din alianța Renault-Nissan și o poziție înaltă la volan.'
-  },
-  {
-    slug: 'hyundai',
-    name: 'Hyundai',
-    country: 'Coreea de Sud',
-    countryCode: 'KR',
-    founded: 1967,
-    segment: 'Volum',
-    description:
-      'Raport excelent dotări/preț, garanție solidă și motoare aspirate pe benzină (1.2 MPi, 1.5 DPi) foarte căutate de șoferii începători pentru simplitate.'
-  },
-  {
-    slug: 'kia',
-    name: 'Kia',
-    country: 'Coreea de Sud',
-    countryCode: 'KR',
-    founded: 1944,
-    segment: 'Volum',
-    description:
-      'Design modern, garanție extinsă și versatilitate excelentă pe familia Ceed, inclusiv opțiuni hibride plug-in conforme cu pragul de 0,075 kW/kg.'
+      'Mașini ultra-scurte care se parchează aproape oriunde în oraș. Motoarele mici pe benzină și versiunile electrice EQ sunt 100% legale.'
   },
   {
     slug: 'renault',
@@ -141,7 +102,7 @@ export const BRANDS = [
     founded: 1899,
     segment: 'Volum',
     description:
-      'Prezență masivă pe piața din România, cu celebrul diesel 1.5 dCi, motoare TCe pe GPL și o rețea extinsă de service-uri și piese accesibile.'
+      'Foarte răspândit pe piața din România, renumit pentru dieselul economic 1.5 dCi, versiunile GPL și confortul bun al suspensiei pe drumuri denivelate.'
   },
   {
     slug: 'peugeot',
@@ -149,9 +110,9 @@ export const BRANDS = [
     country: 'Franța',
     countryCode: 'FR',
     founded: 1810,
-    segment: 'Volum',
+    segment: 'Volum / Design',
     description:
-      'Stil francez distinctiv și versiuni urbane atractive precum 208 II și electricul e-208, cu 57 kW în P.2 și costuri reduse de exploatare în oraș.'
+      'Design modern, interior atractiv și motoare diesel BlueHDi sau electrice e-208/e-2008 care se încadrează ușor în limita legală.'
   },
   {
     slug: 'citroen',
@@ -159,39 +120,9 @@ export const BRANDS = [
     country: 'Franța',
     countryCode: 'FR',
     founded: 1919,
-    segment: 'Volum / Confort',
+    segment: 'Confort / Volum',
     description:
-      'Axat pe confortul suspensiei și ușurința conducerii urbane, cu C3 III oferind motorizări economice 100% conforme cu pragul legal.'
-  },
-  {
-    slug: 'skoda',
-    name: 'Škoda',
-    country: 'Cehia',
-    countryCode: 'CZ',
-    founded: 1895,
-    segment: 'Volum / Practic',
-    description:
-      'Favorita familiilor și flotelor din România: spațiu generos, mecanică Volkswagen verificată și valoare excelentă de revânzare pentru Fabia și Octavia.'
-  },
-  {
-    slug: 'fiat',
-    name: 'Fiat',
-    country: 'Italia',
-    countryCode: 'IT',
-    founded: 1899,
-    segment: 'Urban / Volum',
-    description:
-      'Maestru al mașinilor de oraș ușor de parcat; Fiat 500 combină dimensiunile compacte cu motorizări simple (1.2 Fire, 1.0 Hybrid) și varianta electrică 500e.'
-  },
-  {
-    slug: 'ford',
-    name: 'Ford',
-    country: 'SUA',
-    countryCode: 'US',
-    founded: 1903,
-    segment: 'Volum',
-    description:
-      'Apreciat pentru ținuta de drum exemplară și direcția precisă pe Fiesta și Focus, cu motorizări EcoBoost și diesel EcoBlue/TDCi accesibile.'
+      'Axat pe confort și costuri mici de achiziție. C3, C4 și C3 Aircross sunt ușor de condus în oraș și au aproape toate versiunile legale.'
   },
   {
     slug: 'seat',
@@ -199,9 +130,39 @@ export const BRANDS = [
     country: 'Spania',
     countryCode: 'ES',
     founded: 1950,
-    segment: 'Volum / Dinamic',
+    segment: 'Volum / Tineresc',
     description:
-      'Platforme și motoare Volkswagen într-un pachet mai tineresc și adesea mai accesibil la achiziție, cu Ibiza V drept o alegere populară pentru prima mașină.'
+      'Mecanică Volkswagen cu un stil mai sportiv și prețuri adesea mai mici decât pe Golf sau Polo. Ibiza, Leon și Arona sunt alegeri excelente la început.'
+  },
+  {
+    slug: 'cupra',
+    name: 'Cupra',
+    country: 'Spania',
+    countryCode: 'ES',
+    founded: 2018,
+    segment: 'Sport / Stil',
+    description:
+      'Divizia sportivă desprinsă din SEAT. Chiar dacă majoritatea versiunilor VZ depășesc limita, motoarele 1.5 TSI 150 CP pe Formentor rămân aproape de prag.'
+  },
+  {
+    slug: 'fiat',
+    name: 'Fiat',
+    country: 'Italia',
+    countryCode: 'IT',
+    founded: 1899,
+    segment: 'Urban / Accesibil',
+    description:
+      'Specialiști în mașini mici de oraș cu piese ieftine. Fiat 500, Panda, Punto și Tipo sunt ușor de manevrat și au întreținere simplă.'
+  },
+  {
+    slug: 'alfa-romeo',
+    name: 'Alfa Romeo',
+    country: 'Italia',
+    countryCode: 'IT',
+    founded: 1910,
+    segment: 'Stil / Dinamic',
+    description:
+      'Design italian expresiv și plăcere la condus. Versiunile de intrare de pe MiTo, Giulietta (1.4 TB 105/120, 1.6 JTDM) și Tonale hibrid intră legal.'
   },
   {
     slug: 'volvo',
@@ -211,7 +172,7 @@ export const BRANDS = [
     founded: 1927,
     segment: 'Premium / Siguranță',
     description:
-      'Sinonimul siguranței pasive și active în Europa; hatchback-ul V40 în versiunile D2 și T2 oferă protecție de top și conformitate confortabilă.'
+      'Recunoscut pentru cel mai înalt nivel de siguranță. Datorită caroseriilor solide, versiunile D2, T2 și D3 de pe V40, S60 și XC40 sunt legale.'
   },
   {
     slug: 'mini',
@@ -221,7 +182,157 @@ export const BRANDS = [
     founded: 1959,
     segment: 'Premium Urban',
     description:
-      'Stil iconic și agilitate urbană; versiunile One (75 CP, 102 CP) și One D (95 CP) sunt legale pentru începători, în timp ce Cooper 136 CP și Cooper S depășesc pragul.'
+      'Stil inconfundabil și dimensiuni compacte. Versiunile One și One D sunt perfecte pentru începători, în timp ce Cooper S depășește clar pragul.'
+  },
+  {
+    slug: 'jeep',
+    name: 'Jeep',
+    country: 'SUA',
+    countryCode: 'US',
+    founded: 1941,
+    segment: 'SUV / Stil',
+    description:
+      'Aspect robust de SUV și poziție înaltă la volan. Renegade și Compass cu motoare 1.6 diesel sau 1.0/1.5 benzină respectă limita legală.'
+  },
+  {
+    slug: 'chevrolet',
+    name: 'Chevrolet',
+    country: 'SUA',
+    countryCode: 'US',
+    founded: 1911,
+    segment: 'SH / Accesibil',
+    description:
+      'O opțiune foarte accesibilă pe piața second-hand din România. Spark, Aveo și Cruze oferă prețuri mici de intrare și motoare aspirate simple.'
+  },
+  {
+    slug: 'toyota',
+    name: 'Toyota',
+    country: 'Japonia',
+    countryCode: 'JP',
+    founded: 1937,
+    segment: 'Fiabilitate / Hibrid',
+    description:
+      'Etalonul fiabilității și al hibrizilor fără bătăi de cap. Cutia automată e-CVT și consumul redus în oraș fac din Yaris și Corolla favoritele începătorilor.'
+  },
+  {
+    slug: 'hyundai',
+    name: 'Hyundai',
+    country: 'Coreea de Sud',
+    countryCode: 'KR',
+    founded: 1967,
+    segment: 'Volum / Fiabil',
+    description:
+      'Dotări bogate, garanție lungă și motoare simple pe benzină aspirată (1.2 MPi, 1.5 DPi) foarte ușor de întreținut pe termen lung.'
+  },
+  {
+    slug: 'kia',
+    name: 'Kia',
+    country: 'Coreea de Sud',
+    countryCode: 'KR',
+    founded: 1944,
+    segment: 'Volum / Modern',
+    description:
+      'Design atrăgător, garanție de până la 7 ani și o gamă completă de la micul Picanto până la Ceed, Stonic, Niro și Sportage.'
+  },
+  {
+    slug: 'suzuki',
+    name: 'Suzuki',
+    country: 'Japonia',
+    countryCode: 'JP',
+    founded: 1909,
+    segment: 'Compact / Fiabil',
+    description:
+      'Mașini ușoare, simple mecanic și extrem de rezistente. Swift, Ignis, Vitara și S-Cross consumă puțin și țin foarte bine la preț.'
+  },
+  {
+    slug: 'mazda',
+    name: 'Mazda',
+    country: 'Japonia',
+    countryCode: 'JP',
+    founded: 1920,
+    segment: 'Semi-premium / Fiabil',
+    description:
+      'Motoare pe benzină fără turbină (Skyactiv-G) renumite pentru longevitate, interior elegant și cutii manuale foarte plăcute.'
+  },
+  {
+    slug: 'honda',
+    name: 'Honda',
+    country: 'Japonia',
+    countryCode: 'JP',
+    founded: 1948,
+    segment: 'Fiabilitate / Tehnic',
+    description:
+      'Inginerie japoneză curată și spațiu interior surprinzător. Jazz și Civic oferă fiabilitate excelentă și versiuni economice sub limita legală.'
+  },
+  {
+    slug: 'nissan',
+    name: 'Nissan',
+    country: 'Japonia',
+    countryCode: 'JP',
+    founded: 1933,
+    segment: 'Crossover / Volum',
+    description:
+      'Creatorul segmentului crossover modern prin Qashqai și Juke, cu motoare economice din alianța Renault-Nissan și poziție comodă la volan.'
+  },
+  {
+    slug: 'mitsubishi',
+    name: 'Mitsubishi',
+    country: 'Japonia',
+    countryCode: 'JP',
+    founded: 1917,
+    segment: 'Practic / Fiabil',
+    description:
+      'Mecanică simplă și robustă fără complicații inutile. Space Star, Colt, Lancer și ASX sunt opțiuni solide și accesibile la întreținere.'
+  },
+  {
+    slug: 'subaru',
+    name: 'Subaru',
+    country: 'Japonia',
+    countryCode: 'JP',
+    founded: 1953,
+    segment: '4x4 / Siguranță',
+    description:
+      'Tracțiune integrală permanentă și stabilitate excelentă pe ploaie sau zăpadă. Impreza, XV și Forester 1.6/2.0 aspirate sunt opțiuni sigure.'
+  },
+  {
+    slug: 'lexus',
+    name: 'Lexus',
+    country: 'Japonia',
+    countryCode: 'JP',
+    founded: 1989,
+    segment: 'Premium / Hibrid',
+    description:
+      'Divizia de lux Toyota: fiabilitate de top, liniște la interior și sisteme hibride automate care consumă puțin în oraș.'
+  },
+  {
+    slug: 'byd',
+    name: 'BYD',
+    country: 'China',
+    countryCode: 'CN',
+    founded: 1995,
+    segment: 'Electric / Nou',
+    description:
+      'Lider mondial în mașini electrice și hibride, intrat puternic pe piața din România cu Dolphin, Atto 3 și Seal U, toate cu baterii LFP foarte sigure.'
+  },
+  {
+    slug: 'mg',
+    name: 'MG',
+    country: 'China',
+    countryCode: 'CN',
+    founded: 1924,
+    segment: 'Accesibil / Nou',
+    description:
+      'Unul dintre cele mai rapide succese pe piața de mașini noi din România: 7 ani garanție, prețuri competitive și opțiuni benzină, hibrid și electric.'
+  },
+  {
+    slug: 'kgm',
+    name: 'KGM (SsangYong)',
+    country: 'Coreea de Sud',
+    countryCode: 'KR',
+    founded: 1954,
+    segment: 'SUV / Accesibil',
+    description:
+      'Fostul SsangYong, foarte popular în România datorită SUV-urilor Tivoli și Korando cu garanție mare și raport excelent preț/dotări.'
   }
 ];
 

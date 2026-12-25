@@ -1,57 +1,80 @@
 /**
- * Multi-facet Filter & Sort Engine for Prag75 Models & Trims.
+ * Multi-facet Filter, Sort & Pagination Engine for Prag75 v2 Models & Trims.
  * Pure functions operating on model/trim arrays from catalogRepository.
  */
 
 export const PRESETS = Object.freeze({
-  budget_7k: {
-    id: 'budget_7k',
+  budget_5k: {
+    id: 'budget_5k',
+    label: 'Sub 5.000 €',
+    description: 'Primele mașini accesibile, verificate legal',
+    params: { legal: 'legal', maxPrice: 5000, sort: 'recommended' },
+  },
+  budget_10k: {
+    id: 'budget_10k',
     label: 'Sub 10.000 €',
-    description: 'Modele legale accesibile la buget de primă mașină',
+    description: 'Cel mai popular buget pentru prima mașină',
     params: { legal: 'legal', maxPrice: 10000, sort: 'recommended' },
+  },
+  automatic: {
+    id: 'automatic',
+    label: 'Cutie automată',
+    description: 'Conduci relaxat în traficul de oraș',
+    params: { legal: 'legal', transmission: ['automata'], sort: 'recommended' },
   },
   urban_park: {
     id: 'urban_park',
-    label: 'Ușor de parcat (< 4,1 m)',
-    description: 'Mașini compacte ideale pentru oraș',
-    params: { legal: 'legal', maxLength: 4100, sort: 'consumption' },
+    label: 'De oraș (ușor de parcat)',
+    description: 'Compacte sub 4,15 m, ușor de parcat oriunde',
+    params: { legal: 'legal', maxLength: 4150, sort: 'recommended' },
   },
   eco_5l: {
     id: 'eco_5l',
     label: 'Consum mic (≤ 5,5 l)',
-    description: 'Motorizări economice cu cost mic pe km',
+    description: 'Motorizări economice cu cost redus lunar',
     params: { legal: 'legal', maxConsumption: 5.5, sort: 'consumption' },
   },
   top_reliable: {
     id: 'top_reliable',
-    label: 'Top Fiabilitate',
-    description: 'Motoare verificate cu scor de fiabilitate ≥ 85',
+    label: 'Super fiabile (≥ 85)',
+    description: 'Motoare cunoscute ca rezistente, fără bătăi de cap',
     params: { legal: 'legal', minReliability: 85, sort: 'reliable' },
   },
   suv_legal: {
     id: 'suv_legal',
-    label: 'SUV Legal ≤ 0,075',
-    description: 'Poziție înaltă la volan, 100% conform legii',
+    label: 'SUV legal',
+    description: 'Poziție înaltă la volan, 100% legal pentru începători',
     params: { legal: 'legal', body: ['suv'], sort: 'recommended' },
   },
   near_limit: {
     id: 'near_limit',
-    label: 'Aproape de limită (0,065–0,075)',
-    description: 'Maximul legal de agilitate permis începătorilor',
-    params: { legal: 'legal', minRatio: 0.065, maxRatio: 0.075, sort: 'ratio_desc' },
+    label: 'Cât mai puternice (dar legale)',
+    description: 'Aproape de limita legală, fără risc de amendă',
+    params: { legal: 'legal', minRatio: 0.064, maxRatio: 0.075, sort: 'ratio_desc' },
+  },
+});
+
+// Backwards-compatibility aliases so older shared links keep working seamlessly
+export const PRESET_ALIASES = Object.freeze({
+  budget_7k: {
+    id: 'budget_7k',
+    label: 'Sub 7.000 €',
+    description: 'Modele legale accesibile sub 7.000 €',
+    params: { legal: 'legal', maxPrice: 7000, sort: 'recommended' },
   },
 });
 
 export const SORT_OPTIONS = Object.freeze([
   { value: 'recommended', label: 'Recomandate începători' },
-  { value: 'popular', label: 'Cele mai populare' },
+  { value: 'popular', label: 'Cele mai populare în RO' },
+  { value: 'price_asc', label: 'Preț: mic → mare' },
+  { value: 'price_desc', label: 'Preț: mare → mic' },
   { value: 'reliable', label: 'Cele mai fiabile' },
   { value: 'consumption', label: 'Consum cel mai mic' },
-  { value: 'price_asc', label: 'Preț mediu (crescător)' },
-  { value: 'price_desc', label: 'Preț mediu (descrescător)' },
+  { value: 'year_desc', label: 'Cele mai noi' },
   { value: 'ratio_asc', label: 'Raport kW/kg (cel mai sigur)' },
   { value: 'ratio_desc', label: 'Raport kW/kg (cel mai dinamic)' },
-  { value: 'power_desc', label: 'Putere kW (descrescător)' },
+  { value: 'power_desc', label: 'Putere CP (descrescător)' },
 ]);
 
 function normalizeText(value) {
@@ -76,6 +99,12 @@ function parseOptionalNumber(value) {
   return Number.isFinite(num) ? num : null;
 }
 
+function parsePositiveInt(value, fallback, min = 1, max = 1000) {
+  const num = Number.parseInt(String(value ?? ''), 10);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
 export function effectiveConsumption(trim) {
   const val = Number(trim?.consumption);
   if (!Number.isFinite(val)) return 99;
@@ -86,6 +115,12 @@ export function effectiveConsumption(trim) {
   return val;
 }
 
+function getTrimPowerHp(trim) {
+  if (Number.isFinite(Number(trim?.powerHp))) return Number(trim.powerHp);
+  if (Number.isFinite(Number(trim?.powerKw))) return Math.round(Number(trim.powerKw) * 1.35962);
+  return 0;
+}
+
 /**
  * Sort trims array cleanly without mutating the input.
  */
@@ -94,28 +129,41 @@ export function sortTrims(trims, sortBy = 'recommended') {
   list.sort((a, b) => {
     switch (sortBy) {
       case 'popular':
-        return (b.scores?.popularity ?? 0) - (a.scores?.popularity ?? 0) ||
-          (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0);
+        return (
+          (b.scores?.popularity ?? 0) - (a.scores?.popularity ?? 0) ||
+          (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0)
+        );
       case 'reliable':
-        return (b.scores?.reliability ?? 0) - (a.scores?.reliability ?? 0) ||
-          (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0);
+        return (
+          (b.scores?.reliability ?? 0) - (a.scores?.reliability ?? 0) ||
+          (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0)
+        );
       case 'consumption':
-        return effectiveConsumption(a) - effectiveConsumption(b) ||
-          (b.scores?.economy ?? 0) - (a.scores?.economy ?? 0);
+        return (
+          effectiveConsumption(a) - effectiveConsumption(b) ||
+          (b.scores?.economy ?? 0) - (a.scores?.economy ?? 0)
+        );
       case 'price_asc':
         return (a.avgPriceEur ?? 999999) - (b.avgPriceEur ?? 999999);
       case 'price_desc':
         return (b.avgPriceEur ?? 0) - (a.avgPriceEur ?? 0);
+      case 'year_desc':
+        return (
+          (b.yearEnd ?? 0) - (a.yearEnd ?? 0) ||
+          (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0)
+        );
       case 'ratio_asc':
         return (a.powerToWeight ?? 9) - (b.powerToWeight ?? 9);
       case 'ratio_desc':
         return (b.powerToWeight ?? 0) - (a.powerToWeight ?? 0);
       case 'power_desc':
-        return (b.powerKw ?? 0) - (a.powerKw ?? 0);
+        return getTrimPowerHp(b) - getTrimPowerHp(a) || (b.powerKw ?? 0) - (a.powerKw ?? 0);
       case 'recommended':
       default:
-        return (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0) ||
-          (b.scores?.reliability ?? 0) - (a.scores?.reliability ?? 0);
+        return (
+          (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0) ||
+          (b.scores?.reliability ?? 0) - (a.scores?.reliability ?? 0)
+        );
     }
   });
   return list;
@@ -125,8 +173,10 @@ export function sortTrims(trims, sortBy = 'recommended') {
  * Parse and normalize query params (merging preset defaults when `preset` is present).
  */
 export function parseFilterQuery(rawQuery = {}, { defaultLegal = 'legal' } = {}) {
-  const presetKey = rawQuery.preset && PRESETS[rawQuery.preset] ? rawQuery.preset : null;
-  const presetParams = presetKey ? PRESETS[presetKey].params : {};
+  const rawPreset = rawQuery?.preset ? String(rawQuery.preset).trim() : null;
+  const presetObj = rawPreset ? PRESETS[rawPreset] || PRESET_ALIASES[rawPreset] || null : null;
+  const presetKey = presetObj ? rawPreset : null;
+  const presetParams = presetObj ? presetObj.params : {};
 
   // Explicit query parameters override preset defaults
   const merged = { ...presetParams };
@@ -142,11 +192,16 @@ export function parseFilterQuery(rawQuery = {}, { defaultLegal = 'legal' } = {})
   const validSorts = new Set(SORT_OPTIONS.map((o) => o.value));
   const sort = validSorts.has(merged.sort) ? merged.sort : 'recommended';
 
+  const page = parsePositiveInt(merged.page, 1, 1, 500);
+  const pageSize = parsePositiveInt(merged.pageSize, 24, 1, 60);
+
   return {
     q: String(merged.q || '').trim(),
     legal,
     sort,
     preset: presetKey,
+    page,
+    pageSize,
     brands: parseList(merged.brands).map((s) => s.toLowerCase()),
     countries: parseList(merged.countries).map((s) => s.toUpperCase()),
     body: parseList(merged.body).map((s) => s.toLowerCase()),
@@ -155,6 +210,8 @@ export function parseFilterQuery(rawQuery = {}, { defaultLegal = 'legal' } = {})
     euro: parseList(merged.euro),
     minPrice: parseOptionalNumber(merged.minPrice),
     maxPrice: parseOptionalNumber(merged.maxPrice),
+    minYear: parseOptionalNumber(merged.minYear),
+    maxYear: parseOptionalNumber(merged.maxYear),
     minCc: parseOptionalNumber(merged.minCc),
     maxCc: parseOptionalNumber(merged.maxCc),
     minLength: parseOptionalNumber(merged.minLength),
@@ -165,10 +222,14 @@ export function parseFilterQuery(rawQuery = {}, { defaultLegal = 'legal' } = {})
     maxWeight: parseOptionalNumber(merged.maxWeight),
     minPowerKw: parseOptionalNumber(merged.minPowerKw),
     maxPowerKw: parseOptionalNumber(merged.maxPowerKw),
+    minPowerHp: parseOptionalNumber(merged.minPowerHp),
+    maxPowerHp: parseOptionalNumber(merged.maxPowerHp),
     minRatio: parseOptionalNumber(merged.minRatio),
     maxRatio: parseOptionalNumber(merged.maxRatio),
+    minConsumption: parseOptionalNumber(merged.minConsumption),
     maxConsumption: parseOptionalNumber(merged.maxConsumption),
     minReliability: parseOptionalNumber(merged.minReliability),
+    maxReliability: parseOptionalNumber(merged.maxReliability),
   };
 }
 
@@ -207,16 +268,20 @@ function trimMatchesFilters(trim, model, filters, modelTextMatched) {
   if (filters.minPowerKw !== null && trim.powerKw < filters.minPowerKw) return false;
   if (filters.maxPowerKw !== null && trim.powerKw > filters.maxPowerKw) return false;
 
+  const hp = getTrimPowerHp(trim);
+  if (filters.minPowerHp !== null && hp < filters.minPowerHp) return false;
+  if (filters.maxPowerHp !== null && hp > filters.maxPowerHp) return false;
+
   if (filters.minRatio !== null && trim.powerToWeight < filters.minRatio) return false;
   if (filters.maxRatio !== null && trim.powerToWeight > filters.maxRatio) return false;
 
-  if (filters.maxConsumption !== null && effectiveConsumption(trim) > filters.maxConsumption) {
-    return false;
-  }
+  const cons = effectiveConsumption(trim);
+  if (filters.minConsumption !== null && cons < filters.minConsumption) return false;
+  if (filters.maxConsumption !== null && cons > filters.maxConsumption) return false;
 
-  if (filters.minReliability !== null && (trim.scores?.reliability ?? 0) < filters.minReliability) {
-    return false;
-  }
+  const rel = trim.scores?.reliability ?? 0;
+  if (filters.minReliability !== null && rel < filters.minReliability) return false;
+  if (filters.maxReliability !== null && rel > filters.maxReliability) return false;
 
   if (filters.q && !modelTextMatched) {
     const needle = normalizeText(filters.q);
@@ -230,7 +295,10 @@ function trimMatchesFilters(trim, model, filters, modelTextMatched) {
 }
 
 function modelMatchesModelLevelFilters(model, filters) {
-  if (filters.brands.length > 0 && !filters.brands.includes(String(model.brandSlug || '').toLowerCase())) {
+  if (
+    filters.brands.length > 0 &&
+    !filters.brands.includes(String(model.brandSlug || '').toLowerCase())
+  ) {
     return false;
   }
   if (
@@ -239,9 +307,16 @@ function modelMatchesModelLevelFilters(model, filters) {
   ) {
     return false;
   }
-  if (filters.body.length > 0 && !filters.body.includes(String(model.bodyType || '').toLowerCase())) {
+  if (
+    filters.body.length > 0 &&
+    !filters.body.includes(String(model.bodyType || '').toLowerCase())
+  ) {
     return false;
   }
+
+  // Year range overlap check: model production span [yearStart..yearEnd] overlaps [minYear..maxYear]
+  if (filters.minYear !== null && (model.yearEnd ?? 9999) < filters.minYear) return false;
+  if (filters.maxYear !== null && (model.yearStart ?? 0) > filters.maxYear) return false;
 
   const dims = model.dimensions || {};
   if (filters.minLength !== null && (dims.lengthMm ?? 0) < filters.minLength) return false;
@@ -265,12 +340,14 @@ function getModelSortValue(entry, sortBy) {
       return Math.min(...entry.matchingTrims.map((t) => t.avgPriceEur ?? 999999));
     case 'price_desc':
       return Math.max(...entry.matchingTrims.map((t) => t.avgPriceEur ?? 0));
+    case 'year_desc':
+      return (entry.yearEnd ?? 0) * 100 + (entry.yearStart ?? 0) * 0.01;
     case 'ratio_asc':
       return Math.min(...entry.matchingTrims.map((t) => t.powerToWeight ?? 9));
     case 'ratio_desc':
       return Math.max(...entry.matchingTrims.map((t) => t.powerToWeight ?? 0));
     case 'power_desc':
-      return Math.max(...entry.matchingTrims.map((t) => t.powerKw ?? 0));
+      return Math.max(...entry.matchingTrims.map((t) => getTrimPowerHp(t)));
     case 'recommended':
     default:
       return Math.max(
@@ -281,7 +358,7 @@ function getModelSortValue(entry, sortBy) {
 }
 
 /**
- * Filter & sort catalog models AND their trims.
+ * Filter, sort, and paginate catalog models AND their trims.
  * Keeps `matchingTrims` and `allTrims` sorted by the selected sort order.
  */
 export function filterAndSortCatalog(models, rawQuery = {}, options = {}) {
@@ -325,7 +402,7 @@ export function filterAndSortCatalog(models, rawQuery = {}, options = {}) {
 
     totalMatchingTrims += sortedMatchingTrims.length;
 
-    // Update facet counters on matched set
+    // Update facet counters on full matched set (before pagination)
     facets.brands[model.brandSlug] = (facets.brands[model.brandSlug] || 0) + 1;
     facets.countries[model.countryCode] = (facets.countries[model.countryCode] || 0) + 1;
     facets.body[model.bodyType] = (facets.body[model.bodyType] || 0) + 1;
@@ -370,11 +447,27 @@ export function filterAndSortCatalog(models, rawQuery = {}, options = {}) {
     return (b.scores?.recommended ?? 0) - (a.scores?.recommended ?? 0);
   });
 
+  const totalModels = matched.length;
+  const pageSize = filters.pageSize;
+  const totalPages = Math.max(1, Math.ceil(totalModels / pageSize));
+  const page = Math.min(Math.max(1, filters.page), totalPages);
+  const startIdx = (page - 1) * pageSize;
+  const pagedModels =
+    options.paginate === false ? matched : matched.slice(startIdx, startIdx + pageSize);
+
   return {
-    models: matched,
-    totalModels: matched.length,
+    models: pagedModels,
+    totalModels,
     totalMatchingTrims,
-    activeFilters: filters,
+    pagination: {
+      page,
+      pageSize,
+      totalPages,
+      totalModels,
+      hasPrev: page > 1,
+      hasNext: page < totalPages,
+    },
+    activeFilters: { ...filters, page },
     appliedPreset: filters.preset,
     facets,
   };
@@ -383,7 +476,11 @@ export function filterAndSortCatalog(models, rawQuery = {}, options = {}) {
 /**
  * Filter & sort flattened trims (used by /api/trims and comparator picker).
  */
-export function filterAndSortTrims(enrichedTrims, rawQuery = {}, options = { defaultLegal: 'all' }) {
+export function filterAndSortTrims(
+  enrichedTrims,
+  rawQuery = {},
+  options = { defaultLegal: 'all' }
+) {
   const filters = parseFilterQuery(rawQuery, options);
   const needle = normalizeText(filters.q);
 
@@ -396,6 +493,8 @@ export function filterAndSortTrims(enrichedTrims, rawQuery = {}, options = { def
       name: trim.modelName,
       fullName: trim.fullName,
       generation: trim.generation,
+      yearStart: trim.yearStart,
+      yearEnd: trim.yearEnd,
       bodyType: trim.bodyType,
       bodyLabel: trim.bodyLabel,
       dimensions: trim.dimensions,
@@ -403,7 +502,9 @@ export function filterAndSortTrims(enrichedTrims, rawQuery = {}, options = { def
     if (!modelMatchesModelLevelFilters(modelProxy, filters)) return false;
     const modelTextMatched =
       !needle ||
-      normalizeText(`${trim.brand} ${trim.modelName} ${trim.fullName} ${trim.bodyLabel}`).includes(needle);
+      normalizeText(`${trim.brand} ${trim.modelName} ${trim.fullName} ${trim.bodyLabel}`).includes(
+        needle
+      );
     return trimMatchesFilters(trim, modelProxy, filters, modelTextMatched);
   });
 

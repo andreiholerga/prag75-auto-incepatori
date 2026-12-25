@@ -1,34 +1,59 @@
 /**
- * Prag75 — 5-Axis SVG Radial / Radar Chart Engine
- * Swiss-European automotive editorial style. Zero dependencies.
+ * Prag75 v2 — 5-Axis SVG Radial Chart Engine
+ * Clean, airy European automotive consumer visualization. Zero dependencies.
  */
 
 export const RADIAL_AXES = [
-  { key: 'popularity', label: 'Popularitate', shortLabel: 'Popular' },
-  { key: 'reliability', label: 'Fiabilitate', shortLabel: 'Fiabil' },
-  { key: 'economy', label: 'Consum', shortLabel: 'Consum' },
-  { key: 'affordability', label: 'Preț', shortLabel: 'Preț' },
-  { key: 'recommended', label: 'Recomandat', shortLabel: 'Recomandat' },
+  {
+    key: 'popularity',
+    label: 'Populară',
+    shortLabel: 'Populară',
+    explain: 'Cât de des e aleasă în România (piese & service ușor de găsit)',
+  },
+  {
+    key: 'reliability',
+    label: 'Fiabilă',
+    shortLabel: 'Fiabilă',
+    explain: 'Rezistență mecanică și costuri reduse cu reparațiile',
+  },
+  {
+    key: 'economy',
+    label: 'Economică',
+    shortLabel: 'Economică',
+    explain: 'Consum redus de combustibil / energie în utilizare zilnică',
+  },
+  {
+    key: 'affordability',
+    label: 'Accesibilă',
+    shortLabel: 'Accesibilă',
+    explain: 'Preț de achiziție prietenos pentru un prim buget',
+  },
+  {
+    key: 'recommended',
+    label: 'Recomandată',
+    shortLabel: 'Recomandată',
+    explain: 'Scor general pentru un șofer începător',
+  },
 ];
 
 export const SERIES_PALETTE = [
   {
-    stroke: '#153E4D',
-    fill: 'rgba(21, 62, 77, 0.16)',
-    fillHover: 'rgba(21, 62, 77, 0.24)',
-    dot: '#153E4D',
+    stroke: '#1D4ED8',
+    fill: 'rgba(29, 78, 216, 0.14)',
+    fillHover: 'rgba(29, 78, 216, 0.22)',
+    dot: '#1D4ED8',
   },
   {
-    stroke: '#C25934',
-    fill: 'rgba(194, 89, 52, 0.14)',
-    fillHover: 'rgba(194, 89, 52, 0.22)',
-    dot: '#C25934',
+    stroke: '#059669',
+    fill: 'rgba(5, 150, 105, 0.13)',
+    fillHover: 'rgba(5, 150, 105, 0.22)',
+    dot: '#059669',
   },
   {
-    stroke: '#0D6B4B',
-    fill: 'rgba(13, 107, 75, 0.14)',
-    fillHover: 'rgba(13, 107, 75, 0.22)',
-    dot: '#0D6B4B',
+    stroke: '#EA580C',
+    fill: 'rgba(234, 88, 12, 0.13)',
+    fillHover: 'rgba(234, 88, 12, 0.22)',
+    dot: '#EA580C',
   },
 ];
 
@@ -62,10 +87,10 @@ function formatMetaForAxis(axisKey, meta) {
   if (!meta || typeof meta !== 'object') return '';
   if (axisKey === 'economy' && meta.consumption != null) {
     const unit = meta.unit || meta.consumptionUnit || 'l/100km';
-    return `${formatRoNum(meta.consumption, 1)} ${unit}`;
+    return `consum ~${formatRoNum(meta.consumption, 1)} ${unit}`;
   }
   if (axisKey === 'affordability') {
-    if (meta.price != null) return `${formatRoNum(meta.price, 0)} €`;
+    if (meta.price != null) return `~${formatRoNum(meta.price, 0)} €`;
     if (meta.minPrice != null && meta.maxPrice != null && meta.minPrice !== meta.maxPrice) {
       return `${formatRoNum(meta.minPrice, 0)}–${formatRoNum(meta.maxPrice, 0)} €`;
     }
@@ -92,9 +117,6 @@ function polarPoint(cx, cy, radius, axisIndex, totalAxes = 5) {
   };
 }
 
-/**
- * Normalize series input: accepts either a plain scores object or an array of series objects.
- */
 function normalizeSeries(seriesList) {
   if (!seriesList) return [];
   if (!Array.isArray(seriesList)) {
@@ -106,12 +128,12 @@ function normalizeSeries(seriesList) {
     .slice(0, 3)
     .map((item, idx) => {
       if (item.scores) return item;
-      return { label: `Serie ${idx + 1}`, scores: item };
+      return { label: `Mașina ${idx + 1}`, scores: item };
     });
 }
 
 /**
- * Render an interactive 5-axis SVG radial/radar chart into `container`.
+ * Render an interactive 5-axis SVG radial chart into `container`.
  *
  * @param {HTMLElement} container
  * @param {Object|Array} seriesList - Single scores object or array of { label, scores, meta?, stroke?, fill?, dashed? }
@@ -127,18 +149,17 @@ export function renderRadialChart(container, seriesList, options = {}) {
   const isLarge = size === 'large';
   const isMedium = size === 'medium';
 
-  // Geometry tuned so Romanian labels never clip
-  const vbWidth = isLarge ? 380 : isMedium ? 310 : 250;
-  const vbHeight = isLarge ? 330 : isMedium ? 274 : 216;
+  // Generous geometry so plain Romanian labels never clip
+  const vbWidth = isLarge ? 390 : isMedium ? 316 : 264;
+  const vbHeight = isLarge ? 336 : isMedium ? 276 : 216;
   const cx = vbWidth / 2;
-  const cy = isLarge ? 168 : isMedium ? 140 : 112;
-  const maxR = isLarge ? 104 : isMedium ? 84 : 64;
-  const labelOffset = isLarge ? 26 : isMedium ? 22 : 17;
+  const cy = isLarge ? 172 : isMedium ? 142 : 112;
+  const maxR = isLarge ? 104 : isMedium ? 84 : 62;
+  const labelOffset = isLarge ? 26 : isMedium ? 21 : 17;
 
   const showScores =
     options.showScores !== undefined ? options.showScores : isLarge && series.length === 1;
 
-  // Prepare wrapper
   container.innerHTML = '';
   container.classList.add('radial-chart-wrap', `radial-size-${size}`);
 
@@ -148,13 +169,12 @@ export function renderRadialChart(container, seriesList, options = {}) {
     role: 'img',
     'aria-label':
       options.ariaLabel ||
-      `Grafic radial pe 5 axe: ${RADIAL_AXES.map((a) => `${a.label} ${clampScore(series[0].scores?.[a.key])}/100`).join(', ')}`,
+      `Profil pe 5 criterii: ${RADIAL_AXES.map((a) => `${a.label} ${clampScore(series[0].scores?.[a.key])}/100`).join(', ')}`,
   });
 
   // Concentric pentagonal grid (25, 50, 75, 100%)
   const gridGroup = svgEl('g', { class: 'radial-grid' });
-  const rings = [25, 50, 75, 100];
-  rings.forEach((pct) => {
+  [25, 50, 75, 100].forEach((pct) => {
     const r = (maxR * pct) / 100;
     const pts = RADIAL_AXES.map((_, i) => {
       const p = polarPoint(cx, cy, r, i);
@@ -163,15 +183,15 @@ export function renderRadialChart(container, seriesList, options = {}) {
     gridGroup.appendChild(
       svgEl('polygon', {
         points: pts,
-        fill: pct === 100 ? 'rgba(239, 236, 228, 0.35)' : 'none',
-        stroke: pct === 100 ? '#C9C4B6' : '#DBD7CC',
-        'stroke-width': pct === 100 ? '1.1' : '0.85',
+        fill: pct === 100 ? 'rgba(245, 246, 248, 0.7)' : 'none',
+        stroke: pct === 100 ? '#D1D5DB' : '#E5E7EB',
+        'stroke-width': pct === 100 ? '1.1' : '0.9',
         'stroke-dasharray': pct === 100 ? null : '2.5 2.5',
       })
     );
   });
 
-  // Spokes from center to each vertex
+  // Spokes
   const spokeEls = [];
   RADIAL_AXES.forEach((_, i) => {
     const p = polarPoint(cx, cy, maxR, i);
@@ -180,7 +200,7 @@ export function renderRadialChart(container, seriesList, options = {}) {
       y1: cy.toFixed(1),
       x2: p.x.toFixed(1),
       y2: p.y.toFixed(1),
-      stroke: '#DBD7CC',
+      stroke: '#E5E7EB',
       'stroke-width': '0.9',
       class: 'radial-spoke',
       'data-axis-index': i,
@@ -189,7 +209,6 @@ export function renderRadialChart(container, seriesList, options = {}) {
     gridGroup.appendChild(line);
   });
 
-  // Scale ticks along top spoke in large mode
   if (isLarge) {
     [50, 100].forEach((pct) => {
       const y = cy - (maxR * pct) / 100;
@@ -197,11 +216,11 @@ export function renderRadialChart(container, seriesList, options = {}) {
         svgEl(
           'text',
           {
-            x: (cx + 4).toFixed(1),
+            x: (cx + 5).toFixed(1),
             y: (y + 3).toFixed(1),
             class: 'radial-scale-tick',
-            'font-size': '8.5',
-            fill: '#707782',
+            'font-size': '9',
+            fill: '#9CA3AF',
           },
           String(pct)
         )
@@ -210,14 +229,14 @@ export function renderRadialChart(container, seriesList, options = {}) {
   }
   svg.appendChild(gridGroup);
 
-  // Polygons & vertices for each series (draw background/reference series first if dashed)
+  // Series polygons & dots
   const seriesGroup = svgEl('g', { class: 'radial-series-group' });
   const vertexMatrix = RADIAL_AXES.map(() => []);
 
   series.forEach((s, sIdx) => {
     const palette = SERIES_PALETTE[sIdx % SERIES_PALETTE.length];
     const stroke = s.stroke || palette.stroke;
-    const fill = s.fill || (s.dashed ? 'rgba(112, 119, 130, 0.08)' : palette.fill);
+    const fill = s.fill || (s.dashed ? 'rgba(107, 114, 128, 0.06)' : palette.fill);
     const dotColor = s.dot || stroke;
 
     const coords = RADIAL_AXES.map((axis, aIdx) => {
@@ -228,22 +247,24 @@ export function renderRadialChart(container, seriesList, options = {}) {
 
     const ptsStr = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
 
-    const poly = svgEl('polygon', {
-      points: ptsStr,
-      fill,
-      stroke,
-      'stroke-width': s.dashed ? '1.6' : isLarge ? '2.2' : '1.9',
-      'stroke-linejoin': 'round',
-      'stroke-dasharray': s.dashed ? '5 3.5' : null,
-      class: 'radial-polygon',
-    });
-    seriesGroup.appendChild(poly);
+    seriesGroup.appendChild(
+      svgEl('polygon', {
+        points: ptsStr,
+        fill,
+        stroke,
+        'stroke-width': s.dashed ? '1.6' : isLarge ? '2.2' : '1.9',
+        'stroke-linejoin': 'round',
+        'stroke-dasharray': s.dashed ? '5 3.5' : null,
+        class: 'radial-polygon',
+      })
+    );
 
     coords.forEach((c, aIdx) => {
+      const baseR = s.dashed ? 2.8 : isLarge ? 4.2 : 3.1;
       const dot = svgEl('circle', {
         cx: c.x.toFixed(1),
         cy: c.y.toFixed(1),
-        r: s.dashed ? '3' : isLarge ? '4.2' : '3.2',
+        r: baseR,
         fill: '#FFFFFF',
         stroke: dotColor,
         'stroke-width': s.dashed ? '1.6' : '2',
@@ -251,14 +272,14 @@ export function renderRadialChart(container, seriesList, options = {}) {
         'data-axis-index': aIdx,
         'data-series-index': sIdx,
       });
-      vertexMatrix[aIdx].push({ dot, dotColor, baseR: s.dashed ? 3 : isLarge ? 4.2 : 3.2 });
+      vertexMatrix[aIdx].push({ dot, dotColor, baseR });
       seriesGroup.appendChild(dot);
     });
   });
 
   svg.appendChild(seriesGroup);
 
-  // Axis labels (and optional perimeter score readouts)
+  // Axis labels
   const labelsGroup = svgEl('g', { class: 'radial-labels' });
   const labelEls = [];
 
@@ -269,65 +290,61 @@ export function renderRadialChart(container, seriesList, options = {}) {
     let dy = 0;
 
     if (i === 0) {
-      // Top
       anchor = 'middle';
       dy = showScores ? -8 : -2;
     } else if (i === 1) {
-      // Upper right
       anchor = 'start';
       dx = -4;
       dy = 2;
     } else if (i === 2) {
-      // Lower right
       anchor = 'start';
       dx = -6;
       dy = 8;
     } else if (i === 3) {
-      // Lower left
       anchor = 'end';
       dx = 6;
       dy = 8;
     } else if (i === 4) {
-      // Upper left
       anchor = 'end';
       dx = 4;
       dy = 2;
     }
 
-    const labelText = isLarge || isMedium ? axis.label : axis.shortLabel;
     const g = svgEl('g', {
       class: 'radial-axis-label-group',
       'data-axis-index': i,
       style: interactive ? 'cursor:pointer' : null,
     });
 
-    const textEl = svgEl(
-      'text',
-      {
-        x: (lp.x + dx).toFixed(1),
-        y: (lp.y + dy).toFixed(1),
-        'text-anchor': anchor,
-        class: 'radial-axis-label',
-        'font-size': isLarge ? '11.5' : isMedium ? '10.5' : '9.5',
-      },
-      labelText
-    );
-    g.appendChild(textEl);
-
-    if (showScores) {
-      const primaryScore = clampScore(series[0].scores?.[axis.key]);
-      const scoreEl = svgEl(
+    g.appendChild(
+      svgEl(
         'text',
         {
           x: (lp.x + dx).toFixed(1),
-          y: (lp.y + dy + 13).toFixed(1),
+          y: (lp.y + dy).toFixed(1),
           'text-anchor': anchor,
-          class: 'radial-axis-score',
-          'font-size': '10.5',
+          class: 'radial-axis-label',
+          'font-size': isLarge ? '12' : isMedium ? '10.8' : '9.8',
         },
-        `${primaryScore}/100`
+        axis.label
+      )
+    );
+
+    if (showScores) {
+      const primaryScore = clampScore(series[0].scores?.[axis.key]);
+      g.appendChild(
+        svgEl(
+          'text',
+          {
+            x: (lp.x + dx).toFixed(1),
+            y: (lp.y + dy + 14).toFixed(1),
+            'text-anchor': anchor,
+            class: 'radial-axis-score',
+            'font-size': '10.5',
+          },
+          `${primaryScore}/100`
+        )
       );
-      g.appendChild(scoreEl);
     }
 
     labelEls.push(g);
@@ -336,7 +353,7 @@ export function renderRadialChart(container, seriesList, options = {}) {
 
   svg.appendChild(labelsGroup);
 
-  // Tooltip DOM node
+  // Interactive tooltip
   let tooltip = null;
   if (interactive) {
     tooltip = document.createElement('div');
@@ -344,13 +361,12 @@ export function renderRadialChart(container, seriesList, options = {}) {
     tooltip.setAttribute('role', 'tooltip');
     tooltip.hidden = true;
 
-    // Invisible interactive hit targets along each axis for effortless hover/tap
     const hitGroup = svgEl('g', { class: 'radial-hit-targets' });
 
     const highlightAxis = (aIdx) => {
       spokeEls.forEach((sp, idx) => {
-        sp.setAttribute('stroke', idx === aIdx ? '#153E4D' : '#DBD7CC');
-        sp.setAttribute('stroke-width', idx === aIdx ? '1.5' : '0.9');
+        sp.setAttribute('stroke', idx === aIdx ? '#1D4ED8' : '#E5E7EB');
+        sp.setAttribute('stroke-width', idx === aIdx ? '1.6' : '0.9');
       });
       labelEls.forEach((lg, idx) => {
         lg.classList.toggle('is-active', idx === aIdx);
@@ -375,11 +391,8 @@ export function renderRadialChart(container, seriesList, options = {}) {
         const score = clampScore(s0.scores?.[axis.key]);
         const metaStr = formatMetaForAxis(axis.key, s0.meta);
         tooltip.innerHTML = `
-          <div class="radial-tt-head">${axis.label}</div>
-          <div class="radial-tt-row">
-            <span class="radial-tt-score">${score}<span>/100</span></span>
-            ${metaStr ? `<span class="radial-tt-meta">${metaStr}</span>` : ''}
-          </div>
+          <div class="radial-tt-head">${axis.label}: <strong>${score}/100</strong>${metaStr ? ` · <span class="radial-tt-meta">${metaStr}</span>` : ''}</div>
+          <div class="radial-tt-explain">${axis.explain}</div>
         `;
       } else {
         const rows = series
@@ -391,28 +404,31 @@ export function renderRadialChart(container, seriesList, options = {}) {
             return `
               <div class="radial-tt-series">
                 <span class="radial-tt-dot" style="background:${color}"></span>
-                <span class="radial-tt-name">${s.label || `Serie ${sIdx + 1}`}</span>
-                <strong class="radial-tt-val">${score}</strong>
+                <span class="radial-tt-name">${s.label || `Mașina ${sIdx + 1}`}</span>
+                <strong class="radial-tt-val">${score}/100</strong>
                 ${metaStr ? `<span class="radial-tt-meta">${metaStr}</span>` : ''}
               </div>
             `;
           })
           .join('');
-        tooltip.innerHTML = `<div class="radial-tt-head">${axis.label}</div>${rows}`;
+        tooltip.innerHTML = `
+          <div class="radial-tt-head">${axis.label}</div>
+          ${rows}
+          <div class="radial-tt-explain">${axis.explain}</div>
+        `;
       }
 
-      // Position tooltip smartly inside container relative to vertex
-      const anchorPt = polarPoint(cx, cy, maxR * 0.72, aIdx);
+      const anchorPt = polarPoint(cx, cy, maxR * 0.68, aIdx);
       const xPct = (anchorPt.x / vbWidth) * 100;
       const yPct = (anchorPt.y / vbHeight) * 100;
-      tooltip.style.left = `${Math.max(18, Math.min(82, xPct))}%`;
-      tooltip.style.top = `${Math.max(14, Math.min(84, yPct))}%`;
+      tooltip.style.left = `${Math.max(20, Math.min(80, xPct))}%`;
+      tooltip.style.top = `${Math.max(16, Math.min(84, yPct))}%`;
       tooltip.hidden = false;
     };
 
     const clearHighlight = () => {
       spokeEls.forEach((sp) => {
-        sp.setAttribute('stroke', '#DBD7CC');
+        sp.setAttribute('stroke', '#E5E7EB');
         sp.setAttribute('stroke-width', '0.9');
       });
       labelEls.forEach((lg) => lg.classList.remove('is-active'));
@@ -427,10 +443,9 @@ export function renderRadialChart(container, seriesList, options = {}) {
     };
 
     RADIAL_AXES.forEach((axis, aIdx) => {
-      // Wedge polygon covering this axis sector
       const prevAngle = -Math.PI / 2 + ((aIdx - 0.5) * 2 * Math.PI) / 5;
       const nextAngle = -Math.PI / 2 + ((aIdx + 0.5) * 2 * Math.PI) / 5;
-      const hitR = maxR + labelOffset + 18;
+      const hitR = maxR + labelOffset + 20;
       const p1 = { x: cx + hitR * Math.cos(prevAngle), y: cy + hitR * Math.sin(prevAngle) };
       const p2 = { x: cx + hitR * Math.cos(nextAngle), y: cy + hitR * Math.sin(nextAngle) };
 
@@ -488,7 +503,6 @@ export function hydrateRadialCharts(root = document) {
         renderRadialChart(el, [{ label, scores, meta }], { size, showScores });
       }
     } catch (err) {
-      // Keep SSR fallback SVG intact if malformed JSON
       console.warn('Prag75 radialChart hydration skipped:', err);
     }
   });

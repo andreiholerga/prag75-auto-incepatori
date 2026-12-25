@@ -2,22 +2,16 @@
 
 **Prag75** este o platformă web SSR optimizată SEO pentru explorarea, filtrarea și compararea autoturismelor conforme cu **Legea nr. 241/2026** (Monitorul Oficial Partea I nr. 1054 / 24 decembrie 2026), care introduce limita raportului putere/masă de **0,075 kW/kg** (75 kW/tonă ≈ 102 CP/tonă) pentru șoferii începători din categoria B în primii 2 ani de permis (aplicabil permiselor obținute după **1 ianuarie 2028**).
 
-## Funcționalități (Versiunea 1)
+## Funcționalități (Versiunea 2)
 
-- **Catalog complet (38 modele · 172 motorizări · 22 mărci din 11 țări)** — acoperire pentru toate cele 7 tipuri de caroserie (`Hatchback`, `Sedan`, `Break`, `SUV`, `City Car`, `Coupé`, `MPV`) și 6 tipuri de propulsie (`Benzină`, `Diesel`, `Hibrid`, `Plug-in Hybrid`, `Electric`, `GPL`).
-- **Clasificare automată pe 3 zone legale** la fiecare motorizare:
-  - **Legal (`≤ 0,0750 kW/kg`)**
-  - **Zonă amendă fără suspendare (`0,0751 – 0,0820 kW/kg`)** — Clasa a IV-a (9–20 puncte amendă: 1.946,25 – 4.325 lei)
-  - **Interzis · Suspendare 90 zile (`> 0,0820 kW/kg`)** — Clasa a IV-a + suspendarea permisului 90 de zile
-- **Grafic Radial (Radar SVG) pe 5 axe** la fiecare model și motorizare: *Popularitate, Fiabilitate, Economie Consum, Accesibilitate Preț, Scor Recomandat* (interactiv + suprapunere multi-serie în comparator).
-- **Ordonare (Sortare) atât la nivel de Modele, cât și la nivel de Motorizări**: Recomandate, Populare, Fiabile, Consum combustibil, Preț mediu, Raport kW/kg, Putere.
-- **Filtrare multicriterială (14 dimensiuni)**: status legal, preț mediu (€), cilindree (cm³), combustibil, tip caroserie, dimensiuni (L/l/h mm), greutate proprie (kg), putere (kW/CP), raport putere/greutate (kW/kg), mărci (multi-select), țara mărcii, transmisie, normă Euro + 6 preseturi rapide.
-- **Calculator Oficial de Talon / CIV (`/calculator`)**: calcul `P.2 (kW) ÷ Masă proprie (kg)`, convertor orientativ CP→kW cu avertisment legal, bară calibrată cu pragurile `0,075` și `0,082`, calcul rezervă în kW/CP și recomandări instant de mașini similare.
-- **Comparator Side-by-Side (`/comparatie`)**: compară până la 3 motorizări cu diagramă radială suprapusă, evidențierea automată a câștigătorului pe criteriu și diferența de cost anual.
-- **Estimator Costuri Anuale România (TCO 2026/2027)**: Impozit auto exact conform Art. 470 alin. (2) Cod Fiscal (pe cmc + normă Euro + cotă locală primărie), estimare orientativă RCA începător (B0, <30 ani) și cost anual combustibil.
-- **Ghidul complet al Legii nr. 241/2026 (`/lege`)**: cronologie oficială, excepții (însoțitor ≥ 10 ani, scop exclusiv profesional), sancțiuni, cazuri speciale tehnice (EV P.2 continuu 30-min, absența plafonului absolut de kW vs Italia, diferențe de echipare), FAQ și checklist interactiv de achiziție.
-- **SEO Tehnic Nativ (SSR)**: HTML complet randat pe server, meta-uri dinamice, canonical, OpenGraph, JSON-LD (`WebSite`, `CollectionPage`, `Car`, `FAQPage`, `WebApplication`, `BreadcrumbList`), `/sitemap.xml` (78 URL-uri) și `/robots.txt`.
-- **Arhitectură Scalabilă**: `CatalogRepository` decuplat de storage și `partnerRegistry.js` pregătit cu feature flag (`ENABLE_PARTNER_LISTINGS=false` în v1) pentru integrări viitoare de anunțuri/parteneriate.
+- **Catalog extins pe piața reală din România (284 modele · 910 motorizări · 33 mărci din 12 țări)** — acoperă topul înmatriculărilor noi și second-hand din România (MAI/DGPCI & ACAROM 2025–2026), de la mașini accesibile de 2.000–5.000 € (Golf 4/5, Logan 1/2, Corsa D, Astra H, Clio 3/4) până la modele noi 2025–2026 (Dacia Bigster, Duster 3, BYD Dolphin/Atto 3, MG3/MG4, Toyota Yaris Cross).
+- **Poze reale pentru 100% dintre modele (284/284)** — imagini verificate Wikimedia Commons servite rapid cu `loading="lazy"`.
+- **Experiență duală „Mod Simplu” (pentru începători de 18 ani) & „Mod Tehnic” (kW/kg & CIV)** — design aerisit, fără aglomerare și fără jargon tehnic la prima vedere.
+- **Filtre customizabile cu slidere duble (Min–Max + input numeric direct)** — poți combina simultan buget (€), an fabricație, combustibil, cutie, caroserie, mărci (cu căutare instant), plus 9 filtre avansate opționale pe care le poți activa/ascunde din sidebar (putere CP, consum, fiabilitate, raport kW/kg, cilindree, greutate, lungime, țara mărcii, normă Euro).
+- **Harta Interactivă a Mașinilor (`/harta`)** — grafic scatter/bubble Retina cu zoom & pan, unde poți explora vizual toate cele 284 de modele după Preț, Fiabilitate, Consum, Vechime sau Raport kW/kg (cu linia limitei de `0,075 kW/kg` și previzualizare instant cu poză).
+- **Grafic Radial (Radar SVG) pe 5 axe** (*Populară, Fiabilă, Economică, Accesibilă, Recomandată*) + ordonare atât pentru modele, cât și pentru motorizări.
+- **Calculator Oficial de Talon / CIV (`/calculator`)**, **Comparator Side-by-Side (`/comparatie`)**, **Estimator Costuri Anuale RO (Impozit 2026/2027 + RCA B0 + combustibil)** și **Ghidul complet al Legii nr. 241/2026 (`/lege`)**.
+- **SEO Nativ SSR + Cloudflare Workers Ready** — `server.js` (Express) și `src/worker.js` + `wrangler.jsonc` (Cloudflare Workers + Static Assets), JSON-LD complet și `/sitemap.xml` cu 336 URL-uri.
 
 ## Pornire locală
 

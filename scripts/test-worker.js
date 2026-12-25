@@ -10,7 +10,11 @@ const BASE = 'https://prag75.workers.dev';
 const htmlRoutes = [
   '/',
   '/masini',
+  '/masini?preset=budget_5k',
   '/masini?preset=budget_7k',
+  '/masini?preset=budget_10k',
+  '/masini?preset=automatic&minYear=2016',
+  '/harta',
   '/masina/volkswagen-golf-7',
   '/marca/dacia',
   '/caroserie/suv',
@@ -23,7 +27,9 @@ const htmlRoutes = [
 const jsonRoutes = [
   '/api/health',
   '/api/meta',
-  '/api/models?preset=budget_7k',
+  '/api/map',
+  '/api/models?preset=budget_10k&page=1&pageSize=12',
+  '/api/models?minYear=2018&maxConsumption=6.0&minReliability=80&minPowerHp=70&maxPowerHp=120',
   '/api/models/volkswagen-golf-7',
   '/api/trims?limit=5',
   '/api/calculate?kw=100&weight=1300',
@@ -38,6 +44,17 @@ for (const route of htmlRoutes) {
   const body = await res.text();
   assert.ok(body.includes('<!DOCTYPE html>'), `Missing doctype on ${route}`);
   assert.ok(!body.includes('>undefined<'), `Found undefined literal on ${route}`);
+  if (route === '/harta') {
+    assert.ok(body.includes('id="car-map-canvas"'), 'Missing #car-map-canvas on /harta');
+    assert.ok(body.includes('id="map-preview-card"'), 'Missing #map-preview-card on /harta');
+    assert.ok(body.includes('/js/carMap.js'), 'Missing /js/carMap.js on /harta');
+  }
+  if (route === '/masini') {
+    assert.ok(body.includes('id="view-mode-toggle"'), 'Missing #view-mode-toggle on /masini');
+    assert.ok(body.includes('id="customize-filters-btn"'), 'Missing #customize-filters-btn on /masini');
+    assert.ok(body.includes('data-dual-slider'), 'Missing dual slider markup on /masini');
+    assert.ok(body.includes('/js/rangeSlider.js'), 'Missing /js/rangeSlider.js on /masini');
+  }
 }
 
 for (const route of jsonRoutes) {
@@ -45,6 +62,15 @@ for (const route of jsonRoutes) {
   assert.equal(res.status, 200, `Expected 200 for ${route}, got ${res.status}`);
   const data = await res.json();
   assert.ok(data && typeof data === 'object', `Invalid JSON payload on ${route}`);
+  if (route === '/api/map') {
+    assert.ok(Array.isArray(data.models) && data.models.length > 0, 'Expected non-empty models in /api/map');
+    const first = data.models[0];
+    assert.ok(first.slug && first.fullName && first.scores, 'Missing core fields in /api/map item');
+  }
+  if (route.startsWith('/api/models?preset=budget_10k')) {
+    assert.ok(data.pagination && typeof data.pagination.totalPages === 'number', 'Missing pagination on /api/models');
+    assert.ok(data.models.length <= 12, 'pageSize=12 not respected');
+  }
 }
 
 const sitemapRes = await worker.fetch(new Request(`${BASE}/sitemap.xml`), {});
@@ -52,6 +78,7 @@ assert.equal(sitemapRes.status, 200);
 const sitemapText = await sitemapRes.text();
 const urlCount = (sitemapText.match(/<loc>/g) || []).length;
 assert.ok(urlCount >= 70, `Expected >= 70 sitemap URLs, got ${urlCount}`);
+assert.ok(sitemapText.includes('/harta</loc>'), 'Missing /harta in sitemap.xml');
 
 const robotsRes = await worker.fetch(new Request(`${BASE}/robots.txt`), {});
 assert.equal(robotsRes.status, 200);
@@ -63,4 +90,6 @@ assert.equal(notFoundRes.status, 404);
 const api404 = await worker.fetch(new Request(`${BASE}/api/inexistent`), {});
 assert.equal(api404.status, 404);
 
-console.log(`✅ Cloudflare Worker smoke test passed: ${htmlRoutes.length} SSR HTML routes, ${jsonRoutes.length} API routes, sitemap (${urlCount} URLs), robots.txt, and 404s.`);
+console.log(
+  `✅ Cloudflare Worker smoke test passed: ${htmlRoutes.length} SSR HTML routes, ${jsonRoutes.length} API routes, sitemap (${urlCount} URLs), robots.txt, and 404s.`
+);

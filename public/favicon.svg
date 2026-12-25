@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="12" fill="#153E4D"/>
-  <rect x="4" y="4" width="56" height="56" rx="9" stroke="#F6F5F0" stroke-opacity="0.18" stroke-width="1.5"/>
-  <!-- Calibrated arc representing 0.075 kW/kg threshold -->
-  <path d="M14 42 A 20 20 0 1 1 50 42" stroke="#F6F5F0" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
-  <path d="M14 42 A 20 20 0 0 1 43.2 18.2" stroke="#53C69D" stroke-width="3" stroke-linecap="round"/>
-  <path d="M43.2 18.2 A 20 20 0 0 1 50 42" stroke="#C25934" stroke-width="3" stroke-linecap="round"/>
-  <!-- Threshold tick -->
-  <line x1="42" y1="16" x2="46" y2="21" stroke="#F6F5F0" stroke-width="2" stroke-linecap="round"/>
-  <!-- Crisp 75 monogram -->
-  <text x="32" y="45" text-anchor="middle" font-family="ui-monospace, 'IBM Plex Mono', monospace" font-size="22" font-weight="700" fill="#F6F5F0" letter-spacing="-1">75</text>
+  <rect width="64" height="64" rx="16" fill="#1D4ED8"/>
+  <!-- Subtle calibrated speedometer arc -->
+  <path d="M13 43 A 21 21 0 1 1 51 43" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M13 43 A 21 21 0 0 1 44.5 18.5" stroke="#34D399" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M44.5 18.5 A 21 21 0 0 1 51 43" stroke="#FCA5A5" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Threshold mark -->
+  <circle cx="44.5" cy="18.5" r="2.6" fill="#FFFFFF"/>
+  <!-- Clean modern 75 numeral -->
+  <text x="32" y="45" text-anchor="middle" font-family="'Bricolage Grotesque', 'DM Sans', system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" letter-spacing="-1">75</text>
 </svg>

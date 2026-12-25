@@ -1,18 +1,21 @@
 /**
- * Prag75 — Core Interactive Application Controller
+ * Prag75 v2 — Core Interactive Application Controller
  * Handles:
- * - Mobile nav & mobile filter drawer
- * - Persistent Comparison Tray (localStorage: prag75_compare) + nav badge
- * - Live AJAX Catalog filtering, presets, active chips, sort & URL sync
- * - Model Detail interactive trim sorting/filtering, 2-series Radial Chart & live Romania TCO estimator
- * - Law Guide (/lege) interactive buyer checklist with localStorage persistence
+ * - Beginner ("Mod Simplu") vs Technical ("Mod Tehnic") view toggle (localStorage persisted)
+ * - Customizable filter sidebar (pin/unpin advanced filter groups, localStorage persisted)
+ * - Dual-range sliders sync, instant brand search, multi-filter live AJAX + pagination + SSR fallback
+ * - Photo-first model cards with graceful broken-image fallback
+ * - Model Detail interactive motorizations table, 2-series Radial Chart & live Romania TCO estimator
+ * - Persistent Comparison Tray (localStorage: prag75_compare) + nav badge + icon-only card buttons
+ * - Mobile nav, mobile filter drawer, and /lege interactive buyer checklist
  */
 
 import { renderRadialChart, hydrateRadialCharts } from './radialChart.js';
-import { hydrateSilhouettes } from './silhouettes.js';
 
 const COMPARE_STORAGE_KEY = 'prag75_compare';
 const CHECKLIST_STORAGE_KEY = 'prag75_buyer_checklist';
+const VIEW_MODE_STORAGE_KEY = 'prag75_view_mode';
+const PINNED_FILTERS_STORAGE_KEY = 'prag75_pinned_filters';
 const MAX_COMPARE_ITEMS = 3;
 
 /* ---------- Shared Utilities ---------- */
@@ -46,18 +49,24 @@ export function fmtLei(lei) {
   return `${fmtNum(Math.round(num), 0)} lei`;
 }
 
+export function humanStatusText(status, short = false) {
+  if (status === 'legal') return short ? 'Legală' : 'Ai voie (≤ 0,075 kW/kg)';
+  if (status === 'fine_only') return short ? 'La limită' : 'La limită (amendă)';
+  return short ? 'Peste limită' : 'Peste limită (suspendare)';
+}
+
 export function statusBadgeHtml(legalStatus, short = false) {
-  const st = legalStatus?.status || 'legal';
-  const text = short
-    ? legalStatus?.shortLabel ||
-      (st === 'legal' ? 'Legal' : st === 'fine_only' ? 'Amendă' : 'Interzis')
-    : legalStatus?.label ||
-      (st === 'legal'
-        ? 'Legal (≤ 0,075 kW/kg)'
-        : st === 'fine_only'
-          ? 'Amendă fără suspendare'
-          : 'Suspendare 90 zile');
+  const st = typeof legalStatus === 'string' ? legalStatus : legalStatus?.status || 'legal';
+  const text = humanStatusText(st, short);
   return `<span class="badge badge-${escapeHtml(st)}">${escapeHtml(text)}</span>`;
+}
+
+function normalizeSearchText(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 }
 
 function debounce(fn, ms = 160) {
@@ -76,6 +85,46 @@ function getInlinePageData() {
   } catch {
     return null;
   }
+}
+
+function syncSliders() {
+  window.dispatchEvent(new Event('prag75:sliders-sync'));
+}
+
+/* ---------- Graceful Photo Fallback ---------- */
+function replaceBrokenImg(img) {
+  if (!img || img.dataset.fallbackApplied) return;
+  img.dataset.fallbackApplied = '1';
+  const fallback = document.createElement('div');
+  fallback.className = 'car-photo-fallback';
+  fallback.setAttribute('aria-hidden', 'true');
+  const alt = (img.alt || 'Prag75').trim();
+  const parts = alt.split(/\s+/);
+  const brand = parts[0] || 'Auto';
+  const rest = parts.slice(1).join(' ') || alt;
+  fallback.innerHTML = `<span>${escapeHtml(brand)}</span><strong>${escapeHtml(rest)}</strong>`;
+  img.replaceWith(fallback);
+}
+
+function initPhotoFallback() {
+  const selector = '.car-photo, .detail-photo, .compare-slot-photo, .map-preview-img';
+  document.addEventListener(
+    'error',
+    (e) => {
+      const target = e.target;
+      if (target instanceof HTMLImageElement && target.matches(selector)) {
+        replaceBrokenImg(target);
+      }
+    },
+    true
+  );
+
+  // Catch any images that already failed prior to script execution
+  document.querySelectorAll(selector).forEach((img) => {
+    if (img instanceof HTMLImageElement && img.complete && img.naturalWidth === 0) {
+      replaceBrokenImg(img);
+    }
+  });
 }
 
 /* ---------- Persistent Comparison Tray ---------- */
@@ -115,7 +164,6 @@ function toggleCompareItem(id, label) {
     return;
   }
   if (list.length >= MAX_COMPARE_ITEMS) {
-    // Replace oldest so user never gets stuck, or notify smoothly
     list.shift();
   }
   list.push({ id, label: label || id });
@@ -129,7 +177,12 @@ export function syncCompareButtons(root = document) {
     const active = selectedIds.has(id);
     btn.classList.toggle('is-selected', active);
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    btn.textContent = active ? '✓ În comparație' : '+ Compară';
+    if (btn.dataset.iconOnly === 'true') {
+      btn.textContent = active ? '✓' : '+';
+      btn.title = active ? 'Elimină din comparație' : 'Adaugă la comparație';
+    } else {
+      btn.textContent = active ? '✓ În comparație' : '+ Compară';
+    }
   });
 }
 
@@ -145,7 +198,6 @@ function renderCompareTray() {
 
   if (!tray) return;
 
-  // Hide floating tray on /comparatie itself since full comparator is already on screen
   if (document.body.classList.contains('page-compare') || items.length === 0) {
     tray.hidden = true;
     tray.innerHTML = '';
@@ -168,8 +220,8 @@ function renderCompareTray() {
         .join('')}
     </div>
     <div class="compare-tray-actions">
-      <button type="button" class="btn btn-ghost btn-sm" id="tray-clear-btn" style="color:rgba(255,255,255,0.78);">Golește</button>
-      <a href="/comparatie?ids=${idsParam}" class="btn btn-accent btn-sm">Compară acum (${items.length}/${MAX_COMPARE_ITEMS})</a>
+      <button type="button" class="btn btn-ghost btn-sm compare-tray-clear" id="tray-clear-btn">Golește</button>
+      <a href="/comparatie?ids=${idsParam}" class="btn btn-primary btn-sm">Compară (${items.length}/${MAX_COMPARE_ITEMS})</a>
     </div>
   `;
 
@@ -220,7 +272,67 @@ function initMobileNav() {
   });
 }
 
-/* ---------- Catalog Live AJAX Filtering (/masini & SEO Category Pages) ---------- */
+/* ---------- Beginner ("Mod Simplu") vs Technical ("Mod Tehnic") Toggle ---------- */
+function initViewModeToggle() {
+  const toggleWrap = document.getElementById('view-mode-toggle');
+
+  let savedMode = 'simple';
+  try {
+    const stored = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    if (stored === 'tech' || stored === 'simple') savedMode = stored;
+  } catch {
+    savedMode = 'simple';
+  }
+
+  const applyMode = (mode) => {
+    const isTech = mode === 'tech';
+    document.body.classList.toggle('tech-mode', isTech);
+    if (toggleWrap) {
+      toggleWrap.querySelectorAll('.view-mode-btn[data-view-mode]').forEach((btn) => {
+        const active = btn.dataset.viewMode === mode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+    } catch {
+      // ignore
+    }
+  };
+
+  applyMode(savedMode);
+
+  if (toggleWrap) {
+    toggleWrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.view-mode-btn[data-view-mode]');
+      if (!btn) return;
+      applyMode(btn.dataset.viewMode === 'tech' ? 'tech' : 'simple');
+    });
+  }
+}
+
+/* ---------- Photo-First Model Card Renderer (Matches SSR pages.js 100%) ---------- */
+function getModelBestStatus(model) {
+  if ((model.compliantTrimsCount ?? 0) > 0) {
+    return { status: 'legal', pillClass: 'photo-pill-legal', pillText: 'Legală' };
+  }
+  const hasFineOnly =
+    (model.fineOnlyTrimsCount ?? 0) > 0 ||
+    (model.trims || []).some((t) => t.legalStatus?.status === 'fine_only');
+  if (hasFineOnly) {
+    return { status: 'fine_only', pillClass: 'photo-pill-warn', pillText: 'La limită' };
+  }
+  return { status: 'suspended', pillClass: 'photo-pill-danger', pillText: 'Peste limită' };
+}
+
+function renderCarPhotoHtml(imageUrl, fullName, brand, name) {
+  if (imageUrl) {
+    return `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(fullName)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="car-photo">`;
+  }
+  return `<div class="car-photo-fallback" aria-hidden="true"><span>${escapeHtml(brand || '')}</span><strong>${escapeHtml(name || fullName || '')}</strong></div>`;
+}
+
 function buildModelCardHtml(model) {
   const trimsToShow = (
     model.matchingTrims && model.matchingTrims.length > 0 ? model.matchingTrims : model.trims || []
@@ -233,93 +345,129 @@ function buildModelCardHtml(model) {
 
   const totalCount = model.totalTrimsCount || (model.trims || []).length || 1;
   const compliantCount = model.compliantTrimsCount ?? 0;
-  const compliancePct = Math.round((compliantCount / totalCount) * 100);
+  const bestStatus = getModelBestStatus(model);
+
+  const displayPrice = model.minCompliantPriceEur || model.minPriceEur || primaryTrim?.avgPriceEur;
+  const consVal = primaryTrim?.consumption ?? model.bestCompliantConsumption ?? model.minConsumption;
+  const consUnit =
+    primaryTrim?.consumptionUnit === 'kWh/100km' || model.bestConsumptionUnit === 'kWh/100km'
+      ? 'kWh/100km'
+      : 'l/100km';
+
+  const legalCountPhrase =
+    compliantCount > 0
+      ? compliantCount === totalCount
+        ? `Toate cele ${totalCount} motoare legale`
+        : `${compliantCount} din ${totalCount} motoare legale`
+      : 'Niciun motor sub limita legală';
+
+  const highlightLine = consVal
+    ? `${legalCountPhrase} · de la ${fmtNum(consVal, 1)} ${consUnit}`
+    : legalCountPhrase;
 
   const radialMeta = {
-    consumption: primaryTrim?.consumption ?? model.bestCompliantConsumption ?? null,
-    unit: primaryTrim?.consumptionUnit || 'l/100km',
+    consumption: consVal ?? null,
+    unit: consUnit,
     minPrice: model.minPriceEur,
     maxPrice: model.maxPriceEur,
-    price: primaryTrim?.avgPriceEur ?? model.avgPriceEur,
+    price: displayPrice,
     ratio: primaryTrim?.powerToWeight ?? model.minRatio,
   };
 
-  const statusPill =
-    compliantCount > 0
-      ? `<span class="badge badge-legal">${compliantCount}/${totalCount} legale</span>`
-      : `<span class="badge badge-suspended">0 legale</span>`;
-
-  const consumptionStr = primaryTrim
-    ? `${fmtNum(primaryTrim.consumption, 1)} ${primaryTrim.consumptionUnit === 'kWh/100km' ? 'kWh' : 'l'}`
-    : '—';
-
   return `<article class="model-card" data-model-slug="${escapeHtml(model.slug)}">
-    <div class="model-card-top">
-      <div>
-        <div class="model-card-brand">${escapeHtml(model.brand)} · ${escapeHtml(model.countryCode)} · ${escapeHtml(model.bodyLabel)}</div>
-        <h3 class="model-card-title"><a href="/masina/${escapeHtml(model.slug)}">${escapeHtml(model.fullName)}</a></h3>
-        <div class="model-card-gen">${escapeHtml(model.generation)}</div>
-      </div>
-      ${statusPill}
+    <div class="model-card-media">
+      <a href="/masina/${escapeHtml(model.slug)}" class="car-photo-wrap">
+        ${renderCarPhotoHtml(model.imageUrl, model.fullName, model.brand, model.name)}
+        <span class="photo-pill ${bestStatus.pillClass}">${escapeHtml(bestStatus.pillText)}</span>
+      </a>
+      ${
+        primaryTrim
+          ? `<button type="button" class="card-compare-icon compare-toggle-btn" data-icon-only="true" data-trim-id="${escapeHtml(primaryTrim.id)}" data-trim-label="${escapeHtml(`${model.fullName} ${primaryTrim.name}`)}" aria-label="Adaugă ${escapeHtml(model.fullName)} la comparație" title="Adaugă la comparație">+</button>`
+          : ''
+      }
     </div>
 
-    <div class="model-card-visuals">
-      <div class="model-card-silhouette" data-silhouette="${escapeHtml(model.bodyType)}" data-length="${escapeHtml(model.dimensions?.lengthMm || '')}" data-weight="${escapeHtml(primaryTrim?.weightKg || model.minWeightKg || '')}"></div>
+    <div class="model-card-body">
+      <div class="model-card-meta">${escapeHtml(model.brand)} · ${escapeHtml(model.yearStart)}–${escapeHtml(model.yearEnd)} · ${escapeHtml(model.bodyLabel)}</div>
+      <h3 class="model-card-title"><a href="/masina/${escapeHtml(model.slug)}">${escapeHtml(model.fullName)}</a></h3>
+
+      <div class="model-card-price-row">
+        <span class="model-card-price">de la ${fmtPrice(displayPrice)}</span>
+        <span class="model-card-price-sub">preț mediu</span>
+      </div>
+
+      <p class="model-card-highlight">${escapeHtml(highlightLine)}</p>
+
       <div class="model-card-radar">
         <div class="radial-chart-wrap radial-size-compact" data-radial-size="compact" data-radial-label="${escapeHtml(model.fullName)}" data-radial-scores='${escapeHtml(JSON.stringify(model.scores || {}))}' data-radial-meta='${escapeHtml(JSON.stringify(radialMeta))}'></div>
       </div>
-    </div>
 
-    <div class="model-card-specs">
-      <div class="spec-cell">
-        <span class="spec-cell-label">Raport min.</span>
-        <span class="spec-cell-val">${fmtNum(primaryTrim?.powerToWeight ?? model.minRatio, 4)}</span>
+      <div class="model-card-tech tech-only">
+        <div class="tech-spec-grid">
+          <div class="tech-spec-cell">
+            <span>Raport</span>
+            <strong>${fmtNum(primaryTrim?.powerToWeight ?? model.minRatio, 4)} kW/kg</strong>
+          </div>
+          <div class="tech-spec-cell">
+            <span>Putere P.2</span>
+            <strong>${primaryTrim?.powerKw ?? model.minPowerKw} kW · ${primaryTrim?.powerHp ?? model.minPowerHp} CP</strong>
+          </div>
+          <div class="tech-spec-cell">
+            <span>Greutate</span>
+            <strong>${fmtNum(primaryTrim?.weightKg ?? model.minWeightKg, 0)} kg</strong>
+          </div>
+          <div class="tech-spec-cell">
+            <span>Cilindree / L</span>
+            <strong>${primaryTrim?.displacementCc > 0 ? `${fmtNum(primaryTrim.displacementCc, 0)} cm³` : 'EV'} · ${fmtNum(model.dimensions?.lengthMm, 0)} mm</strong>
+          </div>
+        </div>
+        <div class="tech-trims-list">
+          ${trimsToShow
+            .map(
+              (t) => `<div class="mini-trim-row">
+                <span class="mini-trim-name">${escapeHtml(t.name)}</span>
+                <span class="mini-trim-ratio">${fmtNum(t.powerToWeight, 4)}</span>
+                ${statusBadgeHtml(t.legalStatus, true)}
+              </div>`
+            )
+            .join('')}
+        </div>
       </div>
-      <div class="spec-cell">
-        <span class="spec-cell-label">Consum</span>
-        <span class="spec-cell-val">${escapeHtml(consumptionStr)}</span>
-      </div>
-      <div class="spec-cell">
-        <span class="spec-cell-label">Preț mediu</span>
-        <span class="spec-cell-val">${fmtPrice(model.minPriceEur)}</span>
-      </div>
-    </div>
 
-    <div class="model-card-trims">
-      <div class="compliance-bar-wrap">
-        <span>Conformitate</span>
-        <div class="compliance-bar" aria-hidden="true"><div class="compliance-bar-fill" style="width:${compliancePct}%"></div></div>
-        <span class="mono">${compliancePct}%</span>
+      <div class="model-card-footer">
+        <a href="/masina/${escapeHtml(model.slug)}" class="btn btn-secondary btn-sm btn-block">Vezi motoarele (${totalCount}) →</a>
       </div>
-      ${trimsToShow
-        .map(
-          (t) => `<div class="mini-trim-row">
-            <span class="mini-trim-name">${escapeHtml(t.name)}</span>
-            <span class="mini-trim-ratio">${fmtNum(t.powerToWeight, 4)}</span>
-            ${statusBadgeHtml(t.legalStatus, true)}
-          </div>`
-        )
-        .join('')}
-    </div>
-
-    <div class="model-card-footer">
-      <a href="/masina/${escapeHtml(model.slug)}" class="btn btn-primary btn-sm">Fișă &amp; motorizări</a>
-      ${
-        primaryTrim
-          ? `<button type="button" class="compare-toggle-btn" data-trim-id="${escapeHtml(primaryTrim.id)}" data-trim-label="${escapeHtml(`${model.fullName} ${primaryTrim.name}`)}">+ Compară</button>`
-          : ''
-      }
     </div>
   </article>`;
 }
 
+/* ---------- Catalog Presets & Labels (Synced with filterEngine.js) ---------- */
 const PRESET_DEFINITIONS = {
+  budget_5k: { label: 'Sub 5.000 €', set: { legal: 'legal', maxPrice: '5000', sort: 'recommended' } },
   budget_7k: { label: 'Sub 7.000 €', set: { legal: 'legal', maxPrice: '7000', sort: 'recommended' } },
-  urban_park: { label: 'Ușor de parcat (< 4,1 m)', set: { legal: 'legal', maxLength: '4100', sort: 'consumption' } },
-  eco_5l: { label: 'Consum mic (≤ 5,5 l)', set: { legal: 'legal', sort: 'consumption' }, extra: { maxConsumption: '5.5' } },
-  top_reliable: { label: 'Top Fiabilitate', set: { legal: 'legal', sort: 'reliable' }, extra: { minReliability: '85' } },
-  suv_legal: { label: 'SUV Legal ≤ 0,075', set: { legal: 'legal', body: ['suv'], sort: 'recommended' } },
-  near_limit: { label: 'Aproape de limită (0,065–0,075)', set: { legal: 'legal', minRatio: '0.065', maxRatio: '0.075', sort: 'ratio_desc' } },
+  budget_10k: { label: 'Sub 10.000 €', set: { legal: 'legal', maxPrice: '10000', sort: 'recommended' } },
+  automatic: { label: 'Cutie automată', set: { legal: 'legal', transmission: ['automata'], sort: 'recommended' } },
+  urban_park: {
+    label: 'De oraș (ușor de parcat)',
+    set: { legal: 'legal', maxLength: '4150', sort: 'recommended' },
+    reveal: ['dimensions'],
+  },
+  eco_5l: {
+    label: 'Consum mic (≤ 5,5 l)',
+    set: { legal: 'legal', maxConsumption: '5.5', sort: 'consumption' },
+    reveal: ['consumption'],
+  },
+  top_reliable: {
+    label: 'Super fiabile (≥ 85)',
+    set: { legal: 'legal', minReliability: '85', sort: 'reliable' },
+    reveal: ['reliability'],
+  },
+  suv_legal: { label: 'SUV legal', set: { legal: 'legal', body: ['suv'], sort: 'recommended' } },
+  near_limit: {
+    label: 'Cât mai puternice (dar legale)',
+    set: { legal: 'legal', minRatio: '0.064', maxRatio: '0.075', sort: 'ratio_desc' },
+    reveal: ['ratio'],
+  },
 };
 
 const FILTER_LABELS = {
@@ -327,23 +475,31 @@ const FILTER_LABELS = {
   legal: 'Status',
   minPrice: 'Preț min.',
   maxPrice: 'Preț max.',
+  minYear: 'An min.',
+  maxYear: 'An max.',
+  minPowerHp: 'Putere min.',
+  maxPowerHp: 'Putere max.',
+  minPowerKw: 'Putere min.',
+  maxPowerKw: 'Putere max.',
+  minConsumption: 'Consum min.',
+  maxConsumption: 'Consum max.',
+  minReliability: 'Fiabilitate min.',
+  maxReliability: 'Fiabilitate max.',
   minCc: 'Cilindree min.',
   maxCc: 'Cilindree max.',
   minLength: 'Lungime min.',
   maxLength: 'Lungime max.',
   maxWidth: 'Lățime max.',
   maxHeight: 'Înălțime max.',
-  minWeight: 'Masă min.',
-  maxWeight: 'Masă max.',
-  minPowerKw: 'Putere min.',
-  maxPowerKw: 'Putere max.',
+  minWeight: 'Greutate min.',
+  maxWeight: 'Greutate max.',
   minRatio: 'Raport min.',
   maxRatio: 'Raport max.',
   fuel: 'Combustibil',
   body: 'Caroserie',
   brands: 'Marcă',
   countries: 'Țară',
-  transmission: 'Transmisie',
+  transmission: 'Cutie',
   euro: 'Normă',
   preset: 'Preset',
 };
@@ -360,8 +516,10 @@ function initCatalogPage() {
   const sortSelect = document.getElementById('catalog-sort');
   const resultsSummary = document.getElementById('results-summary');
   const activeFiltersBar = document.getElementById('active-filters-bar');
-  const brandSearchInput = document.getElementById('brand-filter-search');
-  const powerHintEl = document.getElementById('power-cp-hint');
+  const brandSearchInput = document.getElementById('brand-search');
+  const customizerBtn = document.getElementById('customize-filters-btn');
+  const customizerPanel = document.getElementById('filter-customizer-panel');
+  const catalogMain = grid.closest('.catalog-main') || grid.parentElement;
 
   const basePath = form.dataset.basePath || '/masini';
   let lockedFilters = {};
@@ -371,10 +529,12 @@ function initCatalogPage() {
     lockedFilters = {};
   }
 
-  let activePreset = new URLSearchParams(window.location.search).get('preset') || '';
+  const initialUrlParams = new URLSearchParams(window.location.search);
+  let activePreset = initialUrlParams.get('preset') || '';
+  let currentPage = Math.max(1, Number.parseInt(initialUrlParams.get('page') || '1', 10) || 1);
   let abortCtrl = null;
 
-  // Create mobile backdrop for drawer
+  /* ----- Mobile Filter Drawer ----- */
   const backdrop = document.createElement('div');
   backdrop.className = 'filter-backdrop';
   backdrop.hidden = true;
@@ -397,37 +557,107 @@ function initCatalogPage() {
   if (mobileCloseBtn) mobileCloseBtn.addEventListener('click', closeDrawer);
   backdrop.addEventListener('click', closeDrawer);
 
-  // Brand live search inside sidebar
+  /* ----- Instant Brand Search (diacritic-insensitive) ----- */
   if (brandSearchInput) {
     brandSearchInput.addEventListener('input', () => {
-      const needle = brandSearchInput.value.trim().toLowerCase();
+      const needle = normalizeSearchText(brandSearchInput.value);
       document.querySelectorAll('#brand-filter-list .check-item').forEach((item) => {
-        const name = item.dataset.brandName || '';
+        const name = normalizeSearchText(item.dataset.brandName || item.textContent);
         item.style.display = !needle || name.includes(needle) ? '' : 'none';
       });
     });
   }
 
-  // Live kW -> CP hint in Power filter
-  const updatePowerHint = () => {
-    if (!powerHintEl) return;
-    const minKw = Number(form.querySelector('input[name="minPowerKw"]')?.value);
-    const maxKw = Number(form.querySelector('input[name="maxPowerKw"]')?.value);
-    const parts = [];
-    if (minKw > 0) parts.push(`Min: ${minKw} kW ≈ ${Math.round(minKw * 1.35962)} CP`);
-    if (maxKw > 0) parts.push(`Max: ${maxKw} kW ≈ ${Math.round(maxKw * 1.35962)} CP`);
-    powerHintEl.textContent =
-      parts.length > 0
-        ? parts.join(' · ')
-        : 'Ex: 74 kW ≈ 100 CP · 85 kW ≈ 115 CP · 110 kW ≈ 150 CP';
+  /* ----- Customizable Advanced Filter Groups (localStorage persisted) ----- */
+  const loadPinnedFilters = () => {
+    try {
+      const raw = localStorage.getItem(PINNED_FILTERS_STORAGE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch {
+      return new Set();
+    }
   };
-  updatePowerHint();
 
-  const collectQueryParams = () => {
+  const savePinnedFilters = (set) => {
+    try {
+      localStorage.setItem(PINNED_FILTERS_STORAGE_KEY, JSON.stringify(Array.from(set)));
+    } catch {
+      // ignore
+    }
+  };
+
+  const pinnedSet = loadPinnedFilters();
+
+  const setAdvancedFilterVisibility = (key, visible, { clearValues = false, persist = true } = {}) => {
+    const group = form.querySelector(`details.filter-group-advanced[data-advanced-filter="${CSS.escape(key)}"]`);
+    const toggleCb = form.querySelector(`input[data-toggle-filter="${CSS.escape(key)}"]`);
+    if (toggleCb) toggleCb.checked = visible;
+
+    let hadValues = false;
+    if (group) {
+      group.hidden = !visible;
+      if (visible) {
+        group.open = true;
+      } else if (clearValues) {
+        group.querySelectorAll('input[type="number"], input[type="text"], input[type="search"]').forEach((inp) => {
+          if (inp.value !== '') {
+            inp.value = '';
+            hadValues = true;
+          }
+        });
+        group.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+          if (cb.checked) {
+            cb.checked = false;
+            hadValues = true;
+          }
+        });
+      }
+    }
+
+    if (persist) {
+      if (visible) pinnedSet.add(key);
+      else pinnedSet.delete(key);
+      savePinnedFilters(pinnedSet);
+    }
+
+    if (visible) {
+      syncSliders();
+    }
+    return hadValues;
+  };
+
+  // Restore saved pinned filters + keep any SSR-active advanced filters visible
+  form.querySelectorAll('input[data-toggle-filter]').forEach((cb) => {
+    const key = cb.dataset.toggleFilter;
+    if (!key) return;
+    if (cb.checked || pinnedSet.has(key)) {
+      setAdvancedFilterVisibility(key, true, { persist: false });
+    }
+    cb.addEventListener('change', () => {
+      const cleared = setAdvancedFilterVisibility(key, cb.checked, { clearValues: !cb.checked, persist: true });
+      if (cleared) {
+        currentPage = 1;
+        syncSliders();
+        fetchCatalog(1);
+      }
+    });
+  });
+
+  if (customizerBtn && customizerPanel) {
+    customizerBtn.addEventListener('click', () => {
+      const isHidden = customizerPanel.hidden;
+      customizerPanel.hidden = !isHidden;
+      customizerBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      customizerBtn.textContent = isHidden ? 'Ascunde lista de filtre (−)' : 'Personalizează filtrele (+)';
+    });
+  }
+
+  /* ----- Query Collection & URL Sync ----- */
+  const collectQueryParams = (pageOverride = currentPage) => {
     const params = new URLSearchParams();
     const fd = new FormData(form);
 
-    // Multi-value checkbox groups
     const multiKeys = ['fuel', 'body', 'brands', 'countries', 'transmission', 'euro'];
     const multiMap = {};
     multiKeys.forEach((k) => {
@@ -444,7 +674,6 @@ function initCatalogPage() {
       }
     }
 
-    // Apply locked category filters (e.g., on /marca/dacia, /caroserie/suv, /combustibil/hibrid)
     for (const [k, vals] of Object.entries(lockedFilters)) {
       if (Array.isArray(vals) && vals.length > 0) {
         if (!multiMap[k] || multiMap[k].length === 0) {
@@ -467,13 +696,32 @@ function initCatalogPage() {
       params.set('preset', activePreset);
     }
 
+    if (pageOverride > 1) {
+      params.set('page', String(pageOverride));
+    }
+
     return params;
   };
 
+  const buildPublicUrl = (params) => {
+    const urlParams = new URLSearchParams(params);
+    for (const [k, vals] of Object.entries(lockedFilters)) {
+      if (urlParams.get(k) === vals.join(',')) urlParams.delete(k);
+    }
+    if (urlParams.get('legal') === 'legal' && !basePath.startsWith('/marca/')) {
+      urlParams.delete('legal');
+    }
+    if (urlParams.get('sort') === 'recommended') {
+      urlParams.delete('sort');
+    }
+    const qs = urlParams.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  };
+
+  /* ----- Active Filter Chips ----- */
   const renderActiveChips = (params) => {
     if (!activeFiltersBar) return;
     const chips = [];
-
     const addChip = (key, displayVal, removeValue = null) => {
       chips.push({ key, displayVal, removeValue });
     };
@@ -483,7 +731,7 @@ function initCatalogPage() {
 
     const legal = params.get('legal');
     if (legal && legal !== 'legal') {
-      const map = { all: 'Toate statusurile', fine_only: 'Zonă amendă', suspended: 'Interzise (> 0,082)' };
+      const map = { all: 'Toate statusurile', fine_only: 'La limită (amendă)', suspended: 'Peste limită' };
       addChip('legal', map[legal] || legal);
     }
 
@@ -494,22 +742,31 @@ function initCatalogPage() {
     const scalarFields = [
       ['minPrice', '€'],
       ['maxPrice', '€'],
+      ['minYear', ''],
+      ['maxYear', ''],
+      ['minPowerHp', 'CP'],
+      ['maxPowerHp', 'CP'],
+      ['minPowerKw', 'kW'],
+      ['maxPowerKw', 'kW'],
+      ['minConsumption', 'l/100km'],
+      ['maxConsumption', 'l/100km'],
+      ['minReliability', '/100'],
+      ['maxReliability', '/100'],
+      ['minRatio', 'kW/kg'],
+      ['maxRatio', 'kW/kg'],
       ['minCc', 'cm³'],
       ['maxCc', 'cm³'],
+      ['minWeight', 'kg'],
+      ['maxWeight', 'kg'],
       ['minLength', 'mm'],
       ['maxLength', 'mm'],
       ['maxWidth', 'mm'],
       ['maxHeight', 'mm'],
-      ['minWeight', 'kg'],
-      ['maxWeight', 'kg'],
-      ['minPowerKw', 'kW'],
-      ['maxPowerKw', 'kW'],
-      ['minRatio', 'kW/kg'],
-      ['maxRatio', 'kW/kg'],
     ];
+
     scalarFields.forEach(([key, unit]) => {
       const v = params.get(key);
-      if (v) addChip(key, `${v} ${unit}`);
+      if (v) addChip(key, unit ? `${v} ${unit}` : v);
     });
 
     ['fuel', 'body', 'brands', 'countries', 'transmission', 'euro'].forEach((key) => {
@@ -517,7 +774,7 @@ function initCatalogPage() {
       if (!val) return;
       const lockedSet = new Set(lockedFilters[key] || []);
       val.split(',').forEach((item) => {
-        if (lockedSet.has(item)) return; // Don't show removable chip for page's locked category
+        if (lockedSet.has(item)) return;
         const cb = form.querySelector(`input[name="${key}"][value="${CSS.escape(item)}"]`);
         const labelText = cb?.closest('label')?.querySelector('span')?.textContent || item;
         addChip(key, labelText, item);
@@ -538,7 +795,7 @@ function initCatalogPage() {
           </span>`
         )
         .join('')}
-      <button type="button" class="btn btn-ghost btn-sm" id="chips-clear-all">Resetează filtrele</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="chips-clear-all">Resetează tot</button>
     `;
 
     activeFiltersBar.querySelectorAll('[data-remove-key]').forEach((btn) => {
@@ -558,14 +815,86 @@ function initCatalogPage() {
           const inp = form.querySelector(`[name="${key}"]`);
           if (inp) inp.value = '';
         }
-        updatePowerHint();
-        fetchCatalog();
+        currentPage = 1;
+        syncSliders();
+        fetchCatalog(1);
       });
     });
 
     const clearAllBtn = activeFiltersBar.querySelector('#chips-clear-all');
     if (clearAllBtn) clearAllBtn.addEventListener('click', resetAllFilters);
   };
+
+  /* ----- Pagination Rendering & Events ----- */
+  const renderPaginationNav = (pagination, params) => {
+    let nav = document.getElementById('catalog-pagination');
+    if (!pagination || pagination.totalPages <= 1) {
+      if (nav) nav.remove();
+      return;
+    }
+
+    if (!nav) {
+      nav = document.createElement('nav');
+      nav.id = 'catalog-pagination';
+      nav.className = 'catalog-pagination';
+      nav.setAttribute('aria-label', 'Paginare rezultate');
+      if (catalogMain) catalogMain.appendChild(nav);
+    }
+
+    const { page, totalPages, hasPrev, hasNext } = pagination;
+    const pages = [];
+    const start = Math.max(1, page - 2);
+    const end = Math.min(totalPages, page + 2);
+    if (start > 1) {
+      pages.push(1);
+      if (start > 2) pages.push('...');
+    }
+    for (let p = start; p <= end; p++) pages.push(p);
+    if (end < totalPages) {
+      if (end < totalPages - 1) pages.push('...');
+      pages.push(totalPages);
+    }
+
+    const pageHref = (p) => {
+      const clone = new URLSearchParams(params);
+      if (p > 1) clone.set('page', String(p));
+      else clone.delete('page');
+      return buildPublicUrl(clone);
+    };
+
+    nav.innerHTML = `
+      ${
+        hasPrev
+          ? `<a href="${escapeHtml(pageHref(page - 1))}" class="page-btn" data-page="${page - 1}">← Înapoi</a>`
+          : `<span class="page-btn is-disabled" aria-disabled="true">← Înapoi</span>`
+      }
+      <div class="page-numbers">
+        ${pages
+          .map((p) =>
+            p === '...'
+              ? `<span class="page-ellipsis" aria-hidden="true">…</span>`
+              : `<a href="${escapeHtml(pageHref(p))}" class="page-btn${p === page ? ' is-active' : ''}" data-page="${p}"${p === page ? ' aria-current="page"' : ''}>${p}</a>`
+          )
+          .join('')}
+      </div>
+      ${
+        hasNext
+          ? `<a href="${escapeHtml(pageHref(page + 1))}" class="page-btn" data-page="${page + 1}">Înainte →</a>`
+          : `<span class="page-btn is-disabled" aria-disabled="true">Înainte →</span>`
+      }
+    `;
+  };
+
+  if (catalogMain) {
+    catalogMain.addEventListener('click', (e) => {
+      const link = e.target.closest('#catalog-pagination a.page-btn[data-page]');
+      if (!link) return;
+      e.preventDefault();
+      const targetPage = Math.max(1, Number.parseInt(link.dataset.page || '1', 10) || 1);
+      currentPage = targetPage;
+      fetchCatalog(targetPage, { scrollTop: true });
+    });
+  }
 
   const syncPresetButtons = () => {
     document.querySelectorAll('.preset-chip[data-preset]').forEach((btn) => {
@@ -575,10 +904,12 @@ function initCatalogPage() {
 
   const resetAllFilters = () => {
     activePreset = '';
+    currentPage = 1;
     form.querySelectorAll('input[type="search"], input[type="text"], input[type="number"]').forEach((el) => {
-      if (el.id !== 'brand-filter-search') el.value = '';
+      if (el.id !== 'brand-search') el.value = '';
     });
     form.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+      if (cb.hasAttribute('data-toggle-filter')) return;
       const locked = lockedFilters[cb.name] || [];
       cb.checked = locked.includes(cb.value);
     });
@@ -587,22 +918,17 @@ function initCatalogPage() {
     if (legalRadio) legalRadio.checked = true;
     if (sortSelect) sortSelect.value = 'recommended';
     syncPresetButtons();
-    updatePowerHint();
-    fetchCatalog();
+    syncSliders();
+    fetchCatalog(1);
   };
 
-  const fetchCatalog = async () => {
-    const params = collectQueryParams();
+  /* ----- Live AJAX Fetch with Graceful SSR Fallback ----- */
+  const fetchCatalog = async (page = currentPage, { scrollTop = false } = {}) => {
+    currentPage = Math.max(1, Number(page) || 1);
+    const params = collectQueryParams(currentPage);
     renderActiveChips(params);
 
-    // Sync browser URL cleanly without reloading
-    const urlParams = new URLSearchParams(params);
-    // Avoid duplicating locked filter in category URL if it matches default
-    for (const [k, vals] of Object.entries(lockedFilters)) {
-      if (urlParams.get(k) === vals.join(',')) urlParams.delete(k);
-    }
-    const qs = urlParams.toString();
-    const newUrl = qs ? `${basePath}?${qs}` : basePath;
+    const newUrl = buildPublicUrl(params);
     try {
       window.history.replaceState(null, '', newUrl);
     } catch {
@@ -623,71 +949,82 @@ function initCatalogPage() {
       const data = await resp.json();
 
       if (resultsSummary) {
-        resultsSummary.innerHTML = `<strong>${data.totalModels}</strong> modele · <strong>${data.totalMatchingTrims}</strong> motorizări corespund filtrelor`;
+        resultsSummary.innerHTML = `<strong>${fmtNum(data.totalModels)}</strong> modele <span class="results-sub">(${fmtNum(data.totalMatchingTrims)} motorizări)</span>`;
       }
 
       if (!data.models || data.models.length === 0) {
         grid.innerHTML = `
           <div class="empty-state">
-            <h3>Niciun model nu corespunde combinației curente de filtre</h3>
-            <p>Încearcă să mărești bugetul maxim, să elimini o restricție de dimensiune sau să incluzi toate statusurile legale.</p>
+            <h3>Niciun model nu corespunde acestor filtre</h3>
+            <p>Încearcă să mărești puțin bugetul, să scoți un filtru sau să incluzi toate statusurile legale.</p>
             <button type="button" class="btn btn-primary" id="empty-reset-btn">Resetează filtrele</button>
           </div>
         `;
         const emptyReset = grid.querySelector('#empty-reset-btn');
         if (emptyReset) emptyReset.addEventListener('click', resetAllFilters);
+        renderPaginationNav(null, params);
       } else {
         grid.innerHTML = data.models.map((m) => buildModelCardHtml(m)).join('');
         hydrateRadialCharts(grid);
-        hydrateSilhouettes(grid);
         syncCompareButtons(grid);
+        renderPaginationNav(data.pagination, params);
+      }
+
+      if (scrollTop) {
+        catalogMain.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     } catch (err) {
       if (err.name !== 'AbortError') {
-        console.warn('Prag75 catalog filter fetch failed:', err);
+        console.warn('Prag75 catalog filter fetch failed, falling back to SSR:', err);
+        window.location.href = newUrl;
       }
     } finally {
       grid.classList.remove('is-loading');
     }
   };
 
-  const debouncedFetch = debounce(fetchCatalog, 150);
+  const debouncedFetch = debounce(() => {
+    currentPage = 1;
+    fetchCatalog(1);
+  }, 170);
 
-  // Form events
+  /* ----- Form & Controls Wiring ----- */
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    fetchCatalog();
+    currentPage = 1;
+    fetchCatalog(1);
     closeDrawer();
   });
 
   form.addEventListener('input', (e) => {
-    if (e.target.id === 'brand-filter-search') return;
+    if (e.target.id === 'brand-search' || e.target.hasAttribute('data-toggle-filter')) return;
     activePreset = '';
     syncPresetButtons();
-    if (e.target.name === 'minPowerKw' || e.target.name === 'maxPowerKw') {
-      updatePowerHint();
-    }
     debouncedFetch();
   });
 
   form.addEventListener('change', (e) => {
-    if (e.target.id === 'brand-filter-search') return;
+    if (e.target.id === 'brand-search' || e.target.hasAttribute('data-toggle-filter')) return;
     if (e.target.type === 'checkbox' || e.target.type === 'radio') {
       activePreset = '';
       syncPresetButtons();
-      fetchCatalog();
+      currentPage = 1;
+      fetchCatalog(1);
     }
   });
 
   if (sortSelect) {
-    sortSelect.addEventListener('change', () => fetchCatalog());
+    sortSelect.addEventListener('change', () => {
+      currentPage = 1;
+      fetchCatalog(1);
+    });
   }
 
   if (resetBtn) {
     resetBtn.addEventListener('click', resetAllFilters);
   }
 
-  // Quick bracket mini-pills (data-quick-set='{"maxPrice":"7000"}')
+  // Quick bracket mini-pills (data-quick-set='{"minPrice":"","maxPrice":"5000"}')
   form.querySelectorAll('.mini-pill[data-quick-set]').forEach((pill) => {
     pill.addEventListener('click', () => {
       try {
@@ -698,10 +1035,11 @@ function initCatalogPage() {
           const inp = form.querySelector(`[name="${k}"]`);
           if (inp) inp.value = v;
         }
-        updatePowerHint();
-        fetchCatalog();
+        currentPage = 1;
+        syncSliders();
+        fetchCatalog(1);
       } catch {
-        // ignore invalid JSON
+        // ignore
       }
     });
   });
@@ -717,16 +1055,22 @@ function initCatalogPage() {
       const def = PRESET_DEFINITIONS[id];
       if (!def) return;
 
-      // Clear previous non-locked inputs first
       form.querySelectorAll('input[type="search"], input[type="text"], input[type="number"]').forEach((el) => {
-        if (el.id !== 'brand-filter-search') el.value = '';
+        if (el.id !== 'brand-search') el.value = '';
       });
       form.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        if (cb.hasAttribute('data-toggle-filter')) return;
         const locked = lockedFilters[cb.name] || [];
         cb.checked = locked.includes(cb.value);
       });
 
       activePreset = id;
+      currentPage = 1;
+
+      if (Array.isArray(def.reveal)) {
+        def.reveal.forEach((advKey) => setAdvancedFilterVisibility(advKey, true, { persist: false }));
+      }
+
       for (const [k, v] of Object.entries(def.set || {})) {
         if (k === 'sort' && sortSelect) {
           sortSelect.value = v;
@@ -745,13 +1089,12 @@ function initCatalogPage() {
       }
 
       syncPresetButtons();
-      updatePowerHint();
-      fetchCatalog();
+      syncSliders();
+      fetchCatalog(1);
     });
   });
 
-  // Render initial active chips on load
-  renderActiveChips(collectQueryParams());
+  renderActiveChips(collectQueryParams(currentPage));
 }
 
 /* ---------- Model Detail Page (/masina/:slug) ---------- */
@@ -796,7 +1139,7 @@ function computeClientImpozit(trim, surchargePct, taxGrid) {
 
   return {
     finalLei: Math.round(base * (1 + surcharge / 100)),
-    note: `${units} fracțiuni × 200 cm³ × ${rate.toFixed(1).replace('.', ',')} lei${surcharge > 0 ? ` (+${surcharge}% local)` : ''}`,
+    note: `${units} grupe × 200 cm³ × ${rate.toFixed(1).replace('.', ',')} lei${surcharge > 0 ? ` (+${surcharge}% local)` : ''}`,
   };
 }
 
@@ -895,8 +1238,8 @@ function initModelDetailPage() {
           price: trim.avgPriceEur,
           ratio: trim.powerToWeight,
         },
-        stroke: '#153E4D',
-        fill: 'rgba(21, 62, 77, 0.18)',
+        stroke: '#1D4ED8',
+        fill: 'rgba(29, 78, 216, 0.16)',
       },
     ];
 
@@ -904,8 +1247,8 @@ function initModelDetailPage() {
       series.push({
         label: `Media ${modelInfo.fullName || 'modelului'}`,
         scores: modelInfo.scores,
-        stroke: '#C25934',
-        fill: 'rgba(194, 89, 52, 0.08)',
+        stroke: '#EA580C',
+        fill: 'rgba(234, 88, 12, 0.08)',
         dashed: true,
       });
     }
@@ -967,16 +1310,14 @@ function initModelDetailPage() {
   const renderTrimsRows = () => {
     if (!trimsListEl) return;
     const filtered =
-      currentFilter === 'legal'
-        ? trims.filter((t) => t.legalStatus?.status === 'legal')
-        : trims;
+      currentFilter === 'legal' ? trims.filter((t) => t.legalStatus?.status === 'legal') : trims;
     const ordered = sortTrimsClient(filtered, currentSort);
 
     if (ordered.length === 0) {
       trimsListEl.innerHTML = `
         <tr>
-          <td colspan="8" style="text-align:center; padding:24px; color:var(--ink-muted);">
-            Nu există motorizări sub pragul 0,075 kW/kg pentru acest model. Comută pe „Toate” pentru a vedea variantele analizate.
+          <td colspan="8" style="text-align:center; padding:28px; color:var(--ink-muted);">
+            Nu există motorizări sub limita de 0,075 kW/kg pentru acest model. Apasă pe „Toate” ca să le vezi pe toate.
           </td>
         </tr>
       `;
@@ -995,22 +1336,22 @@ function initModelDetailPage() {
           <td>
             <span class="trim-name-main">${escapeHtml(trim.name)}</span>
             <span class="trim-name-sub">${escapeHtml(trim.fuelLabel)} · ${ccLabel} · ${escapeHtml(trim.transmission)} · ${escapeHtml(trim.euroNorm)}${trim.years ? ` · ${escapeHtml(trim.years)}` : ''}</span>
-            ${trim.notes ? `<span class="trim-name-sub" style="color:var(--ink-secondary);">${escapeHtml(trim.notes)}</span>` : ''}
+            ${trim.notes ? `<span class="trim-name-sub trim-note">${escapeHtml(trim.notes)}</span>` : ''}
           </td>
-          <td class="mono"><strong>${trim.powerKw} kW</strong><br><span class="trim-name-sub">${trim.powerHp} CP</span>${powerExtra}</td>
-          <td class="mono">${fmtNum(trim.weightKg, 0)} kg</td>
+          <td class="num-cell"><strong>${trim.powerHp} CP</strong><br><span class="trim-name-sub">${trim.powerKw} kW (P.2)</span>${powerExtra}</td>
+          <td class="num-cell">${fmtNum(trim.weightKg, 0)} kg</td>
           <td>
-            <div class="mono" style="font-weight:700; margin-bottom:4px;">${fmtNum(trim.powerToWeight, 4)}</div>
+            <div class="num-cell" style="font-weight:700; margin-bottom:4px;">${fmtNum(trim.powerToWeight, 4)} kW/kg</div>
             ${statusBadgeHtml(trim.legalStatus, true)}
           </td>
-          <td class="mono">${fmtNum(trim.consumption, 1)} ${escapeHtml(trim.consumptionUnit || 'l/100km')}</td>
-          <td class="mono">${fmtPrice(trim.avgPriceEur)}</td>
+          <td class="num-cell">${fmtNum(trim.consumption, 1)} ${escapeHtml(trim.consumptionUnit || 'l/100km')}</td>
+          <td class="num-cell">${fmtPrice(trim.avgPriceEur)}</td>
           <td>
             <div class="score-bar-inline">
-              <span class="mono" style="font-weight:700;">${trim.scores?.recommended ?? 0}</span>
+              <span class="num-cell" style="font-weight:700;">${trim.scores?.recommended ?? 0}</span>
               <span class="score-bar-track"><span class="score-bar-fill" style="width:${trim.scores?.recommended ?? 0}%"></span></span>
             </div>
-            <span class="trim-name-sub">Fiabil: ${trim.scores?.reliability ?? 0} · Pop: ${trim.scores?.popularity ?? 0}</span>
+            <span class="trim-name-sub">Fiabilitate: ${trim.scores?.reliability ?? 0}/100</span>
           </td>
           <td>
             <button type="button" class="compare-toggle-btn" data-trim-id="${escapeHtml(trim.id)}" data-trim-label="${escapeHtml(`${modelInfo.fullName} ${trim.name}`)}">+ Compară</button>
@@ -1022,7 +1363,6 @@ function initModelDetailPage() {
     syncCompareButtons(trimsListEl);
   };
 
-  // Row click selects trim and updates radar + TCO
   if (trimsListEl) {
     trimsListEl.addEventListener('click', (e) => {
       if (e.target.closest('.compare-toggle-btn')) return;
@@ -1039,7 +1379,6 @@ function initModelDetailPage() {
     });
   }
 
-  // Filter buttons (Toate / Doar legale)
   document.querySelectorAll('[data-trims-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       currentFilter = btn.dataset.trimsFilter || 'all';
@@ -1057,12 +1396,10 @@ function initModelDetailPage() {
     });
   }
 
-  // TCO interactive controls
   if (kmSlider) kmSlider.addEventListener('input', () => updateTco(activeTrim));
   if (surchargeSlider) surchargeSlider.addEventListener('input', () => updateTco(activeTrim));
   if (citySelect) citySelect.addEventListener('change', () => updateTco(activeTrim));
 
-  // Initial upgrade to 2-series radar (selected trim vs model average)
   if (activeTrim) {
     updateRadar(activeTrim);
     updateTco(activeTrim);
@@ -1097,7 +1434,7 @@ function initBuyerChecklist() {
     });
 
     const pct = Math.round((checked.length / checkboxes.length) * 100);
-    if (progressText) progressText.textContent = `${checked.length}/${checkboxes.length} verificate`;
+    if (progressText) progressText.textContent = `${checked.length}/${checkboxes.length} bifate`;
     if (progressFill) progressFill.style.width = `${pct}%`;
 
     try {
@@ -1117,7 +1454,9 @@ function initBuyerChecklist() {
 
 /* ---------- Bootstrap ---------- */
 function initApp() {
+  initPhotoFallback();
   initMobileNav();
+  initViewModeToggle();
   initCompareDelegation();
   initCatalogPage();
   initModelDetailPage();

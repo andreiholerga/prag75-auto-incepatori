@@ -24,8 +24,25 @@
 ```bash
 npm install
 npm run validate
+npm run test:worker
 npm start
 # Deschide http://localhost:8080
+```
+
+## Deploy pe Cloudflare Workers (gratuit, cu Static Assets)
+
+Proiectul include entrypoint nativ Web Standards (`src/worker.js`) și configurarea `wrangler.jsonc` cu `./public` servit direct de pe edge.
+
+### Varianta 1 — Deploy automat din GitHub (recomandat)
+1. Intră în **Cloudflare Dashboard → Compute (Workers) → Workers & Pages → Create → Import a repository**.
+2. Selectează `andreiholerga/prag75-auto-incepatori` (ramura `main`).
+3. **Build command:** lasă gol *(nu necesită build)* · **Deploy command:** `npx wrangler deploy`.
+4. Click **Deploy** — site-ul va fi live imediat pe `*.workers.dev` (și îi poți atașa un domeniu custom, ex. `prag75.ro`).
+
+### Varianta 2 — Deploy din CLI
+```bash
+npm run cf:dev     # preview local Wrangler
+npm run cf:deploy  # deploy live pe Cloudflare Workers
 ```
 
 ## Documentație & Roadmap

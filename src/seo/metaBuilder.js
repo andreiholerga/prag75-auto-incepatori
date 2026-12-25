@@ -5,11 +5,18 @@
 export const SITE_NAME = 'Prag75';
 export const SITE_TAGLINE = 'Catalog auto 0,075 kW/kg pentru șoferi începători din România';
 
-export function getBaseUrl(req) {
-  if (process.env.PUBLIC_BASE_URL) {
-    return process.env.PUBLIC_BASE_URL.replace(/\/+$/, '');
+export function getBaseUrl(req, env = null) {
+  const configured =
+    env?.PUBLIC_BASE_URL ||
+    (typeof process !== 'undefined' ? process.env?.PUBLIC_BASE_URL : null);
+  if (configured) {
+    return String(configured).replace(/\/+$/, '');
   }
   if (!req) return 'https://prag75.ro';
+  if (typeof req === 'string') return req.replace(/\/+$/, '');
+  if (typeof req.url === 'string' && /^https?:\/\//.test(req.url)) {
+    return new URL(req.url).origin;
+  }
   const protoHeader = req.headers?.['x-forwarded-proto'];
   const proto = protoHeader ? String(protoHeader).split(',')[0].trim() : req.protocol || 'http';
   const host = req.headers?.['x-forwarded-host'] || req.get?.('host') || 'localhost:8080';

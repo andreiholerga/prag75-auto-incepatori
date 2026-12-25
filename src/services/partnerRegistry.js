@@ -50,8 +50,9 @@ export class PartnerAdapter {
 /** @type {Map<string, PartnerAdapter>} */
 const adapters = new Map();
 
-export function isPartnerFeatureEnabled() {
-  return process.env.ENABLE_PARTNER_LISTINGS === 'true';
+export function isPartnerFeatureEnabled(env = null) {
+  if (env && env.ENABLE_PARTNER_LISTINGS === 'true') return true;
+  return typeof process !== 'undefined' && process.env?.ENABLE_PARTNER_LISTINGS === 'true';
 }
 
 /**

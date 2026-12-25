@@ -1,0 +1,18 @@
+{
+  "name": "prag75",
+  "version": "1.0.0",
+  "description": "Catalog auto și platformă de verificare a conformității 0,075 kW/kg pentru șoferii începători din România (Legea nr. 241/2026).",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "validate": "node scripts/validate-data.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "compression": "^1.7.5",
+    "express": "^4.21.2"
+  }
+}

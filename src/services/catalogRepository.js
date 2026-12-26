@@ -39,6 +39,9 @@ for (const model of CAR_MODELS) {
       bodyLabel: model.bodyLabel,
       bodySummaryLabel: model.bodySummaryLabel || model.bodyLabel,
       hasFacelift: Boolean(model.hasFacelift),
+      phaseKey: model.phaseKey || 'single',
+      phaseBadge: model.phaseBadge || null,
+      siblingSlug: model.siblingSlug || null,
       faceliftYear: model.faceliftYear || null,
       dimensions: model.dimensions,
       imageUrl: trim.imageUrl ?? model.imageUrl ?? null,
@@ -302,6 +305,9 @@ export function getMapDataset() {
       bodyLabel: model.bodyLabel,
       bodySummaryLabel: model.bodySummaryLabel || model.bodyLabel,
       hasFacelift: Boolean(model.hasFacelift),
+      phaseKey: model.phaseKey || 'single',
+      phaseBadge: model.phaseBadge || null,
+      siblingSlug: model.siblingSlug || null,
       faceliftYear: model.faceliftYear || null,
       yearStart: model.yearStart,
       yearEnd: model.yearEnd,
@@ -403,6 +409,11 @@ export function getCatalogStats() {
   const widthRange = safeRange(widths, 1450, 2100);
   const heightRange = safeRange(heights, 1200, 2000);
 
+  const activeBrandSlugs = new Set(CAR_MODELS.map((m) => m.brandSlug));
+  const activeBrands = BRANDS.filter((b) => activeBrandSlugs.has(b.slug));
+  const activeCountryCodes = new Set(CAR_MODELS.map((m) => m.countryCode));
+  const activeCountries = COUNTRIES.filter((c) => activeCountryCodes.has(c.code));
+
   cachedStats = {
     totalModels: CAR_MODELS.length,
     compliantModelsCount: compliantModels.length,
@@ -411,8 +422,8 @@ export function getCatalogStats() {
     compliantTrimsCount: compliantTrims.length,
     fineOnlyTrimsCount: fineOnlyTrims.length,
     suspendedTrimsCount: suspendedTrims.length,
-    brandsCount: BRANDS.length,
-    countriesCount: COUNTRIES.length,
+    brandsCount: activeBrands.length,
+    countriesCount: activeCountries.length,
     bodyTypesCount: BODY_TYPES.length,
     fuelTypesCount: FUEL_TYPES.length,
     ranges: {
@@ -453,9 +464,13 @@ export function getCatalogStats() {
 
 export function getMetaPayload() {
   const stats = getCatalogStats();
+  const activeBrandSlugs = new Set(CAR_MODELS.map((m) => m.brandSlug));
+  const activeBrands = BRANDS.filter((b) => activeBrandSlugs.has(b.slug));
+  const activeCountryCodes = new Set(CAR_MODELS.map((m) => m.countryCode));
+  const activeCountries = COUNTRIES.filter((c) => activeCountryCodes.has(c.code));
   return {
-    brands: BRANDS,
-    countries: COUNTRIES,
+    brands: activeBrands,
+    countries: activeCountries,
     bodyTypes: BODY_TYPES,
     fuelTypes: FUEL_TYPES,
     ranges: stats.ranges,

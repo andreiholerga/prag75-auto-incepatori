@@ -252,6 +252,16 @@ export function parseFilterQuery(rawQuery = {}, { defaultLegal = 'legal' } = {})
   };
 }
 
+function tokenMatchesHaystack(haystack, tok) {
+  if (tok === 'facelift') {
+    return /(?:^|[\s(])facelift\b/.test(haystack);
+  }
+  if (tok === 'fl' || tok === 'lci') {
+    return new RegExp(`(?:^|[\\s(])${tok}\\b`).test(haystack);
+  }
+  return haystack.includes(tok);
+}
+
 function trimMatchesFilters(trim, model, filters, modelTextMatched) {
   if (!trim) return false;
   const status = trim.legalStatus?.status || 'legal';
@@ -260,12 +270,10 @@ function trimMatchesFilters(trim, model, filters, modelTextMatched) {
   }
 
   if (filters.phase && filters.phase !== 'all') {
-    if (!model.hasFacelift) return false;
-    const tp = trim.phase || 'both';
-    if (filters.phase === 'pre_facelift' && tp !== 'pre_facelift' && tp !== 'both') {
+    if (filters.phase === 'pre_facelift' && model.phaseKey !== 'pre_facelift') {
       return false;
     }
-    if (filters.phase === 'facelift' && tp !== 'facelift' && tp !== 'both') {
+    if (filters.phase === 'facelift' && model.phaseKey !== 'facelift') {
       return false;
     }
   }
@@ -322,13 +330,16 @@ function trimMatchesFilters(trim, model, filters, modelTextMatched) {
   if (filters.q && !modelTextMatched) {
     const tokens = normalizeText(filters.q).split(/\s+/).filter(Boolean);
     const variantLabels = (model.bodyVariants || []).map((v) => v.label).join(' ');
-    const faceliftText = model.hasFacelift
-      ? `facelift non-facelift ${model.facelift?.preLabel || ''} ${model.facelift?.flLabel || ''}`
-      : '';
+    const faceliftText =
+      model.phaseKey === 'facelift'
+        ? `facelift fl lci ${model.facelift?.flLabel || ''}`
+        : model.phaseKey === 'pre_facelift'
+          ? `non-facelift pre-facelift pre-fl pre-lci ${model.facelift?.preLabel || ''}`
+          : '';
     const haystack = normalizeText(
       `${model.brand} ${model.name} ${model.fullName} ${model.generation} ${variantLabels} ${faceliftText} ${trim.name} ${trim.code || ''} ${trim.fuelLabel || ''} ${trim.phaseLabel || ''} ${trim.notes || ''}`
     );
-    if (!tokens.every((tok) => haystack.includes(tok))) return false;
+    if (!tokens.every((tok) => tokenMatchesHaystack(haystack, tok))) return false;
   }
 
   return true;
@@ -433,14 +444,17 @@ export function filterAndSortCatalog(models, rawQuery = {}, options = {}) {
     }
 
     const variantLabels = (model.bodyVariants || []).map((v) => v.label).join(' ');
-    const faceliftText = model.hasFacelift
-      ? `facelift non-facelift ${model.facelift?.preLabel || ''} ${model.facelift?.flLabel || ''}`
-      : '';
+    const faceliftText =
+      model.phaseKey === 'facelift'
+        ? `facelift fl lci ${model.facelift?.flLabel || ''}`
+        : model.phaseKey === 'pre_facelift'
+          ? `non-facelift pre-facelift pre-fl pre-lci ${model.facelift?.preLabel || ''}`
+          : '';
     const modelHaystack = normalizeText(
       `${model.brand} ${model.name} ${model.fullName} ${model.generation} ${model.bodyLabel} ${model.bodySummaryLabel || ''} ${variantLabels} ${faceliftText} ${model.country}`
     );
     const modelTextMatched =
-      needleTokens.length === 0 || needleTokens.every((tok) => modelHaystack.includes(tok));
+      needleTokens.length === 0 || needleTokens.every((tok) => tokenMatchesHaystack(modelHaystack, tok));
 
     const matchingTrims = (model.trims || []).filter((trim) =>
       trimMatchesFilters(trim, model, filters, modelTextMatched)

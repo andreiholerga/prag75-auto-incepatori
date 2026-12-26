@@ -2574,7 +2574,7 @@ class CarMapExplorer {
             <span>·</span>
             <span>${escapeHtml(`${model.yearStart}–${model.yearEnd}`)}</span>
             ${(model.bodySummaryLabel || model.bodyLabel) ? `<span>·</span><span>${escapeHtml(model.bodySummaryLabel || model.bodyLabel)}</span>` : ''}
-            ${model.hasFacelift && model.faceliftYear ? `<span>·</span><span>FL ${escapeHtml(model.faceliftYear)}</span>` : ''}
+            ${model.phaseBadge ? `<span>·</span><span>${escapeHtml(model.phaseBadge)}</span>` : ''}
           </div>
           <h3 class="map-preview-title">
             <a href="/masina/${encodeURIComponent(model.slug)}">${escapeHtml(model.fullName)}</a>

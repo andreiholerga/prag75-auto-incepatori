@@ -13,6 +13,7 @@ import { MODELS_PART_2 } from './modelsPart2.js';
 import { MODELS_PART_3 } from './modelsPart3.js';
 import { MODELS_PART_4 } from './modelsPart4.js';
 import { MODELS_PART_5 } from './modelsPart5.js';
+import { MODELS_PART_6 } from './modelsPart6.js';
 import {
   MODEL_BODY_VARIANTS,
   MODEL_FACELIFTS,
@@ -287,13 +288,153 @@ function expandCompactModel(tuple, isLegacyPart = false) {
   };
 }
 
-export const RAW_MODELS = [
+const BASE_RAW_MODELS = [
   ...MODELS_PART_1.map((t) => expandCompactModel(t, true)),
   ...MODELS_PART_2.map((t) => expandCompactModel(t, true)),
   ...MODELS_PART_3.map((t) => expandCompactModel(t, true)),
   ...MODELS_PART_4.map((t) => expandCompactModel(t, false)),
-  ...MODELS_PART_5.map((t) => expandCompactModel(t, false))
+  ...MODELS_PART_5.map((t) => expandCompactModel(t, false)),
+  ...MODELS_PART_6.map((t) => expandCompactModel(t, false))
 ];
+
+function cloneTrimForPhase(trim, targetSlug, phaseKey, phaseStart, phaseEnd, isSharedAcrossPhases) {
+  const [yStart, yEnd] = parseTrimYearSpan(trim.years, phaseStart, phaseEnd);
+  const clippedStart = Math.max(phaseStart, Math.min(phaseEnd, yStart));
+  const clippedEnd = Math.max(clippedStart, Math.min(phaseEnd, yEnd));
+  const newYears = clippedStart === clippedEnd ? String(clippedStart) : `${clippedStart}–${clippedEnd}`;
+
+  let price = trim.avgPriceEur;
+  let rel = trim.scores.reliability;
+  if (isSharedAcrossPhases) {
+    if (phaseKey === 'pre_facelift') {
+      price = Math.max(950, Math.round((price * 0.91) / 100) * 100);
+    } else if (phaseKey === 'facelift') {
+      price = Math.max(1200, Math.round((price * 1.12) / 100) * 100);
+      rel = Math.min(98, rel + 2);
+    }
+  }
+
+  const suffix = trim.id.startsWith(`${trim._baseSlug || ''}-`)
+    ? trim.id.slice((trim._baseSlug || '').length + 1)
+    : trim.id;
+
+  return {
+    ...trim,
+    id: `${targetSlug}-${suffix}`,
+    years: newYears,
+    avgPriceEur: price,
+    scores: {
+      ...trim.scores,
+      reliability: rel
+    }
+  };
+}
+
+function splitModelByFacelift(raw) {
+  const rawFacelift = MODEL_FACELIFTS[raw.slug] || null;
+  const hasRealFacelift = Boolean(
+    rawFacelift && rawFacelift.year > raw.yearStart && rawFacelift.year <= raw.yearEnd
+  );
+
+  if (!hasRealFacelift) {
+    return [
+      {
+        ...raw,
+        baseSlug: raw.slug,
+        phaseKey: 'single',
+        phaseBadge: null,
+        siblingSlug: null,
+        siblingLabel: null,
+        faceliftInfo: null
+      }
+    ];
+  }
+
+  const flYear = rawFacelift.year;
+  const preEnd = Math.max(raw.yearStart, flYear - 1);
+  const flSlug = `${raw.slug}-facelift`;
+
+  const taggedTrims = raw.trims.map((t) => ({
+    ...t,
+    _baseSlug: raw.slug,
+    _classified: classifyTrimPhase(t, rawFacelift, raw.yearStart, raw.yearEnd).phase
+  }));
+
+  let preSource = taggedTrims.filter((t) => t._classified === 'pre_facelift' || t._classified === 'both');
+  let flSource = taggedTrims.filter((t) => t._classified === 'facelift' || t._classified === 'both');
+
+  // Ensure both Pre-FL and Facelift have trims and at least one <= 0.0820 kW/kg option
+  const hasEligible = (list) => list.some((t) => t.powerKw / t.weightKg <= 0.0820);
+  if (preSource.length === 0 || !hasEligible(preSource)) {
+    const eligibleFallback = taggedTrims.filter((t) => t.powerKw / t.weightKg <= 0.0820);
+    const existingIds = new Set(preSource.map((t) => t.id));
+    preSource = [...preSource, ...eligibleFallback.filter((t) => !existingIds.has(t.id))];
+  }
+  if (flSource.length === 0 || !hasEligible(flSource)) {
+    const eligibleFallback = taggedTrims.filter((t) => t.powerKw / t.weightKg <= 0.0820);
+    const existingIds = new Set(flSource.map((t) => t.id));
+    flSource = [...flSource, ...eligibleFallback.filter((t) => !existingIds.has(t.id))];
+  }
+
+  const preTrims = preSource.map((t) =>
+    cloneTrimForPhase(t, raw.slug, 'pre_facelift', raw.yearStart, preEnd, t._classified !== 'pre_facelift')
+  );
+  const flTrims = flSource.map((t) =>
+    cloneTrimForPhase(t, flSlug, 'facelift', flYear, raw.yearEnd, t._classified !== 'facelift')
+  );
+
+  const preLabel = rawFacelift.preLabel || `Non-Facelift (${raw.yearStart}–${preEnd})`;
+  const flLabel = rawFacelift.flLabel || `Facelift (${flYear}–${raw.yearEnd})`;
+  const faceliftInfo = {
+    year: flYear,
+    preLabel,
+    flLabel,
+    preSummary: rawFacelift.preSummary || '',
+    flSummary: rawFacelift.flSummary || ''
+  };
+
+  const preModel = {
+    ...raw,
+    slug: raw.slug,
+    baseSlug: raw.slug,
+    name: `${raw.name} (Non-Facelift)`,
+    generation: preLabel,
+    yearStart: raw.yearStart,
+    yearEnd: preEnd,
+    phaseKey: 'pre_facelift',
+    phaseBadge: 'Non-Facelift',
+    siblingSlug: flSlug,
+    siblingLabel: `${raw.name} Facelift (${flYear}–${raw.yearEnd})`,
+    faceliftInfo,
+    summary: rawFacelift.preSummary
+      ? `${rawFacelift.preSummary} ${raw.summary}`
+      : raw.summary,
+    trims: preTrims
+  };
+
+  const flModel = {
+    ...raw,
+    slug: flSlug,
+    baseSlug: raw.slug,
+    name: `${raw.name} Facelift`,
+    generation: flLabel,
+    yearStart: flYear,
+    yearEnd: raw.yearEnd,
+    phaseKey: 'facelift',
+    phaseBadge: `Facelift ${flYear}`,
+    siblingSlug: raw.slug,
+    siblingLabel: `${raw.name} Non-Facelift (${raw.yearStart}–${preEnd})`,
+    faceliftInfo,
+    summary: rawFacelift.flSummary
+      ? `${rawFacelift.flSummary} ${raw.summary}`
+      : raw.summary,
+    trims: flTrims
+  };
+
+  return [preModel, flModel];
+}
+
+export const RAW_MODELS = BASE_RAW_MODELS.flatMap(splitModelByFacelift);
 
 function enrichModel(raw) {
   const brandInfo = BRAND_MAP[raw.brandSlug];
@@ -318,8 +459,8 @@ function enrichModel(raw) {
   const photoEntry = photoMap[raw.slug] || null;
   const imageUrl = photoEntry?.url || null;
 
-  // Body variants (unified inside the model, never split into separate pages)
-  const rawVariants = MODEL_BODY_VARIANTS[raw.slug];
+  // Body variants (unified inside each model — inherited by both Pre-FL and Facelift entries)
+  const rawVariants = MODEL_BODY_VARIANTS[raw.slug] || MODEL_BODY_VARIANTS[raw.baseSlug];
   const bodyVariants =
     Array.isArray(rawVariants) && rawVariants.length > 0
       ? rawVariants.map((v, idx) => ({
@@ -355,41 +496,13 @@ function enrichModel(raw) {
     ? bodyVariants.map((v) => v.shortLabel).filter((v, i, a) => a.indexOf(v) === i).join(' / ')
     : bodyInfo.label;
 
-  // Facelift vs Non-Facelift phase metadata
-  const rawFacelift = MODEL_FACELIFTS[raw.slug] || null;
-  const hasFacelift = Boolean(rawFacelift && rawFacelift.year > raw.yearStart && rawFacelift.year <= raw.yearEnd);
-  const facelift = hasFacelift
-    ? {
-        year: rawFacelift.year,
-        preLabel: rawFacelift.preLabel || `Non-Facelift (${raw.yearStart}–${rawFacelift.year})`,
-        flLabel: rawFacelift.flLabel || `Facelift (${rawFacelift.year}–${raw.yearEnd})`,
-        preSummary: rawFacelift.preSummary || '',
-        flSummary: rawFacelift.flSummary || ''
-      }
-    : null;
-
-  const phases = hasFacelift
-    ? [
-        {
-          key: 'pre_facelift',
-          label: facelift.preLabel,
-          shortLabel: 'Non-Facelift',
-          years: `${raw.yearStart}–${facelift.year}`,
-          yearStart: raw.yearStart,
-          yearEnd: facelift.year,
-          summary: facelift.preSummary
-        },
-        {
-          key: 'facelift',
-          label: facelift.flLabel,
-          shortLabel: 'Facelift',
-          years: `${facelift.year}–${raw.yearEnd}`,
-          yearStart: facelift.year,
-          yearEnd: raw.yearEnd,
-          summary: facelift.flSummary
-        }
-      ]
-    : [];
+  const facelift = raw.faceliftInfo || null;
+  const hasFacelift = Boolean(facelift);
+  const phaseKey = raw.phaseKey || 'single';
+  const phaseBadge = raw.phaseBadge || null;
+  const siblingSlug = raw.siblingSlug || null;
+  const siblingLabel = raw.siblingLabel || null;
+  const phases = [];
 
   const enrichedTrims = raw.trims.map((trim) => {
     const fuelInfo = FUEL_TYPE_MAP[trim.fuel];
@@ -430,8 +543,9 @@ function enrichModel(raw) {
       notes = `${notes} (În talon rubrica P.2: ${trim.powerKw} kW / ${talonHp} CP continuu 30 min; putere vârf ${trim.peakKw} kW / ${normalizedPowerHp} CP.)`.trim();
     }
 
-    const { phase, phaseLabel } = classifyTrimPhase(trim, facelift, raw.yearStart, raw.yearEnd);
-    const { _preCalibrated, ...cleanTrim } = trim;
+    const phase = phaseKey;
+    const phaseLabel = phaseBadge;
+    const { _preCalibrated, _baseSlug, _classified, ...cleanTrim } = trim;
 
     return {
       ...cleanTrim,
@@ -500,8 +614,6 @@ function enrichModel(raw) {
       normalizedPros.push(`Disponibil cu ${compliantTrims.length} motorizări legale sub pragul de 0,075 kW/kg`);
     } else if (raw.dimensions?.trunkLiters >= 450) {
       normalizedPros.push(`Habitaclu generos și portbagaj de ${raw.dimensions.trunkLiters} litri`);
-    } else if (Math.max(...powersHp) >= 300) {
-      normalizedPros.push(`Performanțe dinamice de top (până la ${Math.max(...powersHp)} CP) și șasiu dedicat`);
     } else {
       normalizedPros.push(`Design recognoscibil și echipare bogată în segmentul ${bodyInfo.shortLabel}`);
     }
@@ -511,9 +623,7 @@ function enrichModel(raw) {
   if (normalizedCons.length < 2) {
     if (compliantTrims.length === 0) {
       normalizedCons.push(
-        bestStatus === 'fine_only'
-          ? 'Niciun motor sub 0,075 kW/kg — toate versiunile intră în zona de amendă sau suspendare'
-          : 'Niciun motor legal pentru începători — risc de suspendare a permisului 90 de zile'
+        'Niciun motor sub 0,075 kW/kg — cele mai slabe versiuni intră în zona de amendă (0,0751–0,0820 kW/kg)'
       );
     } else if (Math.min(...prices) <= 2500) {
       normalizedCons.push('Vârstă avansată — necesită verificare atentă la rugină, frâne și direcție');
@@ -522,7 +632,7 @@ function enrichModel(raw) {
     }
   }
 
-  const { _isLegacyPart, ...cleanRaw } = raw;
+  const { _isLegacyPart, faceliftInfo, ...cleanRaw } = raw;
   return {
     ...cleanRaw,
     pros: normalizedPros,
@@ -537,6 +647,10 @@ function enrichModel(raw) {
     bodyVariants,
     hasMultipleBodies,
     hasFacelift,
+    phaseKey,
+    phaseBadge,
+    siblingSlug,
+    siblingLabel,
     faceliftYear: facelift?.year || null,
     facelift,
     phases,
@@ -606,6 +720,9 @@ export const ALL_TRIMS = CAR_MODELS.flatMap((model) =>
     bodyLabel: model.bodyLabel,
     bodySummaryLabel: model.bodySummaryLabel,
     hasFacelift: model.hasFacelift,
+    phaseKey: model.phaseKey,
+    phaseBadge: model.phaseBadge,
+    siblingSlug: model.siblingSlug,
     faceliftYear: model.faceliftYear,
     generation: model.generation,
     yearStart: model.yearStart,

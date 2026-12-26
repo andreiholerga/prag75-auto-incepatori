@@ -364,18 +364,6 @@ export const MODELS_PART_4 = [
     ]
   ],
   [
-    'audi-a8-d3', 'audi', 'A8 (D3)', 'Generația II D3 (2002–2010)', 2002, 2010, 'sedan',
-    [5062, 1894, 1444, 2944, 500], 'Audi A8 (D3)', 'Audi A8',
-    'Limuzină de aluminiu cu suspensie pneumatică, vândută ieftin SH (~7.500 €), dar cu reparații foarte scumpe și motoare mari peste limită.',
-    'Evită ca primă mașină: chiar dacă prețul SH pare mic, întreținerea, impozitul și puterea sunt de lux.',
-    ['Confort regal și caroserie din aluminiu'],
-    ['Fiabilitate slabă pe perne de aer și electronică', 'Motoare mari cu impozit uriaș și raport peste 0,075 kW/kg'],
-    [
-      ['30-tdi-233', '3.0 V6 TDI 233 Quattro', 'ASB', 'diesel', 2967, 171, 233, 1830, 'Automată 6', 'AWD', 'Euro 4', 8.5, 226, 7200, '2004–2010', [72, 46, 54, 85], '0,0934 kW/kg — interzis începătorilor (suspendare 90 zile) + costuri mari.'],
-      ['42-v8-335', '4.2 V8 335 Quattro', 'BFM', 'benzina', 4172, 246, 334, 1780, 'Automată 6', 'AWD', 'Euro 4', 12.1, 289, 8500, '2002–2006', [60, 42, 24, 82], '0,1382 kW/kg — interzis (suspendare 90 zile) + impozit enorm.']
-    ]
-  ],
-  [
     'bmw-seria-3-e36', 'bmw', 'Seria 3 (E36)', 'Generația III E36 (1990–2000)', 1990, 2000, 'sedan',
     [4433, 1698, 1393, 2700, 435], 'BMW 3 Series (E36)', 'BMW 3 Series',
     'Clasicul BMW al anilor ’90 cu tracțiune spate, îndrăgit de pasionați. 316i și 318i sunt legale, dar exemplarele ieftine sunt adesea ruginite sau abuzate.',
@@ -751,19 +739,6 @@ export const MODELS_PART_4 = [
     ]
   ],
   [
-    'peugeot-rcz', 'peugeot', 'RCZ', 'Generația I (2010–2015)', 2010, 2015, 'coupe',
-    [4287, 1845, 1359, 2612, 321], 'Peugeot RCZ', 'Peugeot RCZ',
-    'Coupé superb cu plafon „double bubble”, dar motoarele pe benzină 1.6 THP (Prince) sunt notorii pentru lanț, pompă înaltă presiune și consum de ulei!',
-    'Arată ca un Audi TT, dar 1.6 THP 156/200 CP sunt și problematice mecanic, și peste limita de 0,075 kW/kg!',
-    ['Design spectaculos care atrage toate privirile', '2.0 HDi 163 CP e mult mai fiabil decât benzina'],
-    ['1.6 THP Prince are fiabilitate slabă (~42/100)', 'Nicio motorizare nu intră sub 0,075 kW/kg!'],
-    [
-      ['16-thp-156', '1.6 THP 156', 'EP6CDT', 'benzina', 1598, 115, 156, 1350, 'Manuală 6', 'FWD', 'Euro 5', 6.7, 155, 8900, '2010–2015', [62, 42, 71, 82], '0,0852 kW/kg (suspendare 90 zile) + motor Prince sensibil.'],
-      ['20-hdi-163', '2.0 HDi 163', 'DW10CTED4', 'diesel', 1997, 120, 163, 1445, 'Manuală 6', 'FWD', 'Euro 5', 5.3, 139, 9800, '2010–2015', [66, 66, 85, 80], '0,0830 kW/kg — chiar peste pragul de suspendare 90 zile.'],
-      ['16-thp-200', '1.6 THP 200', 'EP6CDTX', 'benzina', 1598, 147, 200, 1372, 'Manuală 6', 'FWD', 'Euro 5', 6.9, 159, 11200, '2010–2015', [58, 44, 69, 77], '0,1071 kW/kg — interzis (suspendare 90 zile).']
-    ]
-  ],
-  [
     'citroen-c3-1', 'citroen', 'C3 I', 'Generația I (2002–2009)', 2002, 2009, 'hatchback',
     [3850, 1667, 1519, 2460, 305], 'Citroën C3 (first generation)', 'Citroën C3',
     'Citadină rotundă și confortabilă cu poziție înaltă și parbriz generos. Simplă și ieftină SH (~2.000 €), dar sensibilă pe electrică.',
@@ -953,18 +928,6 @@ export const MODELS_PART_4 = [
       ['20t-210', '2.0T Aero 210', 'B207R', 'benzina', 1998, 154, 209, 1510, 'Manuală 6', 'FWD', 'Euro 4', 8.7, 206, 6200, '2003–2010', [54, 52, 52, 88], '0,1020 kW/kg — interzis (suspendare 90 zile).']
     ]
   ],
-  [
-    'chrysler-300c', 'chrysler', '300C', 'Generația I (2004–2010)', 2004, 2010, 'sedan',
-    [4999, 1881, 1483, 3050, 504], 'Chrysler 300', 'Chrysler 300',
-    'Berlină americană impunătoare cu look de Bentley și motor Mercedes 3.0 CRD V6, dar impozit uriaș, dimensiuni de 5 metri și fiabilitate modestă.',
-    'Nu e pentru un începător: aproape 5 metri lungime, impozit 3.0 mare și 3.0 CRD depășește pragul de 0,075 kW/kg.',
-    ['Prezență rutieră masivă la ~6.200 €'],
-    ['Toate motoarele populare sunt peste limita legală', 'Impozit 3.0/5.7 uriaș, piese americane rare, fiabilitate slabă'],
-    [
-      ['30-crd-218', '3.0 CRD V6 218', 'OM642', 'diesel', 2987, 160, 218, 1910, 'Automată 5', 'RWD', 'Euro 4', 8.1, 215, 6200, '2005–2010', [66, 46, 58, 88], '0,0838 kW/kg — interzis (suspendare 90 zile) + costuri OM642.'],
-      ['57-hemi-340', '5.7 V8 HEMI 340', 'EZB', 'benzina', 5654, 250, 340, 1935, 'Automată 5', 'RWD', 'Euro 4', 12.2, 291, 9500, '2004–2010', [58, 44, 22, 80], '0,1292 kW/kg — interzis + impozit anual de peste 9.000 lei!']
-    ]
-  ],
 
   // ═══════════════════════════════════════════════════════════════════════════
   // ŠKODA, SEAT, JAPONEZE & COREEENE VECHI (21 modele)
@@ -1151,18 +1114,6 @@ export const MODELS_PART_4 = [
     [
       ['18-mzr-120', '1.8 MZR 120', 'L8', 'benzina', 1798, 88, 120, 1365, 'Manuală 5', 'FWD', 'Euro 5', 6.8, 159, 3900, '2008–2012', [68, 80, 71, 94], 'Legal (0,0645 kW/kg), distribuție pe lanț.'],
       ['20-cd-140', '2.0 MZR-CD 140', 'RF7J', 'diesel', 1998, 103, 140, 1485, 'Manuală 6', 'FWD', 'Euro 4', 5.6, 149, 3500, '2008–2010', [70, 48, 83, 95], 'Legal, dar atenție mare la șaibele injectoarelor și sorbul de ulei!']
-    ]
-  ],
-  [
-    'mazda-rx8', 'mazda', 'RX-8', 'Generația I (2003–2012)', 2003, 2012, 'coupe',
-    [4435, 1770, 1340, 2700, 290], 'Mazda RX-8', 'Mazda RX-8',
-    'Coupé sportiv legendar cu motor rotativ Wankel (1.3 l, 9.000 rpm!) și uși suicide. Foarte ieftin la cumpărare (~5.500 €), dar necesită rebuild de motor la ~100.000 km și consumă 14+ l!',
-    'Cea mai faimoasă capcană sportivă SH: interzisă începătorilor (0,104–0,126 kW/kg), fiabilitate de motor rotativ (~35/100) și consum uriaș.',
-    ['Impozit mic pe 1.308 cm³ și manevrabilitate genială'],
-    ['Motorul Wankel necesită rebuild scump la ~100.000 km (fiabilitate 35/100)', 'Interzisă 100% începătorilor + consum 13–16 l/100km'],
-    [
-      ['13-192', '1.3 Renesis 192', '13B-MSP', 'benzina', 1308, 141, 192, 1350, 'Manuală 5', 'RWD', 'Euro 4', 10.8, 267, 5400, '2003–2008', [64, 35, 28, 90], '0,1044 kW/kg (suspendare 90 zile) + uzură rapidă a apex seals.'],
-      ['13-231', '1.3 Renesis 231', '13B-MSP HP', 'benzina', 1308, 170, 231, 1350, 'Manuală 6', 'RWD', 'Euro 4', 11.4, 284, 6500, '2003–2010', [70, 34, 24, 87], '0,1259 kW/kg (suspendare 90 zile) + consum real de 14–16 l/100km.']
     ]
   ],
   [

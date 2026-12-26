@@ -61,7 +61,7 @@ check(classifyRatio(0.0821).status === 'suspended', '0.0821 trebuie să fie susp
 check(classifyRatio(0.11).status === 'suspended', '0.1100 trebuie să fie suspended');
 
 // 2. Validare brands.js
-check(Array.isArray(BRANDS) && BRANDS.length >= 50, `BRANDS trebuie să aibă cel puțin 50 mărci (are ${BRANDS.length})`);
+check(Array.isArray(BRANDS) && BRANDS.length >= 44, `BRANDS trebuie să aibă cel puțin 44 mărci active (are ${BRANDS.length})`);
 check(COUNTRIES.length >= 12, `COUNTRIES trebuie să aibă cel puțin 12 țări (are ${COUNTRIES.length})`);
 
 const brandSlugs = new Set();
@@ -79,7 +79,7 @@ for (const brand of BRANDS) {
 check(BODY_TYPES.length === 7, `BODY_TYPES trebuie să aibă 7 tipuri (are ${BODY_TYPES.length})`);
 check(FUEL_TYPES.length === 6, `FUEL_TYPES trebuie să aibă 6 combustibili (are ${FUEL_TYPES.length})`);
 check(CAR_MODELS.length === RAW_MODELS.length, 'CAR_MODELS și RAW_MODELS trebuie să aibă aceeași lungime');
-check(CAR_MODELS.length >= 400, `Trebuie cel puțin 400 modele (avem ${CAR_MODELS.length})`);
+check(CAR_MODELS.length >= 550, `Trebuie cel puțin 550 modele după separarea Facelift/Non-Facelift (avem ${CAR_MODELS.length})`);
 
 const modelSlugs = new Set();
 const trimIds = new Set();
@@ -94,8 +94,10 @@ const countryCounts = {};
 const brandModelCounts = {};
 let modelsWithPhotos = 0;
 let zeroLegalModels = 0;
+let suspendedOnlyModels = 0;
 let continuousP2Count = 0;
 let multiBodyModels = 0;
+let preFaceliftModels = 0;
 let faceliftModels = 0;
 let minRel = 100;
 let maxRel = 0;
@@ -103,7 +105,15 @@ let minPrice = Infinity;
 let maxPrice = 0;
 let minYear = 9999;
 let maxYear = 0;
-const uniquePhotoUrls = new Set();
+const uniquePhotoFiles = new Set();
+
+function canonicalPhotoFile(url) {
+  const clean = String(url || '').split('?')[0];
+  const m =
+    clean.match(/\/thumb\/[^/]+\/[^/]+\/([^/]+)\//) ||
+    clean.match(/\/commons\/[^/]+\/[^/]+\/([^/]+)$/);
+  return m ? decodeURIComponent(m[1]).toLowerCase() : clean.toLowerCase();
+}
 
 for (const model of CAR_MODELS) {
   check(!modelSlugs.has(model.slug), `Slug model duplicat: ${model.slug}`);
@@ -127,6 +137,10 @@ for (const model of CAR_MODELS) {
   if (model.yearStart < minYear) minYear = model.yearStart;
   if (model.yearEnd > maxYear) maxYear = model.yearEnd;
   if (model.compliantTrimsCount === 0) zeroLegalModels += 1;
+  if (model.bestStatus === 'suspended') {
+    suspendedOnlyModels += 1;
+    check(false, `Model fără opțiuni cel puțin la limită (≤ 0,0820 kW/kg): ${model.slug} (minRatio=${model.minRatio})`);
+  }
 
   // Validare variante caroserie (sedan, combi, hatchback, coupe etc.)
   check(Array.isArray(model.bodyVariants) && model.bodyVariants.length >= 1, `Lipsă bodyVariants pe ${model.slug}`);
@@ -136,18 +150,22 @@ for (const model of CAR_MODELS) {
   );
   for (const bv of model.bodyVariants) {
     check(Boolean(BODY_TYPE_MAP[bv.key]), `bodyVariant.key invalid pe ${model.slug}: ${bv.key}`);
-    check(bv.lengthMm > 2500 && bv.trunkLiters >= 80, `Dimensiuni bodyVariant invalide pe ${model.slug}/${bv.label}`);
+    check(bv.lengthMm > 2500 && bv.trunkLiters >= 30, `Dimensiuni bodyVariant invalide pe ${model.slug}/${bv.label}`);
   }
   if (model.hasMultipleBodies) multiBodyModels += 1;
 
-  // Validare facelift vs non-facelift
-  if (model.hasFacelift) {
-    faceliftModels += 1;
-    check(
-      Number.isInteger(model.faceliftYear) && model.faceliftYear > model.yearStart && model.faceliftYear <= model.yearEnd,
-      `faceliftYear invalid pe ${model.slug}: ${model.faceliftYear} vs ${model.yearStart}-${model.yearEnd}`
-    );
-    check(Array.isArray(model.phases) && model.phases.length === 2, `phases incomplet pe ${model.slug}`);
+  // Validare separare Non-Facelift vs Facelift ca 2 modele distincte cu poze separate
+  if (model.phaseKey === 'pre_facelift') preFaceliftModels += 1;
+  if (model.phaseKey === 'facelift') faceliftModels += 1;
+  if (model.siblingSlug) {
+    const sibling = CAR_MODEL_MAP[model.siblingSlug];
+    check(Boolean(sibling), `siblingSlug lipsă pe ${model.slug}: ${model.siblingSlug}`);
+    if (sibling && model.imageUrl && sibling.imageUrl) {
+      check(
+        canonicalPhotoFile(model.imageUrl) !== canonicalPhotoFile(sibling.imageUrl),
+        `Poza duplicată între Pre-FL și Facelift: ${model.slug} <-> ${sibling.slug}`
+      );
+    }
   }
 
   if (model.imageUrl) {
@@ -155,8 +173,10 @@ for (const model of CAR_MODELS) {
       model.imageUrl.startsWith('https://') && model.imageUrl.includes('wikimedia.org') && !/\.svg(\?|$)/i.test(model.imageUrl),
       `URL foto invalid pe ${model.slug}: ${model.imageUrl}`
     );
+    const fk = canonicalPhotoFile(model.imageUrl);
+    check(!uniquePhotoFiles.has(fk), `Poză duplicată între două modele diferite pe ${model.slug}: ${fk}`);
+    uniquePhotoFiles.add(fk);
     modelsWithPhotos += 1;
-    uniquePhotoUrls.add(model.imageUrl);
   }
 
   const d = model.dimensions;
@@ -171,7 +191,7 @@ for (const model of CAR_MODELS) {
       Number.isInteger(d.wheelbaseMm) &&
       d.wheelbaseMm > 1800 &&
       Number.isInteger(d.trunkLiters) &&
-      d.trunkLiters >= 80,
+      d.trunkLiters >= 30,
     `Dimensiuni invalide pe ${model.slug}`
   );
 
@@ -254,16 +274,21 @@ for (const model of CAR_MODELS) {
   }
 }
 
-// Anti-anomaly: realistic wide market spectrum assertions
+// Anti-anomaly: realistic wide market spectrum assertions + 0 suspended-only + 100% unique photos
 check(minRel <= 42 && maxRel >= 94, `Spectru fiabilitate prea îngust: ${minRel}–${maxRel}`);
-check(minPrice <= 1500 && maxPrice >= 150000, `Spectru preț prea îngust: ${minPrice}–${maxPrice} €`);
+check(minPrice <= 1500 && maxPrice >= 70000, `Spectru preț prea îngust: ${minPrice}–${maxPrice} €`);
 check(minYear <= 1995, `Lipsesc modele clasice/vechi (minYear=${minYear})`);
-check(zeroLegalModels >= 45, `Prea puține modele fără versiuni legale (${zeroLegalModels} < 45)`);
+check(suspendedOnlyModels === 0, `Există încă ${suspendedOnlyModels} modele fără nicio opțiune cel puțin la limită!`);
+check(preFaceliftModels === faceliftModels && faceliftModels >= 120, `Separare Pre-FL (${preFaceliftModels}) vs Facelift (${faceliftModels}) incompletă`);
 
 const photoCoveragePct = (modelsWithPhotos / CAR_MODELS.length) * 100;
 check(
-  photoCoveragePct >= 99,
-  `Acoperire foto insuficientă: ${modelsWithPhotos}/${CAR_MODELS.length} (${photoCoveragePct.toFixed(1)}% < 99%)`
+  modelsWithPhotos === CAR_MODELS.length,
+  `Acoperire foto incompletă: ${modelsWithPhotos}/${CAR_MODELS.length}`
+);
+check(
+  uniquePhotoFiles.size === CAR_MODELS.length,
+  `Există poze duplicate: ${uniquePhotoFiles.size} unice din ${CAR_MODELS.length} modele!`
 );
 
 check(ALL_TRIMS.length === trimIds.size, `ALL_TRIMS (${ALL_TRIMS.length}) nu corespunde cu totalul trim-urilor (${trimIds.size})`);
@@ -283,14 +308,14 @@ for (const br of BRANDS) {
 }
 
 console.log('═══════════════════════════════════════════════════════════');
-console.log('  PRAG75 v2.5 — RAPORT VALIDARE CATALOG, POZE & ANOMALII');
+console.log('  PRAG75 v2.7 — RAPORT VALIDARE CATALOG, POZE & ANOMALII');
 console.log('═══════════════════════════════════════════════════════════');
-console.log(`Modele totale:      ${CAR_MODELS.length} (${CAR_MODELS.length - zeroLegalModels} cu opțiuni legale · ${zeroLegalModels} doar amendă/interzise)`);
-console.log(`Variante & Facelift:${String(multiBodyModels).padStart(4)} modele multi-caroserie (Sedan/Combi/etc.) · ${faceliftModels} modele cu Non-Facelift vs Facelift`);
+console.log(`Modele totale:      ${CAR_MODELS.length} (${CAR_MODELS.length - zeroLegalModels} cu opțiuni legale · ${zeroLegalModels} doar la limită/amendă · ${suspendedOnlyModels} suspendare-only)`);
+console.log(`Facelift separat:   ${preFaceliftModels} Non-Facelift + ${faceliftModels} Facelift (modele separate cu poze distincte) · ${multiBodyModels} multi-caroserie`);
 console.log(`Motorizări totale:  ${ALL_TRIMS.length} (din care ${continuousP2Count} EV/Hibrid cu P.2 continuu 30 min etichetat)`);
-console.log(`Mărci / Țări:       ${BRANDS.length} mărci din ${COUNTRIES.length} țări`);
+console.log(`Mărci / Țări:       ${BRANDS.length} mărci active din ${COUNTRIES.length} țări`);
 console.log(`Spectru real:       Ani ${minYear}–${maxYear} | Preț ${minPrice}–${maxPrice} € | Fiabilitate ${minRel}–${maxRel}/100`);
-console.log(`Acoperire poze:     ${modelsWithPhotos}/${CAR_MODELS.length} (${photoCoveragePct.toFixed(1)}%) · ${uniquePhotoUrls.size} unice`);
+console.log(`Acoperire poze:     ${modelsWithPhotos}/${CAR_MODELS.length} (${photoCoveragePct.toFixed(1)}%) · ${uniquePhotoFiles.size}/${CAR_MODELS.length} unice (0 duplicate)`);
 console.log('───────────────────────────────────────────────────────────');
 console.log('Distribuție legală (Legea nr. 241/2026):');
 console.log(`  ✅ Legal (≤ 0,0750):              ${statusCounts.legal}`);

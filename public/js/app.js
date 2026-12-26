@@ -446,19 +446,19 @@ function buildModelCardHtml(model) {
       <h3 class="model-card-title"><a href="/masina/${escapeHtml(model.slug)}">${escapeHtml(model.fullName)}</a></h3>
 
       ${
-        model.hasMultipleBodies || model.hasFacelift
+        model.hasMultipleBodies || model.phaseBadge
           ? `<div class="card-variant-pills">
+              ${
+                model.phaseBadge
+                  ? `<span class="variant-chip ${model.phaseKey === 'facelift' ? 'variant-chip-fl' : 'variant-chip-pre'}">${escapeHtml(model.phaseBadge)}</span>`
+                  : ''
+              }
               ${
                 model.hasMultipleBodies
                   ? (model.bodyVariants || [])
                       .slice(0, 3)
                       .map((v) => `<span class="variant-chip">${escapeHtml(v.label.split(' (')[0])}</span>`)
                       .join('')
-                  : ''
-              }
-              ${
-                model.hasFacelift && model.faceliftYear
-                  ? `<span class="variant-chip variant-chip-fl">Pre-FL &amp; FL ${escapeHtml(model.faceliftYear)}</span>`
                   : ''
               }
             </div>`

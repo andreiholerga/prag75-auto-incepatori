@@ -792,17 +792,6 @@ export const MODELS_PART_3 = [
     ]
   ],
   [
-    'honda-civic-11', 'honda', 'Civic XI e:HEV', 'Generația XI (2022–2026)', 2022, 2026, 'hatchback',
-    [4551, 1802, 1408, 2734, 410], 'Honda Civic (eleventh generation)', 'Honda Civic',
-    'Unul dintre cele mai lăudate hatchback-uri hibride din lume! Atenție: are 184 CP de sistem (135 kW → 0,0890, peste limită), dar în talon P.2 motorul termic are 105 kW (0,0692)!',
-    'Atenție la Civic XI e:HEV: puterea de sistem e 184 CP (interzisă), însă puterea termică 2.0 e 105 kW — verifică exact rubrica P.2 din CIV înainte de achiziție!',
-    ['Interior superb, calitate de top și consum ~4,8 l/100km', 'Dinamică excelentă în curbe', 'Fiabilitate Honda'],
-    ['Puterea de sistem 135 kW depășește limita legală pentru începători', 'Preț de achiziție ridicat (~31.000 €)'],
-    [
-      ['20-ehev-184', '2.0 e:HEV 184 Automată', 'LFC2', 'hibrid', 1993, 135, 184, 1517, 'e-CVT', 'FWD', 'Euro 6', 4.8, 108, 31900, '2022–2026', [94, 96, 92, 56], 'Interzis după puterea de sistem (135 kW / 1.517 kg = 0,0890 kW/kg; verifică P.2 CIV!).']
-    ]
-  ],
-  [
     'honda-hr-v-2', 'honda', 'HR-V II', 'Generația II (2015–2021)', 2015, 2021, 'suv',
     [4334, 1772, 1605, 2610, 470], 'Honda HR-V', 'Honda HR-V',
     'Mini-SUV ultra-practic cu scaune Magic Seats, portbagaj imens (470 l) și dieselul 1.6 i-DTEC 120 CP super economic!',

@@ -307,19 +307,19 @@ export function renderModelCard(model) {
       <h3 class="model-card-title"><a href="/masina/${escapeHtml(model.slug)}">${escapeHtml(model.fullName)}</a></h3>
 
       ${
-        model.hasMultipleBodies || model.hasFacelift
+        model.hasMultipleBodies || model.phaseBadge
           ? `<div class="card-variant-pills">
+              ${
+                model.phaseBadge
+                  ? `<span class="variant-chip ${model.phaseKey === 'facelift' ? 'variant-chip-fl' : 'variant-chip-pre'}">${escapeHtml(model.phaseBadge)}</span>`
+                  : ''
+              }
               ${
                 model.hasMultipleBodies
                   ? (model.bodyVariants || [])
                       .slice(0, 3)
                       .map((v) => `<span class="variant-chip">${escapeHtml(v.label.split(' (')[0])}</span>`)
                       .join('')
-                  : ''
-              }
-              ${
-                model.hasFacelift && model.faceliftYear
-                  ? `<span class="variant-chip variant-chip-fl">Pre-FL &amp; FL ${escapeHtml(model.faceliftYear)}</span>`
                   : ''
               }
             </div>`
@@ -1409,16 +1409,19 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
               <a href="/marca/${escapeHtml(model.brandSlug)}" class="badge badge-neutral">${escapeHtml(model.brand)} · ${escapeHtml(model.country)}</a>
               <a href="/caroserie/${escapeHtml(model.bodyType)}" class="badge badge-neutral">${escapeHtml(model.bodySummaryLabel || model.bodyLabel)}</a>
               ${
-                hasFacelift
-                  ? `<span class="badge badge-neutral">Non-Facelift &amp; Facelift ${escapeHtml(model.faceliftYear)}</span>`
+                model.phaseBadge
+                  ? `<span class="badge ${model.phaseKey === 'facelift' ? 'badge-brand' : 'badge-neutral'}">${escapeHtml(model.phaseBadge)}</span>`
+                  : ''
+              }
+              ${
+                model.siblingSlug
+                  ? `<a href="/masina/${escapeHtml(model.siblingSlug)}" class="badge sibling-phase-badge">${model.phaseKey === 'facelift' ? '← Vezi varianta Non-Facelift' : `Vezi varianta Facelift (${escapeHtml(model.faceliftYear)}) →`}</a>`
                   : ''
               }
               ${
                 model.compliantTrimsCount > 0
                   ? `<span class="badge badge-legal">${model.compliantTrimsCount} din ${model.totalTrimsCount} motoare legale</span>`
-                  : bestStatus.status === 'fine_only'
-                    ? `<span class="badge badge-fine_only">0 motoare legale · doar zonă amendă</span>`
-                    : `<span class="badge badge-suspended">Niciun motor legal sub 0,075 kW/kg</span>`
+                  : `<span class="badge badge-fine_only">0 motoare legale · opțiuni la limită (amendă)</span>`
               }
             </div>
 
@@ -1489,21 +1492,31 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
         </div>
 
         ${
-          hasFacelift
-            ? `<div class="facelift-compare-card" aria-label="Diferențe Non-Facelift vs Facelift">
-                <div class="facelift-col facelift-col-pre">
+          hasFacelift && model.siblingSlug
+            ? `<div class="facelift-compare-card" aria-label="Comparație Non-Facelift vs Facelift">
+                <div class="facelift-col facelift-col-pre${model.phaseKey === 'pre_facelift' ? ' is-current' : ''}">
                   <div class="facelift-col-head">
-                    <span class="phase-pill phase-pill-pre">Non-Facelift</span>
+                    <span class="phase-pill phase-pill-pre">${model.phaseKey === 'pre_facelift' ? 'Pagina curentă · Non-Facelift' : 'Non-Facelift'}</span>
                     <strong>${escapeHtml(model.facelift.preLabel)}</strong>
                   </div>
                   <p>${escapeHtml(model.facelift.preSummary)}</p>
+                  ${
+                    model.phaseKey === 'facelift'
+                      ? `<a href="/masina/${escapeHtml(model.siblingSlug)}" class="facelift-sibling-cta">← Deschide varianta Non-Facelift (poze &amp; motoare proprii)</a>`
+                      : ''
+                  }
                 </div>
-                <div class="facelift-col facelift-col-fl">
+                <div class="facelift-col facelift-col-fl${model.phaseKey === 'facelift' ? ' is-current' : ''}">
                   <div class="facelift-col-head">
-                    <span class="phase-pill phase-pill-fl">Facelift (${escapeHtml(model.faceliftYear)})</span>
+                    <span class="phase-pill phase-pill-fl">${model.phaseKey === 'facelift' ? `Pagina curentă · Facelift (${escapeHtml(model.faceliftYear)})` : `Facelift (${escapeHtml(model.faceliftYear)})`}</span>
                     <strong>${escapeHtml(model.facelift.flLabel)}</strong>
                   </div>
                   <p>${escapeHtml(model.facelift.flSummary)}</p>
+                  ${
+                    model.phaseKey === 'pre_facelift'
+                      ? `<a href="/masina/${escapeHtml(model.siblingSlug)}" class="facelift-sibling-cta">Deschide varianta Facelift ${escapeHtml(model.faceliftYear)} (poze &amp; motoare proprii) →</a>`
+                      : ''
+                  }
                 </div>
               </div>`
             : ''
@@ -1535,15 +1548,6 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
           </div>
 
           <div class="trims-toolbar-controls">
-            ${
-              hasFacelift
-                ? `<div class="trims-filter-pills" id="trims-phase-pills" role="group" aria-label="Filtrare Non-Facelift vs Facelift">
-                    <button type="button" class="filter-chip is-active" data-phase-filter="all">Toate fazele</button>
-                    <button type="button" class="filter-chip" data-phase-filter="pre_facelift">Non-Facelift (${preFlCount})</button>
-                    <button type="button" class="filter-chip" data-phase-filter="facelift">Facelift ${escapeHtml(model.faceliftYear)} (${flCount})</button>
-                  </div>`
-                : ''
-            }
             <div class="trims-filter-pills" role="group" aria-label="Filtrare motorizări">
               <button type="button" class="filter-chip is-active" data-trims-filter="all">Toate (${model.totalTrimsCount})</button>
               <button type="button" class="filter-chip" data-trims-filter="legal" id="trims-legal-count-btn">Doar legale (${model.compliantTrimsCount})</button>

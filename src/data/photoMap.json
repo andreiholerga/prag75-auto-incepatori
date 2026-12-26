@@ -3009,10 +3009,11 @@
     "source": "visual-qa-fix:File:Skoda Octavia 1.8 TSI Green tec Elegance (III) – Frontansicht, 14. April 2013, Düsseldorf.jpg"
   },
   "skoda-octavia-3-facelift": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/2018_Skoda_Octavia_SE_TDi_S-A_1.6_Front.jpg/960px-2018_Skoda_Octavia_SE_TDi_S-A_1.6_Front.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "width": 960,
-    "height": 481,
-    "source": "enwiki-v27:File:2018 Skoda Octavia SE TDi S-A 1.6 Front.jpg"
+    "url": "/assets/cars/skoda-octavia-3-facelift.jpg",
+    "width": 1280,
+    "height": 960,
+    "source": "user-uploaded",
+    "title": "Škoda Octavia III Facelift"
   },
   "skoda-octavia-4": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Skoda_Octavia_IV_liftback_%28cropped%29.jpg/960px-Skoda_Octavia_IV_liftback_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -3506,10 +3507,11 @@
     "sourceTitle": "Volkswagen Golf Mk5"
   },
   "volkswagen-golf-6": {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/VW_Golf_%28VI%29_front_20110115.jpg/960px-VW_Golf_%28VI%29_front_20110115.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "width": 720,
-    "height": 394,
-    "sourceTitle": "Volkswagen Golf Mk6"
+    "url": "/assets/cars/volkswagen-golf-6.jpg",
+    "width": 1280,
+    "height": 960,
+    "source": "user-uploaded",
+    "title": "Volkswagen Golf VI"
   },
   "volkswagen-golf-7": {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/2013_Volkswagen_Golf_SE_BlueMotion_Technology_1.4_Front.jpg/960px-2013_Volkswagen_Golf_SE_BlueMotion_Technology_1.4_Front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",

@@ -4,6 +4,11 @@
  */
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
 import {
   LAW_INFO,
   TAX_GRID_2026,
@@ -169,8 +174,16 @@ for (const model of CAR_MODELS) {
   }
 
   if (model.imageUrl) {
+    const isLocalAsset =
+      model.imageUrl.startsWith('/assets/cars/') &&
+      /\.(jpe?g|webp|png)$/i.test(model.imageUrl) &&
+      fs.existsSync(path.join(PUBLIC_DIR, model.imageUrl));
+    const isWikiAsset =
+      model.imageUrl.startsWith('https://') &&
+      model.imageUrl.includes('wikimedia.org') &&
+      !/\.svg(\?|$)/i.test(model.imageUrl);
     check(
-      model.imageUrl.startsWith('https://') && model.imageUrl.includes('wikimedia.org') && !/\.svg(\?|$)/i.test(model.imageUrl),
+      isLocalAsset || isWikiAsset,
       `URL foto invalid pe ${model.slug}: ${model.imageUrl}`
     );
     const fk = canonicalPhotoFile(model.imageUrl);

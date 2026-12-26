@@ -1271,9 +1271,14 @@ export function renderMapPage({ stats, bodyTypes, fuelTypes }) {
           <div class="car-map-stage-bar">
             <span class="car-map-count" id="map-count">Se încarcă modelele pe hartă...</span>
             <div class="car-map-zoom-controls" role="group" aria-label="Zoom hartă">
-              <button type="button" class="btn btn-secondary btn-sm" id="map-zoom-in" aria-label="Mărește">+</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="map-zoom-out" aria-label="Micșorează">−</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="map-zoom-reset">Resetează zoom</button>
+              <button type="button" class="btn btn-secondary btn-sm map-zoom-box-btn" id="map-zoom-box" aria-pressed="false" title="Trage un dreptunghi pe hartă pentru zoom exact (sau ține Shift + drag)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2" stroke-dasharray="3 2"></rect><circle cx="17" cy="17" r="3"></circle><path d="m21 21-1.8-1.8"></path></svg>
+                <span>Zonă</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm map-zoom-step-btn" id="map-zoom-out" aria-label="Micșorează zoom" title="Micșorează (−)" disabled>−</button>
+              <span class="map-zoom-level" id="map-zoom-level" aria-live="polite">1,0×</span>
+              <button type="button" class="btn btn-secondary btn-sm map-zoom-step-btn" id="map-zoom-in" aria-label="Mărește zoom" title="Mărește (+)">+</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="map-zoom-reset" disabled>Resetează</button>
             </div>
           </div>
 

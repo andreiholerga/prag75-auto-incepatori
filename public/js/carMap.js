@@ -110,6 +110,8 @@ const METRICS = {
     formatValue: (v) => `${fmtRo(Math.round(v), 0)} €`,
     hardMin: 0,
     minSpan: 1500,
+    minZoomSpan: 300,
+    maxJitter: 65,
     padRatio: 0.07,
   },
   reliability: {
@@ -123,6 +125,8 @@ const METRICS = {
     hardMin: 30,
     hardMax: 102,
     minSpan: 8,
+    minZoomSpan: 2,
+    maxJitter: 0.22,
     padRatio: 0.08,
   },
   consumption: {
@@ -151,6 +155,8 @@ const METRICS = {
     },
     hardMin: 0,
     minSpan: 1.0,
+    minZoomSpan: 0.35,
+    maxJitter: 0.04,
     padRatio: 0.1,
   },
   year: {
@@ -169,6 +175,8 @@ const METRICS = {
     hardMin: 1989,
     hardMax: 2027.5,
     minSpan: 3,
+    minZoomSpan: 1.0,
+    maxJitter: 0.08,
     padRatio: 0.07,
   },
   recommended: {
@@ -182,6 +190,8 @@ const METRICS = {
     hardMin: 20,
     hardMax: 102,
     minSpan: 8,
+    minZoomSpan: 2,
+    maxJitter: 0.22,
     padRatio: 0.08,
   },
   popularity: {
@@ -195,6 +205,8 @@ const METRICS = {
     hardMin: 15,
     hardMax: 102,
     minSpan: 8,
+    minZoomSpan: 2,
+    maxJitter: 0.22,
     padRatio: 0.08,
   },
   ratio: {
@@ -207,6 +219,8 @@ const METRICS = {
     formatValue: (v) => `${fmtRo(v, 4)} kW/kg`,
     hardMin: 0.012,
     minSpan: 0.008,
+    minZoomSpan: 0.002,
+    maxJitter: 0.00025,
     padRatio: 0.1,
     referenceLine: {
       value: LEGAL_LIMIT_RATIO,
@@ -224,6 +238,8 @@ const METRICS = {
     formatValue: (v) => `${Math.round(v)} CP`,
     hardMin: 30,
     minSpan: 15,
+    minZoomSpan: 5,
+    maxJitter: 0.4,
     padRatio: 0.08,
   },
   lengthMm: {
@@ -236,6 +252,8 @@ const METRICS = {
     formatValue: (v) => `${fmtRo(Math.round(v), 0)} mm`,
     hardMin: 2400,
     minSpan: 250,
+    minZoomSpan: 80,
+    maxJitter: 8,
     padRatio: 0.07,
   },
 };
@@ -448,6 +466,8 @@ class CarMapExplorer {
       zoomIn: document.getElementById('map-zoom-in'),
       zoomOut: document.getElementById('map-zoom-out'),
       zoomReset: document.getElementById('map-zoom-reset'),
+      zoomBox: document.getElementById('map-zoom-box'),
+      zoomLevel: document.getElementById('map-zoom-level'),
       legend: document.getElementById('map-legend'),
       count: document.getElementById('map-count'),
       preview: document.getElementById('map-preview-card'),
@@ -478,6 +498,7 @@ class CarMapExplorer {
     // Base & current data viewport domains
     this.baseDomain = { xMin: 0, xMax: 35000, yMin: 50, yMax: 100 };
     this.viewDomain = { xMin: 0, xMax: 35000, yMin: 50, yMax: 100 };
+    this.viewAnim = null;
 
     // Animated node screen/normalized state keyed by slug
     this.nodePositions = new Map();
@@ -496,6 +517,8 @@ class CarMapExplorer {
     this.dragging = false;
     this.dragMoved = false;
     this.dragStart = { x: 0, y: 0, view: null };
+    this.boxZoomMode = false;
+    this.boxZoomRect = null;
     this.pinchState = null;
 
     this.init();
@@ -514,6 +537,7 @@ class CarMapExplorer {
     this.computeBaseDomain(true);
     this.renderLegend();
     this.updateCount();
+    this.updateZoomUI();
     this.renderPreviewCard(null);
     this.scheduleDraw();
 
@@ -650,10 +674,12 @@ class CarMapExplorer {
 
     // Live filters
     const filterHandler = () => {
+      this.viewAnim = null;
       this.recomputeVisible(false);
       this.computeBaseDomain(true);
       this.updateCount();
       this.renderLegend();
+      this.updateZoomUI();
       if (this.lockedSlug && !this.visibleModels.some((m) => m.slug === this.lockedSlug)) {
         this.lockedSlug = null;
         this.renderPreviewCard(null);
@@ -684,7 +710,15 @@ class CarMapExplorer {
         this.scheduleDraw();
       });
       this.els.search.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && this.els.search.value) {
+        if (e.key === 'Enter' && this.searchMatchSet.size > 0) {
+          e.preventDefault();
+          const matched = this.visibleModels.filter((m) => this.searchMatchSet.has(m.slug));
+          this.focusModelsOnMap(matched);
+          if (matched.length === 1) {
+            this.lockedSlug = matched[0].slug;
+            this.renderPreviewCard(matched[0]);
+          }
+        } else if (e.key === 'Escape' && this.els.search.value) {
           this.els.search.value = '';
           this.searchQuery = '';
           this.updateSearchMatches();
@@ -694,23 +728,50 @@ class CarMapExplorer {
       });
     }
 
-    // Zoom buttons
+    // Zoom buttons (smooth animated)
     if (this.els.zoomIn) {
-      this.els.zoomIn.addEventListener('click', () => this.zoomByFactor(0.72));
+      this.els.zoomIn.addEventListener('click', () => this.zoomByFactor(0.64, true));
     }
     if (this.els.zoomOut) {
-      this.els.zoomOut.addEventListener('click', () => this.zoomByFactor(1.38));
+      this.els.zoomOut.addEventListener('click', () => this.zoomByFactor(1.56, true));
     }
     if (this.els.zoomReset) {
-      this.els.zoomReset.addEventListener('click', () => this.resetZoom());
+      this.els.zoomReset.addEventListener('click', () => this.resetZoom(true));
+    }
+    if (this.els.zoomBox) {
+      this.els.zoomBox.addEventListener('click', () => this.setBoxZoomMode(!this.boxZoomMode));
     }
 
-    // Keyboard shortcuts when canvas or map has focus
+    // Keyboard shortcuts when not typing in an input/select
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.lockedSlug) {
-        this.lockedSlug = null;
-        this.renderPreviewCard(this.getModelBySlug(this.hoveredSlug));
-        this.scheduleDraw();
+      const tag = document.activeElement?.tagName;
+      const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+      if (e.key === 'Escape') {
+        if (this.boxZoomMode || this.boxZoomRect) {
+          this.boxZoomRect = null;
+          this.setBoxZoomMode(false);
+          this.scheduleDraw();
+          return;
+        }
+        if (this.lockedSlug) {
+          this.lockedSlug = null;
+          this.renderPreviewCard(this.getModelBySlug(this.hoveredSlug));
+          this.scheduleDraw();
+        }
+        return;
+      }
+
+      if (inField || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        this.zoomByFactor(0.64, true);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        this.zoomByFactor(1.56, true);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        this.resetZoom(true);
       }
     });
   }
@@ -764,10 +825,12 @@ class CarMapExplorer {
   }
 
   onMetricChange() {
+    this.viewAnim = null;
     this.snapshotCurrentNodePositions();
     this.recomputeVisible(false);
     this.computeBaseDomain(true);
     this.updateCount();
+    this.updateZoomUI();
     this.triggerAnimation();
     if (this.lockedSlug) {
       this.renderPreviewCard(this.getModelBySlug(this.lockedSlug));
@@ -943,29 +1006,97 @@ class CarMapExplorer {
     return { xv, yv };
   }
 
-  getZoomLevel() {
-    const baseSpan = this.baseDomain.xMax - this.baseDomain.xMin;
-    const curSpan = this.viewDomain.xMax - this.viewDomain.xMin;
-    if (!baseSpan || !curSpan) return 1;
-    return Math.max(1, baseSpan / curSpan);
+  getZoomLimits() {
+    const xMetric = METRICS[this.state.xKey] || METRICS.price;
+    const yMetric = METRICS[this.state.yKey] || METRICS.reliability;
+    const bd = this.baseDomain;
+    const baseW = Math.max(1e-6, bd.xMax - bd.xMin);
+    const baseH = Math.max(1e-6, bd.yMax - bd.yMin);
+    const minW = Math.min(xMetric.minZoomSpan || baseW / 24, baseW / 4);
+    const minH = Math.min(yMetric.minZoomSpan || baseH / 24, baseH / 4);
+    return { baseW, baseH, minW, minH };
+  }
+
+  getZoomLevel(domain = this.viewDomain) {
+    const { baseW, baseH } = this.getZoomLimits();
+    const curW = Math.max(1e-6, domain.xMax - domain.xMin);
+    const curH = Math.max(1e-6, domain.yMax - domain.yMin);
+    const zx = Math.max(1, baseW / curW);
+    const zy = Math.max(1, baseH / curH);
+    return Math.sqrt(zx * zy);
+  }
+
+  isAtMaxZoom(domain = this.viewDomain) {
+    const { minW, minH } = this.getZoomLimits();
+    const curW = domain.xMax - domain.xMin;
+    const curH = domain.yMax - domain.yMin;
+    return curW <= minW * 1.02 && curH <= minH * 1.02;
+  }
+
+  setBoxZoomMode(active) {
+    this.boxZoomMode = Boolean(active);
+    if (!this.boxZoomMode) {
+      this.boxZoomRect = null;
+    }
+    if (this.els.zoomBox) {
+      this.els.zoomBox.classList.toggle('is-active', this.boxZoomMode);
+      this.els.zoomBox.setAttribute('aria-pressed', this.boxZoomMode ? 'true' : 'false');
+    }
+    if (this.canvasWrap) {
+      this.canvasWrap.classList.toggle('is-box-zoom', this.boxZoomMode);
+    }
+    this.updateCanvasCursor();
+  }
+
+  updateZoomUI(domain = this.viewAnim ? this.viewAnim.to : this.viewDomain) {
+    const zoom = this.getZoomLevel(domain);
+    const isZoomed = zoom > 1.02;
+    const atMax = this.isAtMaxZoom(domain);
+
+    if (this.els.zoomLevel) {
+      this.els.zoomLevel.textContent = zoom >= 10 ? `${fmtRo(zoom, 0)}×` : `${fmtRo(zoom, 1)}×`;
+    }
+    if (this.els.zoomOut) this.els.zoomOut.disabled = !isZoomed;
+    if (this.els.zoomReset) this.els.zoomReset.disabled = !isZoomed;
+    if (this.els.zoomIn) this.els.zoomIn.disabled = atMax;
+    if (this.canvasWrap) {
+      this.canvasWrap.classList.toggle('is-zoomed', isZoomed);
+    }
+  }
+
+  updateCanvasCursor(hitSlug = this.hoveredSlug) {
+    if (!this.canvas) return;
+    if (this.boxZoomRect || this.boxZoomMode) {
+      this.canvas.style.cursor = 'crosshair';
+    } else if (this.dragging && this.dragMoved) {
+      this.canvas.style.cursor = 'grabbing';
+    } else if (hitSlug) {
+      this.canvas.style.cursor = 'pointer';
+    } else if (this.getZoomLevel() > 1.02) {
+      this.canvas.style.cursor = 'grab';
+    } else {
+      this.canvas.style.cursor = 'crosshair';
+    }
   }
 
   computeBubbleRadius(m) {
-    const zoomBoost = Math.min(1.42, 1 + Math.log2(this.getZoomLevel()) * 0.14);
+    const zoom = this.getZoomLevel();
+    // Keep bubble growth subtle on zoom so dense clusters open up cleanly instead of re-overlapping
+    const zoomBoost = Math.min(1.15, 1 + Math.log2(Math.max(1, zoom)) * 0.045);
     const compactScale = this.width < 560 ? 0.86 : 1;
-    let base = 7.5;
+    let base = 7.2;
 
     if (this.state.sizeKey === 'uniform') {
-      base = 7.5;
+      base = 7.2;
     } else if (this.state.sizeKey === 'popularity') {
       const v = clamp(m.scores?.popularity ?? 60, 20, 100);
-      base = 4.8 + Math.sqrt((v - 20) / 80) * 8.6;
+      base = 4.6 + Math.sqrt((v - 20) / 80) * 8.2;
     } else if (this.state.sizeKey === 'recommended') {
       const v = clamp(m.scores?.recommended ?? 65, 30, 100);
-      base = 4.8 + Math.sqrt((v - 30) / 70) * 8.6;
+      base = 4.6 + Math.sqrt((v - 30) / 70) * 8.2;
     } else if (this.state.sizeKey === 'trunk') {
       const v = clamp(toFinite(m.trunkLiters) ?? 350, 150, 680);
-      base = 4.8 + Math.sqrt((v - 150) / 530) * 8.6;
+      base = 4.6 + Math.sqrt((v - 150) / 530) * 8.2;
     }
 
     return base * zoomBoost * compactScale;
@@ -983,10 +1114,13 @@ class CarMapExplorer {
     const yMetric = METRICS[this.state.yKey] || METRICS.reliability;
     const xSpanBase = this.baseDomain.xMax - this.baseDomain.xMin;
     const ySpanBase = this.baseDomain.yMax - this.baseDomain.yMin;
+    const zoomDamp = 1 / Math.sqrt(Math.max(1, this.getZoomLevel()));
 
-    // Tiny deterministic micro-jitter (±0.35% of base domain) so identical points separate cleanly
-    const xv = xMetric.accessor(m) + m._jx * xSpanBase * 0.0035;
-    const yv = yMetric.accessor(m) + m._jy * ySpanBase * 0.0035;
+    // Bounded deterministic micro-jitter so overlapping points separate without distorting zoomed values
+    const jxAmp = Math.min(xSpanBase * 0.0028, xMetric.maxJitter ?? xSpanBase * 0.0035) * zoomDamp;
+    const jyAmp = Math.min(ySpanBase * 0.0028, yMetric.maxJitter ?? ySpanBase * 0.0035) * zoomDamp;
+    const xv = xMetric.accessor(m) + m._jx * jxAmp;
+    const yv = yMetric.accessor(m) + m._jy * jyAmp;
     const { sx, sy } = this.dataToScreen(xv, yv, box);
     const r = this.computeBubbleRadius(m);
     return { sx, sy, r, xv, yv };
@@ -1045,22 +1179,28 @@ class CarMapExplorer {
 
   /* ---------- Zoom & Pan ---------- */
 
-  clampViewDomain(vd) {
-    const xMetric = METRICS[this.state.xKey] || METRICS.price;
-    const yMetric = METRICS[this.state.yKey] || METRICS.reliability;
+  clampViewDomain(vd, anchor = null) {
     const bd = this.baseDomain;
-    const baseW = bd.xMax - bd.xMin;
-    const baseH = bd.yMax - bd.yMin;
+    const { baseW, baseH, minW, minH } = this.getZoomLimits();
 
-    let w = clamp(vd.xMax - vd.xMin, Math.min(xMetric.minSpan || baseW * 0.08, baseW * 0.25), baseW);
-    let h = clamp(vd.yMax - vd.yMin, Math.min(yMetric.minSpan || baseH * 0.08, baseH * 0.25), baseH);
+    const w = clamp(vd.xMax - vd.xMin, minW, baseW);
+    const h = clamp(vd.yMax - vd.yMin, minH, baseH);
 
-    let xMin = vd.xMin;
-    let yMin = vd.yMin;
+    let xMin;
+    let yMin;
+    if (anchor) {
+      xMin = anchor.xv - anchor.u * w;
+      yMin = anchor.yv - anchor.v * h;
+    } else {
+      const cx = (vd.xMin + vd.xMax) / 2;
+      const cy = (vd.yMin + vd.yMax) / 2;
+      xMin = cx - w / 2;
+      yMin = cy - h / 2;
+    }
 
-    // Allow subtle overscroll margin (8%) when zoomed in, clamp firmly at base bounds when at 1x
-    const overX = w < baseW * 0.99 ? baseW * 0.06 : 0;
-    const overY = h < baseH * 0.99 ? baseH * 0.06 : 0;
+    // Tiny overscroll margin (3%) when zoomed in; lock tightly to baseDomain at 1x
+    const overX = w < baseW * 0.995 ? baseW * 0.03 : 0;
+    const overY = h < baseH * 0.995 ? baseH * 0.03 : 0;
 
     xMin = clamp(xMin, bd.xMin - overX, bd.xMax + overX - w);
     yMin = clamp(yMin, bd.yMin - overY, bd.yMax + overY - h);
@@ -1068,32 +1208,122 @@ class CarMapExplorer {
     return { xMin, xMax: xMin + w, yMin, yMax: yMin + h };
   }
 
-  zoomAtScreenPoint(factor, sx, sy) {
-    const box = this.getPlotBox();
-    const { xv, yv } = this.screenToData(sx, sy, box);
-    const vd = this.viewDomain;
-
-    const next = {
-      xMin: xv - (xv - vd.xMin) * factor,
-      xMax: xv + (vd.xMax - xv) * factor,
-      yMin: yv - (yv - vd.yMin) * factor,
-      yMax: yv + (vd.yMax - yv) * factor,
+  animateViewDomainTo(targetDomain, duration = 210) {
+    this.animating = false;
+    const clamped = this.clampViewDomain(targetDomain);
+    if (duration <= 0) {
+      this.viewAnim = null;
+      this.viewDomain = clamped;
+      this.updateZoomUI(clamped);
+      this.scheduleDraw();
+      return;
+    }
+    this.viewAnim = {
+      from: { ...this.viewDomain },
+      to: clamped,
+      start: performance.now(),
+      duration,
     };
-
-    this.animating = false;
-    this.viewDomain = this.clampViewDomain(next);
+    this.updateZoomUI(clamped);
     this.scheduleDraw();
   }
 
-  zoomByFactor(factor) {
+  zoomAtScreenPoint(factor, sx, sy, animate = false) {
     const box = this.getPlotBox();
-    this.zoomAtScreenPoint(factor, box.left + box.pw / 2, box.top + box.ph / 2);
+    // Base next zoom off the active target domain so rapid clicks stack cleanly
+    const vd = animate && this.viewAnim ? this.viewAnim.to : this.viewDomain;
+
+    const clampedX = clamp(sx, box.left, box.x2);
+    const clampedY = clamp(sy, box.top, box.y2);
+    const u = (clampedX - box.left) / box.pw;
+    const v = (box.y2 - clampedY) / box.ph;
+
+    const curW = vd.xMax - vd.xMin;
+    const curH = vd.yMax - vd.yMin;
+    const xv = vd.xMin + u * curW;
+    const yv = vd.yMin + v * curH;
+
+    const nextW = curW * factor;
+    const nextH = curH * factor;
+
+    const next = this.clampViewDomain(
+      {
+        xMin: xv - u * nextW,
+        xMax: xv + (1 - u) * nextW,
+        yMin: yv - v * nextH,
+        yMax: yv + (1 - v) * nextH,
+      },
+      { xv, yv, u, v }
+    );
+
+    if (animate) {
+      this.animateViewDomainTo(next, 190);
+    } else {
+      this.animating = false;
+      this.viewAnim = null;
+      this.viewDomain = next;
+      this.updateZoomUI(next);
+      this.updateCanvasCursor();
+      this.scheduleDraw();
+    }
   }
 
-  resetZoom() {
-    this.animating = false;
-    this.viewDomain = { ...this.baseDomain };
-    this.scheduleDraw();
+  zoomByFactor(factor, animate = false) {
+    const box = this.getPlotBox();
+    this.zoomAtScreenPoint(factor, box.left + box.pw / 2, box.top + box.ph / 2, animate);
+  }
+
+  resetZoom(animate = false) {
+    this.setBoxZoomMode(false);
+    if (animate) {
+      this.animateViewDomainTo({ ...this.baseDomain }, 220);
+    } else {
+      this.animating = false;
+      this.viewAnim = null;
+      this.viewDomain = { ...this.baseDomain };
+      this.updateZoomUI(this.viewDomain);
+      this.updateCanvasCursor();
+      this.scheduleDraw();
+    }
+  }
+
+  focusModelsOnMap(models) {
+    if (!Array.isArray(models) || models.length === 0) return;
+    const xMetric = METRICS[this.state.xKey] || METRICS.price;
+    const yMetric = METRICS[this.state.yKey] || METRICS.reliability;
+    const { baseW, baseH } = this.getZoomLimits();
+
+    let xMin = Infinity;
+    let xMax = -Infinity;
+    let yMin = Infinity;
+    let yMax = -Infinity;
+    for (const m of models) {
+      const xv = xMetric.accessor(m);
+      const yv = yMetric.accessor(m);
+      if (xv === null || yv === null) continue;
+      if (xv < xMin) xMin = xv;
+      if (xv > xMax) xMax = xv;
+      if (yv < yMin) yMin = yv;
+      if (yv > yMax) yMax = yv;
+    }
+    if (!Number.isFinite(xMin) || !Number.isFinite(yMin)) return;
+
+    const spanX = Math.max(xMax - xMin, baseW * 0.14);
+    const spanY = Math.max(yMax - yMin, baseH * 0.18);
+    const padX = spanX * 0.35;
+    const padY = spanY * 0.35;
+    const cx = (xMin + xMax) / 2;
+    const cy = (yMin + yMax) / 2;
+
+    this.animateViewDomainTo(
+      {
+        xMin: cx - spanX / 2 - padX,
+        xMax: cx + spanX / 2 + padX,
+        yMin: cy - spanY / 2 - padY,
+        yMax: cy + spanY / 2 + padY,
+      },
+      260
+    );
   }
 
   /* ---------- Canvas Pointer & Touch Events ---------- */
@@ -1133,30 +1363,64 @@ class CarMapExplorer {
   bindCanvasEvents() {
     const canvas = this.canvas;
 
-    // Mouse wheel zoom anchored at cursor
+    // Smooth continuous wheel & trackpad-pinch zoom anchored precisely at cursor
     canvas.addEventListener(
       'wheel',
       (e) => {
+        if (e.deltaY === 0) return;
         e.preventDefault();
         const { x, y } = this.getCanvasCoords(e.clientX, e.clientY);
-        const factor = e.deltaY < 0 ? 0.84 : 1.18;
-        this.zoomAtScreenPoint(factor, x, y);
+
+        // Normalize across pixel (trackpad/smooth mouse), line (notched wheel), and page modes
+        let deltaPx = e.deltaY;
+        if (e.deltaMode === 1) deltaPx *= 28;
+        else if (e.deltaMode === 2) deltaPx *= 320;
+
+        deltaPx = clamp(deltaPx, -180, 180);
+        // Browser trackpad pinch fires wheel with ctrlKey=true and smaller deltaY values
+        const sensitivity = e.ctrlKey ? 0.0075 : 0.0018;
+        const factor = Math.exp(deltaPx * sensitivity);
+        this.zoomAtScreenPoint(factor, x, y, false);
       },
       { passive: false }
     );
 
-    // Mouse drag pan + click selection
+    // Mouse drag pan, Shift+drag / Box-zoom, and click selection
     canvas.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
       const { x, y } = this.getCanvasCoords(e.clientX, e.clientY);
+      const box = this.getPlotBox();
+
+      // Box-zoom mode (toolbar toggle OR Shift + drag anywhere in plot)
+      if (this.boxZoomMode || e.shiftKey) {
+        const sx = clamp(x, box.left, box.x2);
+        const sy = clamp(y, box.top, box.y2);
+        this.boxZoomRect = { x0: sx, y0: sy, x1: sx, y1: sy };
+        this.dragging = false;
+        this.viewAnim = null;
+        this.updateCanvasCursor(null);
+        this.scheduleDraw();
+        return;
+      }
+
+      this.viewAnim = null;
       this.dragging = true;
       this.dragMoved = false;
       this.dragStart = { x, y, view: { ...this.viewDomain } };
+      if (this.canvasWrap) this.canvasWrap.classList.add('is-dragging');
       canvas.style.cursor = 'grabbing';
     });
 
     window.addEventListener('mousemove', (e) => {
       const { x, y } = this.getCanvasCoords(e.clientX, e.clientY);
+
+      if (this.boxZoomRect) {
+        const box = this.getPlotBox();
+        this.boxZoomRect.x1 = clamp(x, box.left, box.x2);
+        this.boxZoomRect.y1 = clamp(y, box.top, box.y2);
+        this.scheduleDraw();
+        return;
+      }
 
       if (this.dragging) {
         const dx = x - this.dragStart.x;
@@ -1170,6 +1434,7 @@ class CarMapExplorer {
           const dataDx = (dx / box.pw) * (v0.xMax - v0.xMin);
           const dataDy = (dy / box.ph) * (v0.yMax - v0.yMin);
           this.animating = false;
+          this.viewAnim = null;
           this.viewDomain = this.clampViewDomain({
             xMin: v0.xMin - dataDx,
             xMax: v0.xMax - dataDx,
@@ -1200,7 +1465,7 @@ class CarMapExplorer {
 
       const hit = this.findHitNode(x, y, 7);
       const nextSlug = hit ? hit.model.slug : null;
-      canvas.style.cursor = nextSlug ? 'pointer' : this.getZoomLevel() > 1.02 ? 'grab' : 'crosshair';
+      this.updateCanvasCursor(nextSlug);
 
       if (nextSlug !== this.hoveredSlug) {
         this.hoveredSlug = nextSlug;
@@ -1214,8 +1479,35 @@ class CarMapExplorer {
     });
 
     window.addEventListener('mouseup', (e) => {
+      if (this.boxZoomRect) {
+        const r = this.boxZoomRect;
+        this.boxZoomRect = null;
+        const bw = Math.abs(r.x1 - r.x0);
+        const bh = Math.abs(r.y1 - r.y0);
+
+        if (bw >= 14 && bh >= 14) {
+          const box = this.getPlotBox();
+          const p1 = this.screenToData(Math.min(r.x0, r.x1), Math.max(r.y0, r.y1), box);
+          const p2 = this.screenToData(Math.max(r.x0, r.x1), Math.min(r.y0, r.y1), box);
+          this.setBoxZoomMode(false);
+          this.animateViewDomainTo(
+            {
+              xMin: Math.min(p1.xv, p2.xv),
+              xMax: Math.max(p1.xv, p2.xv),
+              yMin: Math.min(p1.yv, p2.yv),
+              yMax: Math.max(p1.yv, p2.yv),
+            },
+            220
+          );
+        } else {
+          this.scheduleDraw();
+        }
+        return;
+      }
+
       if (!this.dragging) return;
       this.dragging = false;
+      if (this.canvasWrap) this.canvasWrap.classList.remove('is-dragging');
       const { x, y } = this.getCanvasCoords(e.clientX, e.clientY);
 
       if (!this.dragMoved) {
@@ -1236,41 +1528,49 @@ class CarMapExplorer {
       }
 
       const hitNow = this.findHitNode(x, y, 7);
-      canvas.style.cursor = hitNow ? 'pointer' : this.getZoomLevel() > 1.02 ? 'grab' : 'crosshair';
+      this.updateCanvasCursor(hitNow ? hitNow.model.slug : null);
     });
 
     canvas.addEventListener('dblclick', (e) => {
       const { x, y } = this.getCanvasCoords(e.clientX, e.clientY);
       const hit = this.findHitNode(x, y, 6);
       if (hit) return; // Don't accidentally zoom when double-clicking a car
-      if (this.getZoomLevel() > 3.5) {
-        this.resetZoom();
+      if (this.isAtMaxZoom()) {
+        this.resetZoom(true);
       } else {
-        this.zoomAtScreenPoint(0.62, x, y);
+        this.zoomAtScreenPoint(0.55, x, y, true);
       }
     });
 
-    // Touch pan, pinch-to-zoom, and tap select
+    // Touch pan, simultaneous 2-finger pinch + pan, and tap select
     canvas.addEventListener(
       'touchstart',
       (e) => {
         if (e.touches.length === 1) {
           const t = e.touches[0];
           const { x, y } = this.getCanvasCoords(t.clientX, t.clientY);
+          this.viewAnim = null;
           this.dragging = true;
           this.dragMoved = false;
           this.dragStart = { x, y, view: { ...this.viewDomain } };
           this.pinchState = null;
         } else if (e.touches.length === 2) {
           e.preventDefault();
+          this.viewAnim = null;
           this.dragging = false;
           const p1 = this.getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
           const p2 = this.getCanvasCoords(e.touches[1].clientX, e.touches[1].clientY);
+          const box = this.getPlotBox();
+          const cx = clamp((p1.x + p2.x) / 2, box.left, box.x2);
+          const cy = clamp((p1.y + p2.y) / 2, box.top, box.y2);
+          const v0 = { ...this.viewDomain };
+          const xv = v0.xMin + ((cx - box.left) / box.pw) * (v0.xMax - v0.xMin);
+          const yv = v0.yMin + ((box.y2 - cy) / box.ph) * (v0.yMax - v0.yMin);
           this.pinchState = {
-            dist: Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1,
-            cx: (p1.x + p2.x) / 2,
-            cy: (p1.y + p2.y) / 2,
-            view: { ...this.viewDomain },
+            dist: Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+            xv,
+            yv,
+            view: v0,
           };
         }
       },
@@ -1307,19 +1607,27 @@ class CarMapExplorer {
           e.preventDefault();
           const p1 = this.getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
           const p2 = this.getCanvasCoords(e.touches[1].clientX, e.touches[1].clientY);
-          const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+          const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
           const scale = this.pinchState.dist / dist;
           const box = this.getPlotBox();
+          const curCx = clamp((p1.x + p2.x) / 2, box.left, box.x2);
+          const curCy = clamp((p1.y + p2.y) / 2, box.top, box.y2);
+          const u = (curCx - box.left) / box.pw;
+          const v = (box.y2 - curCy) / box.ph;
           const v0 = this.pinchState.view;
-          const xv = v0.xMin + ((this.pinchState.cx - box.left) / box.pw) * (v0.xMax - v0.xMin);
-          const yv = v0.yMin + ((box.y2 - this.pinchState.cy) / box.ph) * (v0.yMax - v0.yMin);
+          const nextW = (v0.xMax - v0.xMin) * scale;
+          const nextH = (v0.yMax - v0.yMin) * scale;
           this.animating = false;
-          this.viewDomain = this.clampViewDomain({
-            xMin: xv - (xv - v0.xMin) * scale,
-            xMax: xv + (v0.xMax - xv) * scale,
-            yMin: yv - (yv - v0.yMin) * scale,
-            yMax: yv + (v0.yMax - yv) * scale,
-          });
+          this.viewDomain = this.clampViewDomain(
+            {
+              xMin: this.pinchState.xv - u * nextW,
+              xMax: this.pinchState.xv + (1 - u) * nextW,
+              yMin: this.pinchState.yv - v * nextH,
+              yMax: this.pinchState.yv + (1 - v) * nextH,
+            },
+            { xv: this.pinchState.xv, yv: this.pinchState.yv, u, v }
+          );
+          this.updateZoomUI(this.viewDomain);
           this.scheduleDraw();
         }
       },
@@ -1341,6 +1649,16 @@ class CarMapExplorer {
           this.renderPreviewCard(null);
         }
         this.scheduleDraw();
+      }
+      if (e.touches.length === 1 && this.pinchState) {
+        // Transition smoothly from 2-finger pinch to 1-finger pan without jumping
+        const t = e.touches[0];
+        const { x, y } = this.getCanvasCoords(t.clientX, t.clientY);
+        this.dragging = true;
+        this.dragMoved = true;
+        this.dragStart = { x, y, view: { ...this.viewDomain } };
+        this.pinchState = null;
+        return;
       }
       this.dragging = false;
       this.pinchState = null;
@@ -1387,7 +1705,7 @@ class CarMapExplorer {
     this.rafId = requestAnimationFrame((ts) => {
       this.rafId = null;
       this.draw(ts);
-      if (this.animating) {
+      if (this.animating || this.viewAnim) {
         this.scheduleDraw();
       }
     });
@@ -1396,6 +1714,25 @@ class CarMapExplorer {
   draw(now = performance.now()) {
     const ctx = this.ctx;
     if (!ctx) return;
+
+    // Smooth viewport zoom/pan animation
+    if (this.viewAnim) {
+      const va = this.viewAnim;
+      const rawT = clamp((now - va.start) / va.duration, 0, 1);
+      const vEase = 1 - Math.pow(1 - rawT, 3);
+      this.viewDomain = {
+        xMin: va.from.xMin + (va.to.xMin - va.from.xMin) * vEase,
+        xMax: va.from.xMax + (va.to.xMax - va.from.xMax) * vEase,
+        yMin: va.from.yMin + (va.to.yMin - va.from.yMin) * vEase,
+        yMax: va.from.yMax + (va.to.yMax - va.from.yMax) * vEase,
+      };
+      if (rawT >= 1) {
+        this.viewDomain = { ...va.to };
+        this.viewAnim = null;
+        this.updateZoomUI(this.viewDomain);
+        this.updateCanvasCursor();
+      }
+    }
 
     const w = this.width;
     const h = this.height;
@@ -1696,6 +2033,37 @@ class CarMapExplorer {
       }
     }
 
+    // 8b. Box-zoom selection rectangle (Shift + drag or "Zonă" tool)
+    if (this.boxZoomRect) {
+      const r = this.boxZoomRect;
+      const rx = Math.min(r.x0, r.x1);
+      const ry = Math.min(r.y0, r.y1);
+      const rw = Math.abs(r.x1 - r.x0);
+      const rh = Math.abs(r.y1 - r.y0);
+      if (rw > 2 && rh > 2) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.12)';
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeStyle = '#2563EB';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+        ctx.restore();
+
+        if (rw >= 24 && rh >= 20) {
+          const d1 = this.screenToData(rx, ry + rh, box);
+          const d2 = this.screenToData(rx + rw, ry, box);
+          const rangeLabel = `${xMetric.formatTick(d1.xv)} – ${xMetric.formatTick(d2.xv)}`;
+          ctx.font = `600 11px ${FONT_FAMILY}`;
+          const tw = ctx.measureText(rangeLabel).width;
+          const pw = tw + 16;
+          const px = clamp(rx + rw / 2 - pw / 2, box.left + 6, box.x2 - pw - 6);
+          const py = ry > box.top + 28 ? ry - 26 : ry + 6;
+          this.drawPill(ctx, px, py, pw, 20, 'rgba(37, 99, 235, 0.94)', '#1D4ED8', '#FFFFFF', rangeLabel);
+        }
+      }
+    }
+
     // Empty state message inside plot
     if (this.visibleModels.length === 0) {
       ctx.font = `600 15px ${DISPLAY_FONT}`;
@@ -1775,22 +2143,21 @@ class CarMapExplorer {
     ctx.fillText(yMetric.axisLabel, 0, 0);
     ctx.restore();
 
-    // Subtle zoom indicator badge if zoomed in
-    const zoom = this.getZoomLevel();
-    if (zoom > 1.06) {
-      const zText = `${fmtRo(zoom, 1)}×`;
+    // Subtle helper hint while Box-Zoom tool is armed
+    if (this.boxZoomMode && !this.boxZoomRect) {
+      const hintText = 'Trage un dreptunghi peste zona dorită';
       ctx.font = `600 11px ${FONT_FAMILY}`;
-      const tw = ctx.measureText(zText).width;
+      const tw = ctx.measureText(hintText).width;
       this.drawPill(
         ctx,
-        box.x2 - tw - 22,
+        box.x2 - tw - 24,
         box.y2 - 30,
-        tw + 14,
+        tw + 16,
         22,
-        'rgba(255, 255, 255, 0.92)',
-        '#E5E7EB',
-        '#374151',
-        zText
+        'rgba(239, 246, 255, 0.96)',
+        '#93C5FD',
+        '#1D4ED8',
+        hintText
       );
     }
 
@@ -1836,7 +2203,10 @@ class CarMapExplorer {
 
   drawSmartLabels(ctx, nodes, box, placedRects, hasSearch) {
     const zoom = this.getZoomLevel();
-    const maxAutoLabels = this.width < 560 ? 8 : Math.min(22, Math.round(12 + Math.log2(zoom) * 5));
+    const maxAutoLabels =
+      this.width < 560
+        ? Math.min(18, Math.round(8 + Math.log2(Math.max(1, zoom)) * 4))
+        : Math.min(36, Math.round(12 + Math.log2(Math.max(1, zoom)) * 7));
 
     // Build prioritized candidate list
     const priorityNodes = [];
@@ -2124,7 +2494,21 @@ class CarMapExplorer {
           this.lockedSlug = picked.slug;
           this.hoveredSlug = picked.slug;
           this.renderPreviewCard(picked);
-          this.scheduleDraw();
+          const xMetric = METRICS[this.state.xKey] || METRICS.price;
+          const yMetric = METRICS[this.state.yKey] || METRICS.reliability;
+          const xv = xMetric.accessor(picked);
+          const yv = yMetric.accessor(picked);
+          const vd = this.viewDomain;
+          if (
+            this.getZoomLevel() > 1.05 &&
+            xv !== null &&
+            yv !== null &&
+            (xv < vd.xMin || xv > vd.xMax || yv < vd.yMin || yv > vd.yMax)
+          ) {
+            this.focusModelsOnMap([picked]);
+          } else {
+            this.scheduleDraw();
+          }
         });
       });
       return;

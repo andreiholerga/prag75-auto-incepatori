@@ -347,3 +347,33 @@ export function buildLawMeta(baseUrl, faqList = []) {
     ],
   };
 }
+
+export function buildQuizMeta(baseUrl, stats) {
+  const canonical = buildCanonical(baseUrl, '/quiz');
+  const title = 'Quiz: Ce mașină ți se potrivește ca începător? | Prag75';
+  const description = `Răspunde la 6 întrebări rapide și află care dintre cele ${stats?.totalModels || 622} modele legale pentru începători (≤ 0,075 kW/kg) se potrivesc cu bugetul și drumurile tale.`;
+
+  return {
+    title,
+    description,
+    canonical,
+    ogType: 'website',
+    jsonLd: [
+      buildBreadcrumbJsonLd(baseUrl, [
+        { name: 'Acasă', url: '/' },
+        { name: 'Quiz', url: '/quiz' },
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: 'Quiz Prag75 — Ce mașină ți se potrivește',
+        url: canonical,
+        description,
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'All',
+        inLanguage: 'ro-RO',
+      },
+    ],
+  };
+}
+

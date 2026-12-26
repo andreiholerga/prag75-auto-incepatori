@@ -45,6 +45,7 @@ import {
 } from './services/filterEngine.js';
 import { calculateAnnualTco, DEFAULT_FUEL_PRICES } from './services/tcoCalculator.js';
 import { getPartnerListings } from './services/partnerRegistry.js';
+import { evaluateQuiz } from './services/quizEngine.js';
 
 import {
   getBaseUrl,
@@ -52,6 +53,7 @@ import {
   buildHomeMeta,
   buildCatalogMeta,
   buildMapMeta,
+  buildQuizMeta,
   buildModelMeta,
   buildBrandMeta,
   buildBodyMeta,
@@ -70,6 +72,7 @@ import {
   renderCalculatorPage,
   renderComparePage,
   renderLawPage,
+  renderQuizPage,
   renderNotFoundPage,
 } from './views/pages.js';
 
@@ -242,6 +245,7 @@ function buildSitemapXml(baseUrl) {
   const urls = [
     { loc: '/', priority: '1.0', changefreq: 'weekly' },
     { loc: '/masini', priority: '0.95', changefreq: 'weekly' },
+    { loc: '/quiz', priority: '0.92', changefreq: 'weekly' },
     { loc: '/harta', priority: '0.9', changefreq: 'weekly' },
     { loc: '/calculator', priority: '0.9', changefreq: 'monthly' },
     { loc: '/comparatie', priority: '0.85', changefreq: 'monthly' },
@@ -286,7 +290,8 @@ export default {
       const pathname = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : '/';
       const method = request.method.toUpperCase();
 
-      if (method !== 'GET' && method !== 'HEAD') {
+      const isQuizPost = method === 'POST' && pathname === '/api/quiz';
+      if (method !== 'GET' && method !== 'HEAD' && !isQuizPost) {
         return jsonResponse({ error: 'Metodă HTTP neacceptată.' }, 405);
       }
 
@@ -319,6 +324,19 @@ export default {
           total: models.length,
           models,
         });
+      }
+
+      if (pathname === '/api/quiz') {
+        let input = query;
+        if (method === 'POST') {
+          try {
+            input = (await request.json()) || {};
+          } catch {
+            input = {};
+          }
+        }
+        const payload = evaluateQuiz(getAllModels(), input, 6);
+        return jsonResponse(payload);
       }
 
       if (pathname === '/api/models') {
@@ -470,6 +488,21 @@ export default {
               page: 'map',
               models: mapModels,
             },
+          })
+        );
+      }
+
+      if (pathname === '/quiz') {
+        const stats = getCatalogStats();
+        const seoMeta = buildQuizMeta(baseUrl, stats);
+        const content = renderQuizPage({ stats });
+        return htmlResponse(
+          renderLayout({
+            meta: seoMeta,
+            activeNav: 'quiz',
+            bodyClass: 'page-quiz',
+            content,
+            extraScripts: ['/js/quiz.js'],
           })
         );
       }

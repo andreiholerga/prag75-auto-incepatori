@@ -1,10 +1,7 @@
 /**
- * Prag75 v2 — Harta Mașinilor (/harta)
- * Interactive Retina Canvas scatter/bubble explorer for ~240 car models in Romania.
- * Zero external dependencies; uses Prag75's 5-axis SVG radialChart.js for preview cards.
+ * Prag75 — Harta Mașinilor (/harta)
+ * Interactive Retina Canvas scatter/bubble explorer for all car models in Romania.
  */
-
-import { renderRadialChart } from './radialChart.js';
 
 const COMPARE_STORAGE_KEY = 'prag75_compare';
 const LEGAL_LIMIT_RATIO = 0.075;
@@ -2608,11 +2605,9 @@ class CarMapExplorer {
             : ''
         }
 
-        <div class="map-preview-radial" id="map-preview-radial"></div>
-
         <div class="map-preview-actions">
           <a href="/masina/${encodeURIComponent(model.slug)}" class="btn btn-primary btn-sm map-preview-cta">
-            Vezi toate motorizările →
+            Vezi motorizările →
           </a>
           <button
             type="button"
@@ -2643,35 +2638,6 @@ class CarMapExplorer {
         this.renderPreviewCard(null);
         this.scheduleDraw();
       });
-    }
-
-    // Render compact 5-axis SVG radial chart
-    const radialWrap = card.querySelector('#map-preview-radial');
-    if (radialWrap && model.scores) {
-      renderRadialChart(
-        radialWrap,
-        [
-          {
-            label: model.fullName,
-            scores: model.scores,
-            meta: {
-              consumption:
-                toFinite(model.rawConsumption) ??
-                toFinite(model.bestConsumption) ??
-                toFinite(model.minConsumption),
-              unit:
-                model.consumptionUnit ||
-                (isPureElectric(model) && (toFinite(model.rawConsumption ?? model.bestConsumption) ?? 0) > 10
-                  ? 'kWh/100km'
-                  : 'l/100km'),
-              price: priceVal,
-              minPrice: toFinite(model.minPriceEur),
-              ratio: ratioVal,
-            },
-          },
-        ],
-        { size: 'compact', interactive: true }
-      );
     }
   }
 

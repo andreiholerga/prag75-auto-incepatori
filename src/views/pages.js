@@ -244,13 +244,9 @@ function renderDualSlider({
 }
 
 /**
- * Photo-First Model Card (Calm "Mod Simplu" by default; reveals `.tech-only` specs under `body.tech-mode`)
+ * Photo-First Unified Model Card (clean preview without radial chart or Simple/Tech split)
  */
 export function renderModelCard(model) {
-  const trimsToShow = (
-    model.matchingTrims && model.matchingTrims.length > 0 ? model.matchingTrims : model.trims || []
-  ).slice(0, 3);
-
   const primaryTrim =
     model.bestMatchingTrim ||
     (model.trims || []).find((t) => t.legalStatus?.status === 'legal') ||
@@ -264,30 +260,11 @@ export function renderModelCard(model) {
   const consVal = primaryTrim?.consumption ?? model.bestCompliantConsumption ?? model.minConsumption;
   const consUnit =
     primaryTrim?.consumptionUnit === 'kWh/100km' || model.bestConsumptionUnit === 'kWh/100km'
-      ? 'kWh/100km'
-      : 'l/100km';
-
-  const legalCountPhrase =
-    compliantCount > 0
-      ? compliantCount === totalCount
-        ? `Toate cele ${totalCount} motoare legale`
-        : `${compliantCount} din ${totalCount} motoare legale`
-      : 'Niciun motor sub limita legală';
-
-  const highlightLine = consVal
-    ? `${legalCountPhrase} · de la ${fmtNum(consVal, 1)} ${consUnit}`
-    : legalCountPhrase;
-
+      ? 'kWh/100'
+      : 'l/100';
+  const ratioVal = primaryTrim?.powerToWeight ?? model.minRatio;
+  const relVal = model.scores?.reliability ?? primaryTrim?.scores?.reliability ?? null;
   const primaryP2 = primaryTrim && isContinuousP2Trim(primaryTrim) ? getContinuousP2Info(primaryTrim) : null;
-
-  const radialMeta = {
-    consumption: consVal ?? null,
-    unit: consUnit,
-    minPrice: model.minPriceEur,
-    maxPrice: model.maxPriceEur,
-    price: displayPrice,
-    ratio: primaryTrim?.powerToWeight ?? model.minRatio,
-  };
 
   return `<article class="model-card" data-model-slug="${escapeHtml(model.slug)}">
     <div class="model-card-media">
@@ -303,7 +280,7 @@ export function renderModelCard(model) {
     </div>
 
     <div class="model-card-body">
-      <div class="model-card-meta">${escapeHtml(model.brand)} · ${escapeHtml(model.yearStart)}–${escapeHtml(model.yearEnd)} · ${escapeHtml(model.bodySummaryLabel || model.bodyLabel)}</div>
+      <div class="model-card-meta">${escapeHtml(model.brand)} · ${escapeHtml(model.yearStart)}–${escapeHtml(model.yearEnd)}</div>
       <h3 class="model-card-title"><a href="/masina/${escapeHtml(model.slug)}">${escapeHtml(model.fullName)}</a></h3>
 
       ${
@@ -328,54 +305,29 @@ export function renderModelCard(model) {
 
       <div class="model-card-price-row">
         <span class="model-card-price">de la ${fmtPrice(displayPrice)}</span>
-        <span class="model-card-price-sub">preț mediu</span>
+        <span class="model-card-price-sub">${compliantCount > 0 ? `${compliantCount}/${totalCount} legale` : 'la limită'}</span>
       </div>
 
-      <p class="model-card-highlight">${escapeHtml(highlightLine)}</p>
+      <div class="card-specs-strip">
+        <div class="card-spec-item">
+          <span>Raport</span>
+          <strong>${fmtNum(ratioVal, 4)}</strong>
+        </div>
+        <div class="card-spec-item">
+          <span>Consum</span>
+          <strong>${consVal ? `${fmtNum(consVal, 1)} ${consUnit}` : '—'}</strong>
+        </div>
+        <div class="card-spec-item">
+          <span>Fiabilitate</span>
+          <strong>${relVal ? `${relVal}/100` : '—'}</strong>
+        </div>
+      </div>
+
       ${
         primaryP2
-          ? `<div class="card-p2-note"><span class="p2-pill p2-pill-sm" tabindex="0" title="${escapeHtml(P2_TOOLTIP_TEXT)}" data-tooltip="${escapeHtml(P2_TOOLTIP_TEXT)}">EV/Hibrid · P.2 30 min</span><span class="card-p2-text">P.2: ${primaryP2.powerKw} kW (${primaryP2.talonHp} CP continuu) · vârf ${primaryP2.peakHp} CP</span></div>`
+          ? `<div class="card-p2-note"><span class="p2-pill p2-pill-sm" tabindex="0" title="${escapeHtml(P2_TOOLTIP_TEXT)}" data-tooltip="${escapeHtml(P2_TOOLTIP_TEXT)}">P.2 30 min</span><span class="card-p2-text">${primaryP2.powerKw} kW (${primaryP2.talonHp} CP) · vârf ${primaryP2.peakHp} CP</span></div>`
           : ''
       }
-
-      <div class="model-card-radar">
-        <div class="radial-chart-wrap radial-size-compact" data-radial-size="compact" data-radial-label="${escapeHtml(model.fullName)}" data-radial-scores="${safeJsonAttr(model.scores || {})}" data-radial-meta="${safeJsonAttr(radialMeta)}">
-          ${renderSsrRadialSvg(model.scores, 'compact')}
-        </div>
-      </div>
-
-      <div class="model-card-tech tech-only">
-        <div class="tech-spec-grid">
-          <div class="tech-spec-cell">
-            <span>Raport</span>
-            <strong>${fmtNum(primaryTrim?.powerToWeight ?? model.minRatio, 4)} kW/kg</strong>
-          </div>
-          <div class="tech-spec-cell">
-            <span>Putere P.2</span>
-            ${renderCardTechPowerHtml(primaryTrim, model)}
-          </div>
-          <div class="tech-spec-cell">
-            <span>Greutate</span>
-            <strong>${fmtNum(primaryTrim?.weightKg ?? model.minWeightKg, 0)} kg</strong>
-          </div>
-          <div class="tech-spec-cell">
-            <span>Cilindree / L</span>
-            <strong>${primaryTrim?.displacementCc > 0 ? `${fmtNum(primaryTrim.displacementCc, 0)} cm³` : 'EV'} · ${fmtNum(model.dimensions?.lengthMm, 0)} mm</strong>
-          </div>
-        </div>
-        <div class="tech-trims-list">
-          ${trimsToShow
-            .map((t) => {
-              const p2 = isContinuousP2Trim(t) ? getContinuousP2Info(t) : null;
-              return `<div class="mini-trim-row">
-                <span class="mini-trim-name">${escapeHtml(t.name)}${p2 ? ` <span class="mini-trim-p2" title="P.2: ${p2.powerKw} kW (${p2.talonHp} CP continuu), vârf ${p2.peakHp} CP. ${escapeHtml(P2_TOOLTIP_TEXT)}">P.2 ${p2.powerKw} kW</span>` : ''}</span>
-                <span class="mini-trim-ratio">${fmtNum(t.powerToWeight, 4)}</span>
-                ${statusBadge(t.legalStatus, true)}
-              </div>`;
-            })
-            .join('')}
-        </div>
-      </div>
 
       <div class="model-card-footer">
         <a href="/masina/${escapeHtml(model.slug)}" class="btn btn-secondary btn-sm btn-block">Vezi motoarele (${totalCount}) →</a>
@@ -494,9 +446,9 @@ export function renderHomePage({ stats, topModels, brands }) {
   <section class="hero-section">
     <div class="container hero-inner">
       <div class="hero-copy">
-        <h1>Găsește prima ta mașină legală în România</h1>
+        <h1>Prima ta mașină legală în România</h1>
         <p class="hero-lead">
-          Din 2028, șoferii începători pot conduce în primii 2 ani mașini de până la ~102 CP per tonă (0,075 kW/kg). Am verificat ${fmtNum(stats.totalModels)} modele populare ca să alegi ușor și fără stres.
+          ${fmtNum(stats.totalModels)} modele verificate pe pragul de 0,075 kW/kg (~102 CP/tonă).
         </p>
       </div>
 
@@ -504,7 +456,7 @@ export function renderHomePage({ stats, topModels, brands }) {
         <input type="hidden" name="legal" value="legal">
         <div class="hero-search-field hero-search-query">
           <label for="hero-q">Marcă sau model</label>
-          <input type="search" id="hero-q" name="q" placeholder="ex: Dacia Sandero, Golf, Toyota Yaris..." autocomplete="off">
+          <input type="search" id="hero-q" name="q" placeholder="ex: Sandero, Golf, Octavia, Yaris..." autocomplete="off">
         </div>
         <div class="hero-search-field">
           <label for="hero-budget">Buget maxim</label>
@@ -519,32 +471,32 @@ export function renderHomePage({ stats, topModels, brands }) {
           </select>
         </div>
         <div class="hero-search-field">
-          <label for="hero-trans">Cutie de viteze</label>
+          <label for="hero-trans">Cutie</label>
           <select id="hero-trans" name="transmission">
-            <option value="">Manuală sau automată</option>
+            <option value="">Oricare</option>
             <option value="manuala">Manuală</option>
             <option value="automata">Automată</option>
           </select>
         </div>
-        <button type="submit" class="btn btn-primary btn-lg hero-search-submit">Vezi mașinile legale</button>
+        <button type="submit" class="btn btn-primary btn-lg hero-search-submit">Caută</button>
       </form>
 
       <div class="shortcut-grid">
+        <a href="/quiz" class="shortcut-tile shortcut-tile-accent">
+          <span class="shortcut-title">Quiz: ce mașină ți se potrivește?</span>
+          <span class="shortcut-desc">6 întrebări scurte → top recomandări</span>
+        </a>
         <a href="/masini?preset=budget_5k" class="shortcut-tile">
           <span class="shortcut-title">Sub 5.000 €</span>
-          <span class="shortcut-desc">Modele SH accesibile pentru primul buget</span>
+          <span class="shortcut-desc">Cele mai accesibile modele legale</span>
         </a>
         <a href="/masini?preset=automatic" class="shortcut-tile">
           <span class="shortcut-title">Cutie automată</span>
-          <span class="shortcut-desc">Conduci relaxat prin traficul de oraș</span>
+          <span class="shortcut-desc">Fără stres în traficul urban</span>
         </a>
-        <a href="/masini?preset=eco_5l" class="shortcut-tile">
-          <span class="shortcut-title">Consum mic &amp; fiabilă</span>
-          <span class="shortcut-desc">Cheltuieli mici lună de lună cu benzina</span>
-        </a>
-        <a href="/harta" class="shortcut-tile shortcut-tile-accent">
-          <span class="shortcut-title">Explorează Harta Mașinilor</span>
-          <span class="shortcut-desc">Vezi vizual toate cele ${fmtNum(stats.totalModels)} modele pe un grafic</span>
+        <a href="/harta" class="shortcut-tile">
+          <span class="shortcut-title">Harta Mașinilor</span>
+          <span class="shortcut-desc">Preț, fiabilitate și consum vizual</span>
         </a>
       </div>
     </div>
@@ -553,11 +505,8 @@ export function renderHomePage({ stats, topModels, brands }) {
   <section class="section">
     <div class="container">
       <div class="section-header">
-        <div>
-          <h2>Cele mai populare &amp; recomandate mașini</h2>
-          <p class="section-subtitle">Alese după cât de fiabile, economice, accesibile și căutate sunt în România — toate cu motoare legale pentru începători.</p>
-        </div>
-        <a href="/masini" class="btn btn-secondary">Vezi toate cele ${fmtNum(stats.compliantModelsCount)} modele legale →</a>
+        <h2>Recomandate pentru începători</h2>
+        <a href="/masini" class="btn btn-secondary">Toate cele ${fmtNum(stats.totalModels)} modele →</a>
       </div>
 
       <div class="models-grid">
@@ -570,12 +519,11 @@ export function renderHomePage({ stats, topModels, brands }) {
     <div class="container">
       <div class="map-promo-banner">
         <div class="map-promo-copy">
-          <span class="eyebrow-pill">Nou · Explorare vizuală</span>
-          <h2>Harta Mașinilor — compară ${fmtNum(stats.totalModels)} modele dintr-o privire</h2>
-          <p>Nu știi de unde să începi? Pune prețul, fiabilitatea, consumul sau anul pe axele graficului și vezi instant ce mașini legale merită banii tăi.</p>
+          <h2>Nu știi ce să alegi? Încearcă Quiz-ul sau Harta</h2>
+          <p>Răspunde la 6 întrebări rapide și primești exact mașinile legale pe bugetul și stilul tău — sau compară-le vizual pe hartă.</p>
           <div class="map-promo-actions">
-            <a href="/harta" class="btn btn-primary btn-lg">Deschide Harta Mașinilor →</a>
-            <a href="/masini?preset=top_reliable" class="btn btn-secondary">Sau vezi top fiabilitate</a>
+            <a href="/quiz" class="btn btn-primary btn-lg">Începe Quiz-ul →</a>
+            <a href="/harta" class="btn btn-secondary">Deschide Harta Mașinilor</a>
           </div>
         </div>
         <div class="map-promo-visual" aria-hidden="true">
@@ -586,7 +534,6 @@ export function renderHomePage({ stats, topModels, brands }) {
             <span class="preview-dot dot-legal" style="left:28%;top:54%">Clio</span>
             <span class="preview-dot dot-legal" style="left:66%;top:28%">Corolla</span>
             <span class="preview-dot dot-warn" style="left:74%;top:62%">A4</span>
-            <span class="preview-dot dot-danger" style="left:82%;top:74%">GTI</span>
           </div>
           <div class="map-preview-axis-x">Preț mediu (€) →</div>
           <div class="map-preview-axis-y">↑ Fiabilitate</div>
@@ -599,19 +546,19 @@ export function renderHomePage({ stats, topModels, brands }) {
     <div class="container">
       <div class="talon-quick-card">
         <div class="talon-quick-copy">
-          <h2>Ai găsit deja o mașină? Verific-o după talon</h2>
-          <p>Introdu puterea (kW din rubrica P.2) și greutatea (kg) și îți spunem imediat dacă ai voie să o conduci legal ca începător.</p>
+          <h2>Verifică o mașină după talon</h2>
+          <p>Introdu kW (rubrica P.2) și masa proprie (kg).</p>
         </div>
         <form class="talon-quick-form" action="/calculator" method="GET">
           <div class="talon-quick-field">
-            <label for="home-kw">Putere (kW · rubrica P.2)</label>
+            <label for="home-kw">Putere (kW · P.2)</label>
             <input type="number" id="home-kw" name="kw" min="15" max="400" step="1" value="74" required>
           </div>
           <div class="talon-quick-field">
             <label for="home-weight">Greutate (kg · CIV)</label>
             <input type="number" id="home-weight" name="weight" min="600" max="3000" step="1" value="1152" required>
           </div>
-          <button type="submit" class="btn btn-primary">Verifică acum</button>
+          <button type="submit" class="btn btn-primary">Verifică</button>
         </form>
       </div>
     </div>
@@ -620,11 +567,8 @@ export function renderHomePage({ stats, topModels, brands }) {
   <section class="section section-subtle">
     <div class="container">
       <div class="section-header">
-        <div>
-          <h2>Mărci populare în România</h2>
-          <p class="section-subtitle">Alege o marcă pentru a vedea toate modelele și motoarele permise începătorilor.</p>
-        </div>
-        <a href="/masini" class="btn btn-secondary">Toate cele ${totalBrandsCount} mărci în catalog →</a>
+        <h2>Mărci populare</h2>
+        <a href="/masini" class="btn btn-secondary">Toate cele ${totalBrandsCount} mărci →</a>
       </div>
 
       <div class="brand-grid">
@@ -713,7 +657,7 @@ export function renderCatalogPage({
   result,
   meta,
   pageTitle = 'Mașini pentru șoferi începători',
-  pageSubtitle = 'Filtrează după buget, an, cutie, consum sau fiabilitate. Toate modelele sunt verificate după limita legală din România.',
+  pageSubtitle = '',
   breadcrumbs = [
     { name: 'Acasă', url: '/' },
     { name: 'Mașini', url: '/masini' },
@@ -759,11 +703,12 @@ export function renderCatalogPage({
       <div class="catalog-header">
         <div>
           <h1>${escapeHtml(pageTitle)}</h1>
-          <p class="section-subtitle">${escapeHtml(pageSubtitle)}</p>
+          ${pageSubtitle ? `<p class="section-subtitle">${escapeHtml(pageSubtitle)}</p>` : ''}
         </div>
         <div class="catalog-header-actions">
-          <a href="/harta" class="btn btn-secondary btn-sm">Vezi pe Hartă</a>
-          <a href="/comparatie" class="btn btn-secondary btn-sm">Compară mașini</a>
+          <a href="/quiz" class="btn btn-primary btn-sm">Quiz rapid</a>
+          <a href="/harta" class="btn btn-secondary btn-sm">Hartă</a>
+          <a href="/comparatie" class="btn btn-secondary btn-sm">Compară</a>
         </div>
       </div>
 
@@ -1094,11 +1039,6 @@ export function renderCatalogPage({
             </div>
 
             <div class="catalog-toolbar-right">
-              <div class="view-mode-toggle" id="view-mode-toggle" role="group" aria-label="Mod de afișare carduri">
-                <button type="button" class="view-mode-btn is-active" data-view-mode="simple" aria-pressed="true">Mod Simplu</button>
-                <button type="button" class="view-mode-btn" data-view-mode="tech" aria-pressed="false">Mod Tehnic</button>
-              </div>
-
               <div class="sort-controls">
                 <label for="catalog-sort">Sortare:</label>
                 <select id="catalog-sort" name="sort" form="filter-form">
@@ -1114,7 +1054,7 @@ export function renderCatalogPage({
                 ? result.models.map((m) => renderModelCard(m)).join('')
                 : `<div class="empty-state">
                     <h3>Niciun model nu corespunde acestor filtre</h3>
-                    <p>Încearcă să mărești puțin bugetul sau să scoți un filtru ca să vezi mai multe opțiuni potrivite.</p>
+                    <p>Mărește bugetul sau scoate un filtru.</p>
                     <a href="${escapeHtml(basePath)}" class="btn btn-primary">Resetează filtrele</a>
                   </div>`
             }
@@ -1161,10 +1101,13 @@ export function renderMapPage({ stats, bodyTypes, fuelTypes }) {
 
       <div class="car-map-header">
         <div>
-          <h1>Harta Mașinilor — descoperă vizual ce ți se potrivește</h1>
-          <p class="section-subtitle">Compară toate cele ${fmtNum(stats.totalModels)} modele din România pe un grafic interactiv după preț, fiabilitate, consum, an și limita legală.</p>
+          <h1>Harta Mașinilor</h1>
+          <p class="section-subtitle">${fmtNum(stats.totalModels)} modele pe grafic — alege axele și dă click pe orice punct.</p>
         </div>
-        <a href="/masini" class="btn btn-secondary btn-sm">Înapoi la catalog</a>
+        <div class="catalog-header-actions">
+          <a href="/quiz" class="btn btn-primary btn-sm">Quiz rapid</a>
+          <a href="/masini" class="btn btn-secondary btn-sm">Catalog</a>
+        </div>
       </div>
 
       <div class="car-map-presets" role="group" aria-label="Preseturi rapide hartă">
@@ -1291,8 +1234,8 @@ export function renderMapPage({ stats, bodyTypes, fuelTypes }) {
 
         <aside class="car-map-preview card" id="map-preview-card" aria-live="polite">
           <div class="map-preview-empty">
-            <h3>Alege un model de pe hartă</h3>
-            <p>Trece cu mouse-ul sau apasă pe orice punct pentru a vedea fotografia mașinii, scorurile, consumul și motoarele legale.</p>
+            <h3>Alege un model</h3>
+            <p>Atinge orice punct de pe hartă pentru detalii.</p>
           </div>
         </aside>
       </div>
@@ -1435,8 +1378,7 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
               hasMultipleBodies
                 ? `<div class="body-switcher-box" id="detail-body-switcher" role="group" aria-label="Variante de caroserie disponibile">
                     <div class="body-switcher-head">
-                      <strong>Variante de caroserie disponibile (${bodyVariants.length}):</strong>
-                      <span class="body-switcher-hint" id="detail-body-note">Schimbă caroseria ca să vezi greutatea reală și raportul kW/kg recalculat pe fiecare motor.</span>
+                      <strong>Caroserii (${bodyVariants.length})</strong>
                     </div>
                     <div class="body-switcher-pills">
                       ${bodyVariants
@@ -1467,13 +1409,13 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
             </div>
 
             <div class="verdict-box">
-              <strong>Pe scurt pentru un începător:</strong> ${escapeHtml(model.beginnerVerdict)}
+              <strong>Pe scurt:</strong> ${escapeHtml(model.beginnerVerdict)}
             </div>
           </div>
 
           <div class="detail-radar-panel">
             <div class="detail-radar-head">
-              <span class="eyebrow-text">Scoruri pe 5 criterii (0–100)</span>
+              <span class="eyebrow-text">Scoruri (0–100)</span>
               <strong id="detail-radar-caption">${escapeHtml(selectedTrim.name)}</strong>
             </div>
 
@@ -1485,9 +1427,6 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
               <span class="radar-legend-item"><span class="radar-legend-swatch" style="background:#1D4ED8;"></span> Motor selectat</span>
               <span class="radar-legend-item"><span class="radar-legend-swatch" style="background:#EA580C;"></span> Media modelului</span>
             </div>
-            <p class="detail-radar-hint">
-              Apasă pe orice motorizare din tabelul de mai jos ca să actualizezi graficul și costul anual.
-            </p>
           </div>
         </div>
 
@@ -1502,7 +1441,7 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
                   <p>${escapeHtml(model.facelift.preSummary)}</p>
                   ${
                     model.phaseKey === 'facelift'
-                      ? `<a href="/masina/${escapeHtml(model.siblingSlug)}" class="facelift-sibling-cta">← Deschide varianta Non-Facelift (poze &amp; motoare proprii)</a>`
+                      ? `<a href="/masina/${escapeHtml(model.siblingSlug)}" class="facelift-sibling-cta">← Vezi varianta Non-Facelift</a>`
                       : ''
                   }
                 </div>
@@ -1514,7 +1453,7 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
                   <p>${escapeHtml(model.facelift.flSummary)}</p>
                   ${
                     model.phaseKey === 'pre_facelift'
-                      ? `<a href="/masina/${escapeHtml(model.siblingSlug)}" class="facelift-sibling-cta">Deschide varianta Facelift ${escapeHtml(model.faceliftYear)} (poze &amp; motoare proprii) →</a>`
+                      ? `<a href="/masina/${escapeHtml(model.siblingSlug)}" class="facelift-sibling-cta">Vezi varianta Facelift ${escapeHtml(model.faceliftYear)} →</a>`
                       : ''
                   }
                 </div>
@@ -1524,11 +1463,11 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
 
         <div class="pros-cons-grid">
           <div class="pros-box">
-            <h3>Ce ne place la el</h3>
+            <h3>Plusuri</h3>
             <ul>${(model.pros || []).map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
           </div>
           <div class="cons-box">
-            <h3>La ce să fii atent</h3>
+            <h3>De verificat</h3>
             <ul>${(model.cons || []).map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
           </div>
         </div>
@@ -1537,12 +1476,12 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
       <section class="trims-section" aria-labelledby="trims-heading">
         <div class="trims-toolbar">
           <div>
-            <h2 id="trims-heading">Motoare disponibile pe ${escapeHtml(model.fullName)}</h2>
+            <h2 id="trims-heading">Motorizări</h2>
             <p class="section-subtitle" id="trims-active-variant-sub">
               ${
                 hasMultipleBodies
-                  ? `Caroserie activă: <strong>${escapeHtml(bodyVariants[0].label)}</strong> · Apasă pe orice variantă de mai sus pentru recalculare kW/kg.`
-                  : 'Apasă pe un rând pentru a vedea scorul și costul anual estimat al acelui motor.'
+                  ? `Caroserie activă: <strong>${escapeHtml(bodyVariants[0].label)}</strong>`
+                  : 'Click pe un motor pentru scor și cost anual.'
               }
             </p>
           </div>
@@ -1692,10 +1631,8 @@ export function renderCalculatorPage({ initialCalc, similarTrims }) {
 
       <div class="section-header" style="margin-bottom:20px;">
         <div>
-          <h1>Verifică după talon dacă ai voie să conduci mașina</h1>
-          <p class="section-subtitle">
-            Scrie puterea din rubrica <strong>P.2 (kW)</strong> și greutatea proprie din <strong>CIV (kg)</strong>. Primești imediat verdictul și alternative legale din aceeași clasă.
-          </p>
+          <h1>Verifică după talon</h1>
+          <p class="section-subtitle">Introdu puterea din <strong>P.2 (kW)</strong> și masa proprie din <strong>CIV (kg)</strong>.</p>
         </div>
       </div>
 
@@ -2172,6 +2109,47 @@ export function renderLawPage({ lawInfo, timeline, sanctions, exceptions, edgeCa
 }
 
 /**
+ * 7. INTERACTIVE CAR MATCHER QUIZ PAGE (/quiz)
+ */
+export function renderQuizPage({ stats }) {
+  return `
+  <section class="section-sm quiz-page">
+    <div class="container">
+      ${renderBreadcrumbs([
+        { name: 'Acasă', url: '/' },
+        { name: 'Quiz: ce mașină ți se potrivește?' },
+      ])}
+
+      <div class="quiz-shell" id="quiz-app" data-total-models="${escapeHtml(stats?.totalModels || 622)}">
+        <div class="quiz-header" id="quiz-header">
+          <div class="quiz-header-top">
+            <span class="quiz-step-pill" id="quiz-step-pill">Întrebarea 1 din 6</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="quiz-restart-top" hidden>Reia quiz-ul</button>
+          </div>
+          <h1>Ce mașină ți se potrivește?</h1>
+          <p class="section-subtitle" id="quiz-intro-sub">6 întrebări rapide din ${fmtNum(stats?.totalModels || 622)} modele verificate.</p>
+          <div class="quiz-progress-track" aria-hidden="true">
+            <div class="quiz-progress-fill" id="quiz-progress-fill" style="width:16.67%"></div>
+          </div>
+        </div>
+
+        <div class="quiz-stage card" id="quiz-stage" aria-live="polite">
+          <noscript>
+            <div class="empty-state">
+              <h3>Activează JavaScript pentru Quiz</h3>
+              <p>Poți folosi direct filtrele din catalog pentru a găsi mașina potrivită.</p>
+              <a href="/masini" class="btn btn-primary">Mergi la catalog</a>
+            </div>
+          </noscript>
+        </div>
+
+        <div class="quiz-results" id="quiz-results" hidden aria-live="polite"></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+/**
  * 404 Not Found Page
  */
 export function renderNotFoundPage(message = 'Pagina pe care o cauți nu există.') {
@@ -2184,7 +2162,7 @@ export function renderNotFoundPage(message = 'Pagina pe care o cauți nu există
         <p>${escapeHtml(message)}</p>
         <div class="empty-state-actions">
           <a href="/masini" class="btn btn-primary">Vezi mașinile legale</a>
-          <a href="/harta" class="btn btn-secondary">Deschide Harta</a>
+          <a href="/quiz" class="btn btn-secondary">Încearcă Quiz-ul</a>
         </div>
       </div>
     </div>

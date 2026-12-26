@@ -42,6 +42,7 @@ import {
 } from './src/services/filterEngine.js';
 import { calculateAnnualTco, DEFAULT_FUEL_PRICES } from './src/services/tcoCalculator.js';
 import { getPartnerListings } from './src/services/partnerRegistry.js';
+import { evaluateQuiz } from './src/services/quizEngine.js';
 
 import {
   getBaseUrl,
@@ -49,6 +50,7 @@ import {
   buildHomeMeta,
   buildCatalogMeta,
   buildMapMeta,
+  buildQuizMeta,
   buildModelMeta,
   buildBrandMeta,
   buildBodyMeta,
@@ -67,6 +69,7 @@ import {
   renderCalculatorPage,
   renderComparePage,
   renderLawPage,
+  renderQuizPage,
   renderNotFoundPage,
 } from './src/views/pages.js';
 
@@ -295,6 +298,16 @@ app.get('/api/calculate', (req, res) => {
   });
 });
 
+app.get('/api/quiz', (req, res) => {
+  const payload = evaluateQuiz(getAllModels(), req.query, 6);
+  res.json(payload);
+});
+
+app.post('/api/quiz', (req, res) => {
+  const payload = evaluateQuiz(getAllModels(), req.body || {}, 6);
+  res.json(payload);
+});
+
 app.get('/api/compare', (req, res) => {
   const trims = resolveCompareTrims(req.query.ids);
   const payload = computeComparePayload(trims, {
@@ -321,6 +334,7 @@ app.get('/sitemap.xml', (req, res) => {
   const urls = [
     { loc: '/', priority: '1.0', changefreq: 'weekly' },
     { loc: '/masini', priority: '0.95', changefreq: 'weekly' },
+    { loc: '/quiz', priority: '0.92', changefreq: 'weekly' },
     { loc: '/harta', priority: '0.9', changefreq: 'weekly' },
     { loc: '/calculator', priority: '0.9', changefreq: 'monthly' },
     { loc: '/comparatie', priority: '0.85', changefreq: 'monthly' },
@@ -452,6 +466,23 @@ app.get('/harta', (req, res) => {
         page: 'map',
         models: mapModels,
       },
+    })
+  );
+});
+
+app.get('/quiz', (req, res) => {
+  const baseUrl = getBaseUrl(req);
+  const stats = getCatalogStats();
+  const seoMeta = buildQuizMeta(baseUrl, stats);
+  const content = renderQuizPage({ stats });
+
+  res.send(
+    renderLayout({
+      meta: seoMeta,
+      activeNav: 'quiz',
+      bodyClass: 'page-quiz',
+      content,
+      extraScripts: ['/js/quiz.js'],
     })
   );
 });

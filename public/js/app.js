@@ -1,7 +1,6 @@
 /**
  * Prag75 v2 — Core Interactive Application Controller
  * Handles:
- * - Beginner ("Mod Simplu") vs Technical ("Mod Tehnic") view toggle (localStorage persisted)
  * - Customizable filter sidebar (pin/unpin advanced filter groups, localStorage persisted)
  * - Dual-range sliders sync, instant brand search, multi-filter live AJAX + pagination + SSR fallback
  * - Photo-first model cards with graceful broken-image fallback
@@ -10,11 +9,10 @@
  * - Mobile nav, mobile filter drawer, and /lege interactive buyer checklist
  */
 
-import { renderRadialChart, hydrateRadialCharts } from './radialChart.js';
+import { renderRadialChart } from './radialChart.js';
 
 const COMPARE_STORAGE_KEY = 'prag75_compare';
 const CHECKLIST_STORAGE_KEY = 'prag75_buyer_checklist';
-const VIEW_MODE_STORAGE_KEY = 'prag75_view_mode';
 const PINNED_FILTERS_STORAGE_KEY = 'prag75_pinned_filters';
 const MAX_COMPARE_ITEMS = 3;
 
@@ -272,46 +270,6 @@ function initMobileNav() {
   });
 }
 
-/* ---------- Beginner ("Mod Simplu") vs Technical ("Mod Tehnic") Toggle ---------- */
-function initViewModeToggle() {
-  const toggleWrap = document.getElementById('view-mode-toggle');
-
-  let savedMode = 'simple';
-  try {
-    const stored = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
-    if (stored === 'tech' || stored === 'simple') savedMode = stored;
-  } catch {
-    savedMode = 'simple';
-  }
-
-  const applyMode = (mode) => {
-    const isTech = mode === 'tech';
-    document.body.classList.toggle('tech-mode', isTech);
-    if (toggleWrap) {
-      toggleWrap.querySelectorAll('.view-mode-btn[data-view-mode]').forEach((btn) => {
-        const active = btn.dataset.viewMode === mode;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-    }
-    try {
-      localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
-    } catch {
-      // ignore
-    }
-  };
-
-  applyMode(savedMode);
-
-  if (toggleWrap) {
-    toggleWrap.addEventListener('click', (e) => {
-      const btn = e.target.closest('.view-mode-btn[data-view-mode]');
-      if (!btn) return;
-      applyMode(btn.dataset.viewMode === 'tech' ? 'tech' : 'simple');
-    });
-  }
-}
-
 /* ---------- Photo-First Model Card Renderer (Matches SSR pages.js 100%) ---------- */
 function getModelBestStatus(model) {
   if ((model.compliantTrimsCount ?? 0) > 0) {
@@ -373,23 +331,7 @@ export function renderPowerCellHtml(trim) {
   return `<strong>${info.peakHp} CP</strong><br><span class="trim-name-sub">${info.powerKw} kW (P.2)</span>`;
 }
 
-function renderCardTechPowerHtml(primaryTrim, model) {
-  if (primaryTrim && isContinuousP2Trim(primaryTrim)) {
-    const info = getContinuousP2Info(primaryTrim);
-    return `<strong>P.2: ${info.powerKw} kW (${info.talonHp} CP continuu)</strong>
-      <span class="tech-p2-sub">vârf ${info.peakHp} CP</span>
-      <span class="p2-pill p2-pill-sm" tabindex="0" title="${escapeHtml(P2_TOOLTIP_TEXT)}" data-tooltip="${escapeHtml(P2_TOOLTIP_TEXT)}">EV/Hibrid · P.2 30 min</span>`;
-  }
-  const kw = primaryTrim?.powerKw ?? model.minPowerKw ?? '—';
-  const hp = primaryTrim?.powerHp ?? model.minPowerHp ?? '—';
-  return `<strong>${kw} kW · ${hp} CP</strong>`;
-}
-
 function buildModelCardHtml(model) {
-  const trimsToShow = (
-    model.matchingTrims && model.matchingTrims.length > 0 ? model.matchingTrims : model.trims || []
-  ).slice(0, 3);
-
   const primaryTrim =
     model.bestMatchingTrim ||
     (model.trims || []).find((t) => t.legalStatus?.status === 'legal') ||
@@ -403,30 +345,11 @@ function buildModelCardHtml(model) {
   const consVal = primaryTrim?.consumption ?? model.bestCompliantConsumption ?? model.minConsumption;
   const consUnit =
     primaryTrim?.consumptionUnit === 'kWh/100km' || model.bestConsumptionUnit === 'kWh/100km'
-      ? 'kWh/100km'
-      : 'l/100km';
-
-  const legalCountPhrase =
-    compliantCount > 0
-      ? compliantCount === totalCount
-        ? `Toate cele ${totalCount} motoare legale`
-        : `${compliantCount} din ${totalCount} motoare legale`
-      : 'Niciun motor sub limita legală';
-
-  const highlightLine = consVal
-    ? `${legalCountPhrase} · de la ${fmtNum(consVal, 1)} ${consUnit}`
-    : legalCountPhrase;
-
+      ? 'kWh/100'
+      : 'l/100';
+  const ratioVal = primaryTrim?.powerToWeight ?? model.minRatio;
+  const relVal = model.scores?.reliability ?? primaryTrim?.scores?.reliability ?? null;
   const primaryP2 = primaryTrim && isContinuousP2Trim(primaryTrim) ? getContinuousP2Info(primaryTrim) : null;
-
-  const radialMeta = {
-    consumption: consVal ?? null,
-    unit: consUnit,
-    minPrice: model.minPriceEur,
-    maxPrice: model.maxPriceEur,
-    price: displayPrice,
-    ratio: primaryTrim?.powerToWeight ?? model.minRatio,
-  };
 
   return `<article class="model-card" data-model-slug="${escapeHtml(model.slug)}">
     <div class="model-card-media">
@@ -442,7 +365,7 @@ function buildModelCardHtml(model) {
     </div>
 
     <div class="model-card-body">
-      <div class="model-card-meta">${escapeHtml(model.brand)} · ${escapeHtml(model.yearStart)}–${escapeHtml(model.yearEnd)} · ${escapeHtml(model.bodySummaryLabel || model.bodyLabel)}</div>
+      <div class="model-card-meta">${escapeHtml(model.brand)} · ${escapeHtml(model.yearStart)}–${escapeHtml(model.yearEnd)}</div>
       <h3 class="model-card-title"><a href="/masina/${escapeHtml(model.slug)}">${escapeHtml(model.fullName)}</a></h3>
 
       ${
@@ -467,52 +390,29 @@ function buildModelCardHtml(model) {
 
       <div class="model-card-price-row">
         <span class="model-card-price">de la ${fmtPrice(displayPrice)}</span>
-        <span class="model-card-price-sub">preț mediu</span>
+        <span class="model-card-price-sub">${compliantCount > 0 ? `${compliantCount}/${totalCount} legale` : 'la limită'}</span>
       </div>
 
-      <p class="model-card-highlight">${escapeHtml(highlightLine)}</p>
+      <div class="card-specs-strip">
+        <div class="card-spec-item">
+          <span>Raport</span>
+          <strong>${fmtNum(ratioVal, 4)}</strong>
+        </div>
+        <div class="card-spec-item">
+          <span>Consum</span>
+          <strong>${consVal ? `${fmtNum(consVal, 1)} ${consUnit}` : '—'}</strong>
+        </div>
+        <div class="card-spec-item">
+          <span>Fiabilitate</span>
+          <strong>${relVal ? `${relVal}/100` : '—'}</strong>
+        </div>
+      </div>
+
       ${
         primaryP2
-          ? `<div class="card-p2-note"><span class="p2-pill p2-pill-sm" tabindex="0" title="${escapeHtml(P2_TOOLTIP_TEXT)}" data-tooltip="${escapeHtml(P2_TOOLTIP_TEXT)}">EV/Hibrid · P.2 30 min</span><span class="card-p2-text">P.2: ${primaryP2.powerKw} kW (${primaryP2.talonHp} CP continuu) · vârf ${primaryP2.peakHp} CP</span></div>`
+          ? `<div class="card-p2-note"><span class="p2-pill p2-pill-sm" tabindex="0" title="${escapeHtml(P2_TOOLTIP_TEXT)}" data-tooltip="${escapeHtml(P2_TOOLTIP_TEXT)}">P.2 30 min</span><span class="card-p2-text">${primaryP2.powerKw} kW (${primaryP2.talonHp} CP) · vârf ${primaryP2.peakHp} CP</span></div>`
           : ''
       }
-
-      <div class="model-card-radar">
-        <div class="radial-chart-wrap radial-size-compact" data-radial-size="compact" data-radial-label="${escapeHtml(model.fullName)}" data-radial-scores='${escapeHtml(JSON.stringify(model.scores || {}))}' data-radial-meta='${escapeHtml(JSON.stringify(radialMeta))}'></div>
-      </div>
-
-      <div class="model-card-tech tech-only">
-        <div class="tech-spec-grid">
-          <div class="tech-spec-cell">
-            <span>Raport</span>
-            <strong>${fmtNum(primaryTrim?.powerToWeight ?? model.minRatio, 4)} kW/kg</strong>
-          </div>
-          <div class="tech-spec-cell">
-            <span>Putere P.2</span>
-            ${renderCardTechPowerHtml(primaryTrim, model)}
-          </div>
-          <div class="tech-spec-cell">
-            <span>Greutate</span>
-            <strong>${fmtNum(primaryTrim?.weightKg ?? model.minWeightKg, 0)} kg</strong>
-          </div>
-          <div class="tech-spec-cell">
-            <span>Cilindree / L</span>
-            <strong>${primaryTrim?.displacementCc > 0 ? `${fmtNum(primaryTrim.displacementCc, 0)} cm³` : 'EV'} · ${fmtNum(model.dimensions?.lengthMm, 0)} mm</strong>
-          </div>
-        </div>
-        <div class="tech-trims-list">
-          ${trimsToShow
-            .map((t) => {
-              const p2 = isContinuousP2Trim(t) ? getContinuousP2Info(t) : null;
-              return `<div class="mini-trim-row">
-                <span class="mini-trim-name">${escapeHtml(t.name)}${p2 ? ` <span class="mini-trim-p2" title="P.2: ${p2.powerKw} kW (${p2.talonHp} CP continuu), vârf ${p2.peakHp} CP. ${escapeHtml(P2_TOOLTIP_TEXT)}">P.2 ${p2.powerKw} kW</span>` : ''}</span>
-                <span class="mini-trim-ratio">${fmtNum(t.powerToWeight, 4)}</span>
-                ${statusBadgeHtml(t.legalStatus, true)}
-              </div>`;
-            })
-            .join('')}
-        </div>
-      </div>
 
       <div class="model-card-footer">
         <a href="/masina/${escapeHtml(model.slug)}" class="btn btn-secondary btn-sm btn-block">Vezi motoarele (${totalCount}) →</a>
@@ -1050,7 +950,6 @@ function initCatalogPage() {
         renderPaginationNav(null, params);
       } else {
         grid.innerHTML = data.models.map((m) => buildModelCardHtml(m)).join('');
-        hydrateRadialCharts(grid);
         syncCompareButtons(grid);
         renderPaginationNav(data.pagination, params);
       }
@@ -1670,7 +1569,6 @@ function initBuyerChecklist() {
 function initApp() {
   initPhotoFallback();
   initMobileNav();
-  initViewModeToggle();
   initCompareDelegation();
   initCatalogPage();
   initModelDetailPage();

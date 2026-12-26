@@ -20,10 +20,11 @@ export function safeJsonScript(obj) {
 const NAV_ITEMS = [
   { href: '/', label: 'Acasă', key: 'home' },
   { href: '/masini', label: 'Mașini', key: 'catalog' },
+  { href: '/quiz', label: 'Quiz', key: 'quiz' },
   { href: '/harta', label: 'Hartă', key: 'map' },
   { href: '/calculator', label: 'Verifică talon', key: 'calculator' },
   { href: '/comparatie', label: 'Compară', key: 'compare' },
-  { href: '/lege', label: 'Legea pe scurt', key: 'law' },
+  { href: '/lege', label: 'Legea', key: 'law' },
 ];
 
 export function renderLayout({
@@ -101,7 +102,6 @@ export function renderLayout({
       <a href="/" class="brand-mark" aria-label="Prag75 — Acasă">
         <span class="brand-logo-box" aria-hidden="true">75</span>
         <span class="brand-wordmark">Prag75</span>
-        <span class="brand-sub">Prima ta mașină legală</span>
       </a>
 
       <nav class="main-nav" id="main-nav" aria-label="Navigare principală">
@@ -125,39 +125,34 @@ export function renderLayout({
           <span class="brand-logo-box" aria-hidden="true">75</span>
           <span class="brand-wordmark">Prag75</span>
         </a>
-        <p class="footer-desc">
-          Ghid clar și independent pentru șoferii începători din România. Verifică ușor ce mașini ai voie să conduci în primii 2 ani de permis (Legea nr. 241/2026).
-        </p>
         <p class="footer-disclaimer">
-          Prețurile medii, consumul și estimările de RCA/impozit au rol orientativ. Înainte să cumperi o mașină, verifică mereu rubrica P.2 (kW) și masa proprie din CIV-ul mașinii concrete.
+          Date orientative conform Legii nr. 241/2026 (limită ≤ 0,075 kW/kg). Verifică întotdeauna rubrica P.2 (kW) și masa proprie din CIV-ul mașinii.
         </p>
       </div>
 
       <div class="footer-col">
         <h4>Explorează</h4>
         <ul>
-          <li><a href="/masini">Toate mașinile legale</a></li>
-          <li><a href="/harta">Harta Mașinilor (vizual)</a></li>
-          <li><a href="/masini?preset=budget_5k">Mașini sub 5.000 €</a></li>
-          <li><a href="/masini?preset=budget_10k">Mașini sub 10.000 €</a></li>
-          <li><a href="/masini?preset=automatic">Mașini cu cutie automată</a></li>
-          <li><a href="/calculator">Verifică talonul mașinii</a></li>
-          <li><a href="/comparatie">Compară mașini față în față</a></li>
-          <li><a href="/lege">Legea pe scurt</a></li>
+          <li><a href="/masini">Catalog mașini</a></li>
+          <li><a href="/quiz">Quiz: ce mașină ți se potrivește</a></li>
+          <li><a href="/harta">Harta Mașinilor</a></li>
+          <li><a href="/calculator">Verifică talonul</a></li>
+          <li><a href="/comparatie">Compară</a></li>
+          <li><a href="/lege">Legea 241/2026</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h4>După tip &amp; combustibil</h4>
+        <h4>Caroserie &amp; combustibil</h4>
         <ul>
           <li><a href="/caroserie/hatchback">Hatchback</a></li>
-          <li><a href="/caroserie/sedan">Sedan / Berlină</a></li>
-          <li><a href="/caroserie/suv">SUV &amp; Crossover</a></li>
+          <li><a href="/caroserie/sedan">Sedan</a></li>
+          <li><a href="/caroserie/suv">SUV</a></li>
           <li><a href="/caroserie/break">Break / Combi</a></li>
           <li><a href="/combustibil/benzina">Benzină</a></li>
           <li><a href="/combustibil/hibrid">Hibrid</a></li>
-          <li><a href="/combustibil/gpl">Benzină + GPL</a></li>
-          <li><a href="/combustibil/electric">Electrice</a></li>
+          <li><a href="/combustibil/gpl">GPL</a></li>
+          <li><a href="/combustibil/electric">Electric</a></li>
         </ul>
       </div>
 
@@ -177,8 +172,8 @@ export function renderLayout({
     </div>
 
     <div class="container footer-bottom">
-      <span>© 2026 Prag75 · Ghid pentru șoferi începători din România</span>
-      <span>Limită legală din 2028: 0,075 kW/kg (~102 CP/tonă)</span>
+      <span>© 2026 Prag75</span>
+      <span>Prag legal: ≤ 0,075 kW/kg (~102 CP/tonă)</span>
     </div>
   </footer>
 

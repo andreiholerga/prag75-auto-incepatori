@@ -19,6 +19,19 @@ import {
   MODEL_FACELIFTS,
   EXTRA_PHASE_TRIMS,
 } from './variantsAndFacelifts.js';
+import {
+  calibratePrice2026,
+  computeAffordabilityFromPrice,
+} from './priceCalibration.js';
+import { COMPLETE_TRIMS_PART_1 } from './completeTrimsPart1.js';
+import { COMPLETE_TRIMS_PART_2 } from './completeTrimsPart2.js';
+import { COMPLETE_TRIMS_PART_3 } from './completeTrimsPart3.js';
+
+const ALL_COMPLETE_TRIMS = {
+  ...COMPLETE_TRIMS_PART_1,
+  ...COMPLETE_TRIMS_PART_2,
+  ...COMPLETE_TRIMS_PART_3,
+};
 
 export const BODY_TYPES = [
   {
@@ -351,7 +364,8 @@ function splitModelByFacelift(raw) {
   }
 
   const flYear = rawFacelift.year;
-  const preEnd = Math.max(raw.yearStart, flYear - 1);
+  // Avoid awkward single-year splits like 2021-2021 when facelift launched in mid-2022
+  const preEnd = flYear === raw.yearStart + 1 ? flYear : Math.max(raw.yearStart, flYear - 1);
   const flSlug = `${raw.slug}-facelift`;
 
   const taggedTrims = raw.trims.map((t) => ({
@@ -434,7 +448,111 @@ function splitModelByFacelift(raw) {
   return [preModel, flModel];
 }
 
-export const RAW_MODELS = BASE_RAW_MODELS.flatMap(splitModelByFacelift);
+function computeEconomyScore(fuel, consumption) {
+  if (fuel === 'electric') {
+    return clampScore(98 - (consumption - 11.5) * 2.4);
+  }
+  if (fuel === 'phev') {
+    return clampScore(96 - (consumption - 1.0) * 6);
+  }
+  if (fuel === 'gpl') {
+    // GPL costs ~45% less per liter than petrol
+    return clampScore(96 - (consumption - 6.0) * 5.0);
+  }
+  return clampScore(99 - (consumption - 3.6) * 8.2);
+}
+
+function expandCompleteTrimTuple(slug, tuple, basePopularity) {
+  const [
+    idSuffix,
+    name,
+    code,
+    fuel,
+    displacementCc,
+    powerKw,
+    weightKg,
+    transmission,
+    drivetrain,
+    euroNorm,
+    consumption,
+    co2Gkm,
+    price2026Eur,
+    years,
+    reliability,
+    notes,
+    peakKw = null
+  ] = tuple;
+
+  const transmissionType = /^manual/i.test(transmission) ? 'manuala' : 'automata';
+  const talonHp = Math.round(powerKw * 1.35962);
+  const powerHp = peakKw && peakKw > powerKw + 4 ? Math.round(peakKw * 1.35962) : talonHp;
+  const isNicheHot = powerKw >= 150 || /gti|rs\b|opc|type r|amg|m\d|v6|v8|cupra|r32|r36|st\b|xpower/i.test(name);
+  const popularity = clampScore(isNicheHot ? Math.max(48, basePopularity - 14) : basePopularity - 3);
+
+  return {
+    id: `${slug}-${idSuffix}`,
+    name,
+    code,
+    fuel,
+    displacementCc,
+    powerKw,
+    peakKw,
+    powerHp,
+    weightKg,
+    transmission,
+    transmissionType,
+    drivetrain,
+    euroNorm,
+    consumption,
+    co2Gkm,
+    avgPriceEur: price2026Eur,
+    years,
+    _preCalibrated: true,
+    _price2026: true,
+    scores: {
+      popularity,
+      reliability: clampScore(reliability),
+      economy: computeEconomyScore(fuel, consumption),
+      affordability: computeAffordabilityFromPrice(price2026Eur)
+    },
+    notes
+  };
+}
+
+function isDuplicateTrim(existingTrims, candidate) {
+  for (const t of existingTrims) {
+    if (t.id === candidate.id) return true;
+    if (t.name.toLowerCase().trim() === candidate.name.toLowerCase().trim()) return true;
+    const sameFuel = t.fuel === candidate.fuel;
+    const sameKw = Math.abs(t.powerKw - candidate.powerKw) <= 2;
+    const sameCc = Math.abs(t.displacementCc - candidate.displacementCc) <= 40;
+    const sameTrans = t.transmissionType === candidate.transmissionType;
+    const sameDrive = (t.drivetrain || 'FWD') === (candidate.drivetrain || 'FWD');
+    if (sameFuel && sameKw && sameCc && sameTrans && sameDrive) return true;
+  }
+  return false;
+}
+
+function mergeCompleteTrims(model) {
+  const extras = ALL_COMPLETE_TRIMS[model.slug];
+  if (!extras || extras.length === 0) return model;
+
+  const basePop =
+    model.trims.length > 0
+      ? Math.round(model.trims.reduce((s, t) => s + (t.scores?.popularity || 75), 0) / model.trims.length)
+      : 78;
+
+  const merged = [...model.trims];
+  for (const tuple of extras) {
+    const expanded = expandCompleteTrimTuple(model.slug, tuple, basePop);
+    if (!isDuplicateTrim(merged, expanded)) {
+      merged.push(expanded);
+    }
+  }
+  return { ...model, trims: merged };
+}
+
+export const RAW_MODELS = BASE_RAW_MODELS.flatMap(splitModelByFacelift).map(mergeCompleteTrims);
 
 function enrichModel(raw) {
   const brandInfo = BRAND_MAP[raw.brandSlug];
@@ -525,6 +643,8 @@ function enrichModel(raw) {
     const legalStatus = classifyRatio(powerToWeight);
     const consumptionUnit = fuelInfo.unit;
 
+    const calibratedPrice = calibratePrice2026(trim.avgPriceEur, raw, trim);
+
     const calibratedRel =
       raw._isLegacyPart && !trim._preCalibrated
         ? recalibrateLegacyReliability(raw, trim)
@@ -534,7 +654,7 @@ function enrichModel(raw) {
       popularity: clampScore(trim.scores.popularity),
       reliability: calibratedRel,
       economy: clampScore(trim.scores.economy),
-      affordability: clampScore(trim.scores.affordability)
+      affordability: computeAffordabilityFromPrice(calibratedPrice)
     };
     const recommended = computeTrimRecommendedScore(calibratedScores, legalStatus.status, powerToWeight);
 
@@ -545,10 +665,11 @@ function enrichModel(raw) {
 
     const phase = phaseKey;
     const phaseLabel = phaseBadge;
-    const { _preCalibrated, _baseSlug, _classified, ...cleanTrim } = trim;
+    const { _preCalibrated, _price2026, _baseSlug, _classified, ...cleanTrim } = trim;
 
     return {
       ...cleanTrim,
+      avgPriceEur: calibratedPrice,
       powerHp: normalizedPowerHp,
       talonHp,
       peakHp: isContinuousP2 ? normalizedPowerHp : talonHp,
@@ -701,9 +822,50 @@ function enrichModel(raw) {
   };
 }
 
-export const CAR_MODELS = RAW_MODELS.map(enrichModel);
+const ENRICHED_MODELS = RAW_MODELS.map(enrichModel);
+const ENRICHED_BY_SLUG = Object.fromEntries(ENRICHED_MODELS.map((m) => [m.slug, m]));
 
-export const CAR_MODEL_MAP = Object.fromEntries(CAR_MODELS.map((m) => [m.slug, m]));
+// Guarantee no Facelift model ends up priced lower than its older Non-Facelift sibling
+for (const model of ENRICHED_MODELS) {
+  if (model.phaseKey !== 'facelift' || !model.siblingSlug) continue;
+  const pre = ENRICHED_BY_SLUG[model.siblingSlug];
+  if (!pre) continue;
+  const minFloor = Math.round((pre.minPriceEur * 1.08) / 100) * 100;
+  if (model.minPriceEur < minFloor) {
+    const lift = minFloor - model.minPriceEur;
+    for (const t of model.trims) {
+      t.avgPriceEur = Math.round((t.avgPriceEur + lift) / 100) * 100;
+      t.scores.affordability = computeAffordabilityFromPrice(t.avgPriceEur);
+      t.scores.recommended = computeTrimRecommendedScore(
+        t.scores,
+        t.legalStatus.status,
+        t.powerToWeight
+      );
+    }
+    const prices = model.trims.map((t) => t.avgPriceEur);
+    const compliantPrices = model.trims
+      .filter((t) => t.legalStatus.status === 'legal')
+      .map((t) => t.avgPriceEur);
+    model.minPriceEur = Math.min(...prices);
+    model.maxPriceEur = Math.max(...prices);
+    model.avgPriceEur = Math.round(prices.reduce((s, p) => s + p, 0) / prices.length);
+    model.minCompliantPriceEur = compliantPrices.length > 0 ? Math.min(...compliantPrices) : null;
+    const scoreSource =
+      model.trims.filter((t) => t.legalStatus.status === 'legal').length > 0
+        ? model.trims.filter((t) => t.legalStatus.status === 'legal')
+        : model.trims;
+    model.scores.affordability = clampScore(
+      scoreSource.reduce((s, t) => s + t.scores.affordability, 0) / scoreSource.length
+    );
+    model.scores.recommended = clampScore(
+      scoreSource.reduce((s, t) => s + t.scores.recommended, 0) / scoreSource.length
+    );
+  }
+}
+
+export const CAR_MODELS = ENRICHED_MODELS;
+
+export const CAR_MODEL_MAP = ENRICHED_BY_SLUG;
 
 export const ALL_TRIMS = CAR_MODELS.flatMap((model) =>
   model.trims.map((trim) => ({

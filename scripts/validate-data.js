@@ -95,6 +95,8 @@ const brandModelCounts = {};
 let modelsWithPhotos = 0;
 let zeroLegalModels = 0;
 let continuousP2Count = 0;
+let multiBodyModels = 0;
+let faceliftModels = 0;
 let minRel = 100;
 let maxRel = 0;
 let minPrice = Infinity;
@@ -125,6 +127,28 @@ for (const model of CAR_MODELS) {
   if (model.yearStart < minYear) minYear = model.yearStart;
   if (model.yearEnd > maxYear) maxYear = model.yearEnd;
   if (model.compliantTrimsCount === 0) zeroLegalModels += 1;
+
+  // Validare variante caroserie (sedan, combi, hatchback, coupe etc.)
+  check(Array.isArray(model.bodyVariants) && model.bodyVariants.length >= 1, `Lipsă bodyVariants pe ${model.slug}`);
+  check(
+    model.bodyVariants.some((v) => v.weightDeltaKg === 0),
+    `bodyVariants fără variantă de bază (weightDeltaKg=0) pe ${model.slug}`
+  );
+  for (const bv of model.bodyVariants) {
+    check(Boolean(BODY_TYPE_MAP[bv.key]), `bodyVariant.key invalid pe ${model.slug}: ${bv.key}`);
+    check(bv.lengthMm > 2500 && bv.trunkLiters >= 80, `Dimensiuni bodyVariant invalide pe ${model.slug}/${bv.label}`);
+  }
+  if (model.hasMultipleBodies) multiBodyModels += 1;
+
+  // Validare facelift vs non-facelift
+  if (model.hasFacelift) {
+    faceliftModels += 1;
+    check(
+      Number.isInteger(model.faceliftYear) && model.faceliftYear > model.yearStart && model.faceliftYear <= model.yearEnd,
+      `faceliftYear invalid pe ${model.slug}: ${model.faceliftYear} vs ${model.yearStart}-${model.yearEnd}`
+    );
+    check(Array.isArray(model.phases) && model.phases.length === 2, `phases incomplet pe ${model.slug}`);
+  }
 
   if (model.imageUrl) {
     check(
@@ -262,6 +286,7 @@ console.log('══════════════════════�
 console.log('  PRAG75 v2.5 — RAPORT VALIDARE CATALOG, POZE & ANOMALII');
 console.log('═══════════════════════════════════════════════════════════');
 console.log(`Modele totale:      ${CAR_MODELS.length} (${CAR_MODELS.length - zeroLegalModels} cu opțiuni legale · ${zeroLegalModels} doar amendă/interzise)`);
+console.log(`Variante & Facelift:${String(multiBodyModels).padStart(4)} modele multi-caroserie (Sedan/Combi/etc.) · ${faceliftModels} modele cu Non-Facelift vs Facelift`);
 console.log(`Motorizări totale:  ${ALL_TRIMS.length} (din care ${continuousP2Count} EV/Hibrid cu P.2 continuu 30 min etichetat)`);
 console.log(`Mărci / Țări:       ${BRANDS.length} mărci din ${COUNTRIES.length} țări`);
 console.log(`Spectru real:       Ani ${minYear}–${maxYear} | Preț ${minPrice}–${maxPrice} € | Fiabilitate ${minRel}–${maxRel}/100`);

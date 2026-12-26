@@ -503,7 +503,16 @@ export default {
             content,
             inlineData: {
               page: 'model-detail',
-              model: { slug: model.slug, fullName: model.fullName, scores: model.scores },
+              model: {
+                slug: model.slug,
+                fullName: model.fullName,
+                scores: model.scores,
+                dimensions: model.dimensions,
+                bodyVariants: model.bodyVariants || [],
+                hasFacelift: Boolean(model.hasFacelift),
+                facelift: model.facelift || null,
+                phases: model.phases || [],
+              },
               selectedTrimId: selectedTrim.id,
               trims: sortedTrims,
               taxGrid: TAX_GRID_2026,

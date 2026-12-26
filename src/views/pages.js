@@ -17,6 +17,7 @@ const ADVANCED_FILTER_OPTIONS = [
   { key: 'displacement', label: 'Cilindree (cm³)', fields: ['minCc', 'maxCc'] },
   { key: 'weight', label: 'Greutate (kg)', fields: ['minWeight', 'maxWeight'] },
   { key: 'dimensions', label: 'Lungime (mm)', fields: ['minLength', 'maxLength', 'maxWidth', 'maxHeight'] },
+  { key: 'phase', label: 'Facelift / Non-Facelift', fields: ['phase'] },
   { key: 'country', label: 'Țara mărcii', fields: ['countries'] },
   { key: 'euro', label: 'Normă Euro', fields: ['euro'] },
 ];
@@ -302,8 +303,28 @@ export function renderModelCard(model) {
     </div>
 
     <div class="model-card-body">
-      <div class="model-card-meta">${escapeHtml(model.brand)} · ${escapeHtml(model.yearStart)}–${escapeHtml(model.yearEnd)} · ${escapeHtml(model.bodyLabel)}</div>
+      <div class="model-card-meta">${escapeHtml(model.brand)} · ${escapeHtml(model.yearStart)}–${escapeHtml(model.yearEnd)} · ${escapeHtml(model.bodySummaryLabel || model.bodyLabel)}</div>
       <h3 class="model-card-title"><a href="/masina/${escapeHtml(model.slug)}">${escapeHtml(model.fullName)}</a></h3>
+
+      ${
+        model.hasMultipleBodies || model.hasFacelift
+          ? `<div class="card-variant-pills">
+              ${
+                model.hasMultipleBodies
+                  ? (model.bodyVariants || [])
+                      .slice(0, 3)
+                      .map((v) => `<span class="variant-chip">${escapeHtml(v.label.split(' (')[0])}</span>`)
+                      .join('')
+                  : ''
+              }
+              ${
+                model.hasFacelift && model.faceliftYear
+                  ? `<span class="variant-chip variant-chip-fl">Pre-FL &amp; FL ${escapeHtml(model.faceliftYear)}</span>`
+                  : ''
+              }
+            </div>`
+          : ''
+      }
 
       <div class="model-card-price-row">
         <span class="model-card-price">de la ${fmtPrice(displayPrice)}</span>
@@ -620,6 +641,7 @@ function buildPageUrl(basePath, filters, targetPage) {
   const params = new URLSearchParams();
   if (filters.q) params.set('q', filters.q);
   if (filters.legal && filters.legal !== 'legal') params.set('legal', filters.legal);
+  if (filters.phase && filters.phase !== 'all') params.set('phase', filters.phase);
   if (filters.sort && filters.sort !== 'recommended') params.set('sort', filters.sort);
   if (filters.preset) params.set('preset', filters.preset);
   if (filters.brands?.length) params.set('brands', filters.brands.join(','));
@@ -1021,6 +1043,15 @@ export function renderCatalogPage({
               </div>
             </details>
 
+            <details class="filter-group filter-group-advanced" data-advanced-filter="phase"${f.phase && f.phase !== 'all' ? ' open' : ' hidden'}>
+              <summary>Facelift / Non-Facelift</summary>
+              <div class="segmented-control">
+                <label><input type="radio" name="phase" value="all"${!f.phase || f.phase === 'all' ? ' checked' : ''}><span>Toate</span></label>
+                <label><input type="radio" name="phase" value="pre_facelift"${f.phase === 'pre_facelift' ? ' checked' : ''}><span>Non-Facelift</span></label>
+                <label><input type="radio" name="phase" value="facelift"${f.phase === 'facelift' ? ' checked' : ''}><span>Facelift</span></label>
+              </div>
+            </details>
+
             <details class="filter-group filter-group-advanced" data-advanced-filter="country"${hasAnyField(['countries']) ? ' open' : ' hidden'}>
               <summary>Țara mărcii</summary>
               <div class="check-list check-list-scroll">
@@ -1270,11 +1301,28 @@ export function renderMapPage({ stats, bodyTypes, fuelTypes }) {
 export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, similarModels }) {
   const dims = model.dimensions || {};
   const bestStatus = getModelBestStatus(model);
+  const bodyVariants = Array.isArray(model.bodyVariants) ? model.bodyVariants : [];
+  const hasMultipleBodies = bodyVariants.length > 1;
+  const hasFacelift = Boolean(model.hasFacelift && model.facelift);
+  const preFlCount = sortedTrims.filter((t) => t.phase === 'pre_facelift' || t.phase === 'both').length;
+  const flCount = sortedTrims.filter((t) => t.phase === 'facelift' || t.phase === 'both').length;
+
   const radialMeta = {
     consumption: selectedTrim?.consumption ?? model.bestCompliantConsumption,
     unit: selectedTrim?.consumptionUnit || 'l/100km',
     price: selectedTrim?.avgPriceEur ?? model.avgPriceEur,
     ratio: selectedTrim?.powerToWeight ?? model.minRatio,
+  };
+
+  const renderPhasePill = (trim) => {
+    if (!hasFacelift || !trim.phaseLabel) return '';
+    const cls =
+      trim.phase === 'pre_facelift'
+        ? 'phase-pill-pre'
+        : trim.phase === 'facelift'
+          ? 'phase-pill-fl'
+          : 'phase-pill-both';
+    return `<span class="phase-pill ${cls}">${escapeHtml(trim.phaseLabel)}</span>`;
   };
 
   const trimsRows = sortedTrims
@@ -1283,9 +1331,12 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
       const st = trim.legalStatus?.status || 'legal';
       const ccLabel = trim.displacementCc > 0 ? `${fmtNum(trim.displacementCc, 0)} cm³` : 'Electric';
 
-      return `<tr class="trim-row${isSelected ? ' is-active' : ''}" data-trim-id="${escapeHtml(trim.id)}" data-status="${escapeHtml(st)}">
+      return `<tr class="trim-row${isSelected ? ' is-active' : ''}" data-trim-id="${escapeHtml(trim.id)}" data-status="${escapeHtml(st)}" data-phase="${escapeHtml(trim.phase || 'single')}">
         <td>
-          <span class="trim-name-main">${escapeHtml(trim.name)}</span>
+          <div class="trim-name-head">
+            <span class="trim-name-main">${escapeHtml(trim.name)}</span>
+            ${renderPhasePill(trim)}
+          </div>
           <span class="trim-name-sub">${escapeHtml(trim.fuelLabel)} · ${ccLabel} · ${escapeHtml(trim.transmission)} · ${escapeHtml(trim.euroNorm)}${trim.years ? ` · ${escapeHtml(trim.years)}` : ''}</span>
           ${trim.notes ? `<span class="trim-name-sub trim-note">${escapeHtml(trim.notes)}</span>` : ''}
         </td>
@@ -1351,7 +1402,12 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
 
             <div class="detail-badges-row">
               <a href="/marca/${escapeHtml(model.brandSlug)}" class="badge badge-neutral">${escapeHtml(model.brand)} · ${escapeHtml(model.country)}</a>
-              <a href="/caroserie/${escapeHtml(model.bodyType)}" class="badge badge-neutral">${escapeHtml(model.bodyLabel)}</a>
+              <a href="/caroserie/${escapeHtml(model.bodyType)}" class="badge badge-neutral">${escapeHtml(model.bodySummaryLabel || model.bodyLabel)}</a>
+              ${
+                hasFacelift
+                  ? `<span class="badge badge-neutral">Non-Facelift &amp; Facelift ${escapeHtml(model.faceliftYear)}</span>`
+                  : ''
+              }
               ${
                 model.compliantTrimsCount > 0
                   ? `<span class="badge badge-legal">${model.compliantTrimsCount} din ${model.totalTrimsCount} motoare legale</span>`
@@ -1367,12 +1423,39 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
             </p>
             <p class="detail-summary">${escapeHtml(model.summary)}</p>
 
+            ${
+              hasMultipleBodies
+                ? `<div class="body-switcher-box" id="detail-body-switcher" role="group" aria-label="Variante de caroserie disponibile">
+                    <div class="body-switcher-head">
+                      <strong>Variante de caroserie disponibile (${bodyVariants.length}):</strong>
+                      <span class="body-switcher-hint" id="detail-body-note">Schimbă caroseria ca să vezi greutatea reală și raportul kW/kg recalculat pe fiecare motor.</span>
+                    </div>
+                    <div class="body-switcher-pills">
+                      ${bodyVariants
+                        .map((v, idx) => {
+                          const weightTag =
+                            v.weightDeltaKg > 0
+                              ? `+${v.weightDeltaKg} kg`
+                              : v.weightDeltaKg < 0
+                                ? `${v.weightDeltaKg} kg`
+                                : 'Bază';
+                          return `<button type="button" class="body-variant-btn${idx === 0 ? ' is-active' : ''}" data-body-variant-idx="${idx}" aria-pressed="${idx === 0 ? 'true' : 'false'}">
+                            <span class="body-variant-name">${escapeHtml(v.label)}</span>
+                            <span class="body-variant-meta">${fmtNum(v.trunkLiters, 0)} l · ${escapeHtml(weightTag)}</span>
+                          </button>`;
+                        })
+                        .join('')}
+                    </div>
+                  </div>`
+                : ''
+            }
+
             <div class="detail-dims-grid">
-              <div><span class="dim-item-label">Lungime</span><span class="dim-item-val">${fmtNum(dims.lengthMm, 0)} mm</span></div>
+              <div><span class="dim-item-label">Lungime</span><span class="dim-item-val" id="detail-dim-length">${fmtNum(dims.lengthMm, 0)} mm</span></div>
               <div><span class="dim-item-label">Lățime</span><span class="dim-item-val">${fmtNum(dims.widthMm, 0)} mm</span></div>
               <div><span class="dim-item-label">Înălțime</span><span class="dim-item-val">${fmtNum(dims.heightMm, 0)} mm</span></div>
               <div><span class="dim-item-label">Ampatament</span><span class="dim-item-val">${fmtNum(dims.wheelbaseMm, 0)} mm</span></div>
-              <div><span class="dim-item-label">Portbagaj</span><span class="dim-item-val">${fmtNum(dims.trunkLiters, 0)} l</span></div>
+              <div><span class="dim-item-label">Portbagaj</span><span class="dim-item-val" id="detail-dim-trunk">${fmtNum(dims.trunkLiters, 0)} l</span></div>
             </div>
 
             <div class="verdict-box">
@@ -1400,6 +1483,27 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
           </div>
         </div>
 
+        ${
+          hasFacelift
+            ? `<div class="facelift-compare-card" aria-label="Diferențe Non-Facelift vs Facelift">
+                <div class="facelift-col facelift-col-pre">
+                  <div class="facelift-col-head">
+                    <span class="phase-pill phase-pill-pre">Non-Facelift</span>
+                    <strong>${escapeHtml(model.facelift.preLabel)}</strong>
+                  </div>
+                  <p>${escapeHtml(model.facelift.preSummary)}</p>
+                </div>
+                <div class="facelift-col facelift-col-fl">
+                  <div class="facelift-col-head">
+                    <span class="phase-pill phase-pill-fl">Facelift (${escapeHtml(model.faceliftYear)})</span>
+                    <strong>${escapeHtml(model.facelift.flLabel)}</strong>
+                  </div>
+                  <p>${escapeHtml(model.facelift.flSummary)}</p>
+                </div>
+              </div>`
+            : ''
+        }
+
         <div class="pros-cons-grid">
           <div class="pros-box">
             <h3>Ce ne place la el</h3>
@@ -1416,13 +1520,28 @@ export function renderModelDetailPage({ model, sortedTrims, selectedTrim, tco, s
         <div class="trims-toolbar">
           <div>
             <h2 id="trims-heading">Motoare disponibile pe ${escapeHtml(model.fullName)}</h2>
-            <p class="section-subtitle">Apasă pe un rând pentru a vedea scorul și costul anual estimat al acelui motor.</p>
+            <p class="section-subtitle" id="trims-active-variant-sub">
+              ${
+                hasMultipleBodies
+                  ? `Caroserie activă: <strong>${escapeHtml(bodyVariants[0].label)}</strong> · Apasă pe orice variantă de mai sus pentru recalculare kW/kg.`
+                  : 'Apasă pe un rând pentru a vedea scorul și costul anual estimat al acelui motor.'
+              }
+            </p>
           </div>
 
           <div class="trims-toolbar-controls">
+            ${
+              hasFacelift
+                ? `<div class="trims-filter-pills" id="trims-phase-pills" role="group" aria-label="Filtrare Non-Facelift vs Facelift">
+                    <button type="button" class="filter-chip is-active" data-phase-filter="all">Toate fazele</button>
+                    <button type="button" class="filter-chip" data-phase-filter="pre_facelift">Non-Facelift (${preFlCount})</button>
+                    <button type="button" class="filter-chip" data-phase-filter="facelift">Facelift ${escapeHtml(model.faceliftYear)} (${flCount})</button>
+                  </div>`
+                : ''
+            }
             <div class="trims-filter-pills" role="group" aria-label="Filtrare motorizări">
               <button type="button" class="filter-chip is-active" data-trims-filter="all">Toate (${model.totalTrimsCount})</button>
-              <button type="button" class="filter-chip" data-trims-filter="legal">Doar legale (${model.compliantTrimsCount})</button>
+              <button type="button" class="filter-chip" data-trims-filter="legal" id="trims-legal-count-btn">Doar legale (${model.compliantTrimsCount})</button>
             </div>
             <div class="sort-controls">
               <label for="trims-sort">Ordonează:</label>

@@ -578,19 +578,6 @@ export const MODELS_PART_4 = [
     ]
   ],
   [
-    'ford-fiesta-5', 'ford', 'Fiesta V', 'Generația V Mk5 (2002–2008)', 2002, 2008, 'hatchback',
-    [3917, 1683, 1464, 2486, 284], 'Ford Fiesta (fifth generation)', 'Ford Fiesta',
-    'Subcompactă foarte populară pentru începători: direcție precisă, ușor de parcat și motoare simple 1.25/1.4 benzină sau 1.4 TDCi.',
-    'Una dintre cele mai bune alegeri sub 2.500 € pe 1.25 sau 1.4 benzină — simplă, legală și ușor de condus.',
-    ['Direcție și manevrabilitate excelentă în oraș', 'Motoare aspirate 1.25 / 1.4 fiabile', '100% legală pe variantele uzuale'],
-    ['Interior auster din plastic', 'Rugină pe pasajele roților la exemplarele vechi'],
-    [
-      ['125-75', '1.25 16V 75', 'FUJA', 'benzina', 1242, 55, 75, 1080, 'Manuală 5', 'FWD', 'Euro 4', 6.0, 142, 2000, '2002–2008', [78, 74, 79, 98], 'Motor durabil co-dezvoltat cu Yamaha, ideal la 18 ani.'],
-      ['14-80', '1.4 16V 80', 'FXJA', 'benzina', 1388, 59, 80, 1105, 'Manuală 5', 'FWD', 'Euro 4', 6.3, 150, 2250, '2002–2008', [76, 74, 76, 98], 'Echilibrat oraș + extraurban.'],
-      ['14-tdci-68', '1.4 TDCi 68', 'F6JA', 'diesel', 1399, 50, 68, 1125, 'Manuală 5', 'FWD', 'Euro 4', 4.5, 119, 2150, '2002–2008', [74, 68, 93, 98], 'Consum foarte mic; atenție la șaibele de foc ale injectoarelor.']
-    ]
-  ],
-  [
     'ford-mondeo-3', 'ford', 'Mondeo III', 'Generația III Mk3 (2000–2007)', 2000, 2007, 'sedan',
     [4731, 1812, 1429, 2754, 500], 'Ford Mondeo (second generation)', 'Ford Mondeo',
     'Berlină foarte spațioasă și ieftină (~2.000 €), dar celebrele 2.0 TDCi Delphi sunt pretențioase la motorină și au probleme scumpe de injecție.',

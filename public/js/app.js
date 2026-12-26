@@ -442,8 +442,28 @@ function buildModelCardHtml(model) {
     </div>
 
     <div class="model-card-body">
-      <div class="model-card-meta">${escapeHtml(model.brand)} · ${escapeHtml(model.yearStart)}–${escapeHtml(model.yearEnd)} · ${escapeHtml(model.bodyLabel)}</div>
+      <div class="model-card-meta">${escapeHtml(model.brand)} · ${escapeHtml(model.yearStart)}–${escapeHtml(model.yearEnd)} · ${escapeHtml(model.bodySummaryLabel || model.bodyLabel)}</div>
       <h3 class="model-card-title"><a href="/masina/${escapeHtml(model.slug)}">${escapeHtml(model.fullName)}</a></h3>
+
+      ${
+        model.hasMultipleBodies || model.hasFacelift
+          ? `<div class="card-variant-pills">
+              ${
+                model.hasMultipleBodies
+                  ? (model.bodyVariants || [])
+                      .slice(0, 3)
+                      .map((v) => `<span class="variant-chip">${escapeHtml(v.label.split(' (')[0])}</span>`)
+                      .join('')
+                  : ''
+              }
+              ${
+                model.hasFacelift && model.faceliftYear
+                  ? `<span class="variant-chip variant-chip-fl">Pre-FL &amp; FL ${escapeHtml(model.faceliftYear)}</span>`
+                  : ''
+              }
+            </div>`
+          : ''
+      }
 
       <div class="model-card-price-row">
         <span class="model-card-price">de la ${fmtPrice(displayPrice)}</span>
@@ -537,6 +557,7 @@ const PRESET_DEFINITIONS = {
 const FILTER_LABELS = {
   q: 'Căutare',
   legal: 'Status',
+  phase: 'Fază',
   minPrice: 'Preț min.',
   maxPrice: 'Preț max.',
   minYear: 'An min.',
@@ -1281,16 +1302,83 @@ function initModelDetailPage() {
 
   const trims = data.trims || [];
   const modelInfo = data.model || {};
+  const bodyVariants = Array.isArray(modelInfo.bodyVariants) && modelInfo.bodyVariants.length > 0
+    ? modelInfo.bodyVariants
+    : [];
+  const hasFacelift = Boolean(modelInfo.hasFacelift);
   const fuelPrices = data.fuelPrices || { benzina: 7.45, diesel: 7.55, gpl: 3.65, electric: 1.35 };
   const taxGrid = data.taxGrid;
 
+  const bodySwitcherEl = document.getElementById('detail-body-switcher');
+  const dimLengthEl = document.getElementById('detail-dim-length');
+  const dimTrunkEl = document.getElementById('detail-dim-trunk');
+  const variantSubEl = document.getElementById('trims-active-variant-sub');
+  const legalCountBtn = document.getElementById('trims-legal-count-btn');
+
   let currentFilter = 'all';
+  let currentPhase = 'all';
   let currentSort = 'recommended';
-  let activeTrim = trims.find((t) => t.id === data.selectedTrimId) || trims[0];
+  let activeVariant = bodyVariants[0] || null;
+  let activeTrimId = data.selectedTrimId || trims[0]?.id || null;
+
+  const classifyClientRatio = (ratio) => {
+    if (ratio <= 0.075) return { status: 'legal' };
+    if (ratio <= 0.082) return { status: 'fine_only' };
+    return { status: 'suspended' };
+  };
+
+  const applyVariantToTrim = (trim) => {
+    if (!trim || !activeVariant) return trim;
+    const wDelta = Number(activeVariant.weightDeltaKg || 0);
+    const pDelta = Number(activeVariant.priceDeltaEur || 0);
+    const cDelta = Number(activeVariant.consumptionDelta || 0);
+    if (wDelta === 0 && pDelta === 0 && cDelta === 0) return trim;
+
+    const adjWeight = Math.max(550, Math.round(Number(trim.weightKg) + wDelta));
+    const adjRatio = +(Number(trim.powerKw) / adjWeight).toFixed(4);
+    const adjStatus = classifyClientRatio(adjRatio);
+    const adjPrice = Math.max(800, Math.round(Number(trim.avgPriceEur) + pDelta));
+    const adjCons = +(Math.max(1.0, Number(trim.consumption) + cDelta)).toFixed(1);
+    const flippedToLegal =
+      trim.legalStatus?.status !== 'legal' && adjStatus.status === 'legal';
+
+    return {
+      ...trim,
+      weightKg: adjWeight,
+      powerToWeight: adjRatio,
+      legalStatus: adjStatus,
+      isLegal: adjStatus.status === 'legal',
+      avgPriceEur: adjPrice,
+      consumption: adjCons,
+      _flippedToLegal: flippedToLegal,
+    };
+  };
+
+  const getAdjustedTrims = () => trims.map(applyVariantToTrim);
+  const getActiveTrim = () => {
+    const adjusted = getAdjustedTrims();
+    return adjusted.find((t) => t.id === activeTrimId) || adjusted[0];
+  };
+
+  const renderPhasePillHtml = (trim) => {
+    if (!hasFacelift || !trim.phaseLabel) return '';
+    const cls =
+      trim.phase === 'pre_facelift'
+        ? 'phase-pill-pre'
+        : trim.phase === 'facelift'
+          ? 'phase-pill-fl'
+          : 'phase-pill-both';
+    return `<span class="phase-pill ${cls}">${escapeHtml(trim.phaseLabel)}</span>`;
+  };
 
   const updateRadar = (trim) => {
     if (!radarEl || !trim) return;
-    if (radarCaption) radarCaption.textContent = trim.name;
+    if (radarCaption) {
+      radarCaption.textContent =
+        activeVariant && bodyVariants.length > 1
+          ? `${trim.name} · ${activeVariant.shortLabel || activeVariant.label}`
+          : trim.name;
+    }
 
     const series = [
       {
@@ -1373,15 +1461,30 @@ function initModelDetailPage() {
 
   const renderTrimsRows = () => {
     if (!trimsListEl) return;
-    const filtered =
-      currentFilter === 'legal' ? trims.filter((t) => t.legalStatus?.status === 'legal') : trims;
+    const adjustedAll = getAdjustedTrims();
+
+    if (legalCountBtn) {
+      const legalCnt = adjustedAll.filter((t) => t.legalStatus?.status === 'legal').length;
+      legalCountBtn.textContent = `Doar legale (${legalCnt})`;
+    }
+
+    let filtered = adjustedAll;
+    if (currentPhase === 'pre_facelift') {
+      filtered = filtered.filter((t) => t.phase === 'pre_facelift' || t.phase === 'both');
+    } else if (currentPhase === 'facelift') {
+      filtered = filtered.filter((t) => t.phase === 'facelift' || t.phase === 'both');
+    }
+    if (currentFilter === 'legal') {
+      filtered = filtered.filter((t) => t.legalStatus?.status === 'legal');
+    }
+
     const ordered = sortTrimsClient(filtered, currentSort);
 
     if (ordered.length === 0) {
       trimsListEl.innerHTML = `
         <tr>
           <td colspan="8" style="text-align:center; padding:28px; color:var(--ink-muted);">
-            Nu există motorizări sub limita de 0,075 kW/kg pentru acest model. Apasă pe „Toate” ca să le vezi pe toate.
+            Nicio motorizare nu corespunde combinației curente de filtre. Apasă pe „Toate” ca să vezi toate versiunile.
           </td>
         </tr>
       `;
@@ -1390,12 +1493,15 @@ function initModelDetailPage() {
 
     trimsListEl.innerHTML = ordered
       .map((trim) => {
-        const isSelected = activeTrim && trim.id === activeTrim.id;
+        const isSelected = activeTrimId && trim.id === activeTrimId;
         const st = trim.legalStatus?.status || 'legal';
         const ccLabel = trim.displacementCc > 0 ? `${fmtNum(trim.displacementCc, 0)} cm³` : 'Electric';
-        return `<tr class="trim-row${isSelected ? ' is-active' : ''}" data-trim-id="${escapeHtml(trim.id)}" data-status="${escapeHtml(st)}">
+        return `<tr class="trim-row${isSelected ? ' is-active' : ''}" data-trim-id="${escapeHtml(trim.id)}" data-status="${escapeHtml(st)}" data-phase="${escapeHtml(trim.phase || 'single')}">
           <td>
-            <span class="trim-name-main">${escapeHtml(trim.name)}</span>
+            <div class="trim-name-head">
+              <span class="trim-name-main">${escapeHtml(trim.name)}</span>
+              ${renderPhasePillHtml(trim)}
+            </div>
             <span class="trim-name-sub">${escapeHtml(trim.fuelLabel)} · ${ccLabel} · ${escapeHtml(trim.transmission)} · ${escapeHtml(trim.euroNorm)}${trim.years ? ` · ${escapeHtml(trim.years)}` : ''}</span>
             ${trim.notes ? `<span class="trim-name-sub trim-note">${escapeHtml(trim.notes)}</span>` : ''}
           </td>
@@ -1404,6 +1510,7 @@ function initModelDetailPage() {
           <td>
             <div class="num-cell" style="font-weight:700; margin-bottom:4px;">${fmtNum(trim.powerToWeight, 4)} kW/kg</div>
             ${statusBadgeHtml(trim.legalStatus, true)}
+            ${trim._flippedToLegal ? `<span class="variant-legal-flip-note">Devine legală pe această caroserie!</span>` : ''}
           </td>
           <td class="num-cell">${fmtNum(trim.consumption, 1)} ${escapeHtml(trim.consumptionUnit || 'l/100km')}</td>
           <td class="num-cell">${fmtPrice(trim.avgPriceEur)}</td>
@@ -1424,19 +1531,64 @@ function initModelDetailPage() {
     syncCompareButtons(trimsListEl);
   };
 
+  if (bodySwitcherEl && bodyVariants.length > 1) {
+    bodySwitcherEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-body-variant-idx]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.bodyVariantIdx);
+      if (!bodyVariants[idx]) return;
+      activeVariant = bodyVariants[idx];
+
+      bodySwitcherEl.querySelectorAll('[data-body-variant-idx]').forEach((b) => {
+        const isAct = Number(b.dataset.bodyVariantIdx) === idx;
+        b.classList.toggle('is-active', isAct);
+        b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      });
+
+      if (dimLengthEl && activeVariant.lengthMm) {
+        dimLengthEl.textContent = `${fmtNum(activeVariant.lengthMm, 0)} mm`;
+      }
+      if (dimTrunkEl && activeVariant.trunkLiters) {
+        dimTrunkEl.textContent = `${fmtNum(activeVariant.trunkLiters, 0)} l`;
+      }
+      if (variantSubEl) {
+        const wDelta = Number(activeVariant.weightDeltaKg || 0);
+        const wNote = wDelta > 0 ? ` (+${wDelta} kg față de bază)` : wDelta < 0 ? ` (${wDelta} kg față de bază)` : '';
+        variantSubEl.innerHTML = `Caroserie activă: <strong>${escapeHtml(activeVariant.label)}</strong>${escapeHtml(wNote)} · Raportul kW/kg și greutatea sunt recalculate live.`;
+      }
+
+      renderTrimsRows();
+      const cur = getActiveTrim();
+      if (cur) {
+        updateRadar(cur);
+        updateTco(cur);
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-phase-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentPhase = btn.dataset.phaseFilter || 'all';
+      document.querySelectorAll('[data-phase-filter]').forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+      });
+      renderTrimsRows();
+    });
+  });
+
   if (trimsListEl) {
     trimsListEl.addEventListener('click', (e) => {
       if (e.target.closest('.compare-toggle-btn')) return;
       const row = e.target.closest('.trim-row[data-trim-id]');
       if (!row) return;
-      const found = trims.find((t) => t.id === row.dataset.trimId);
+      activeTrimId = row.dataset.trimId;
+      const found = getActiveTrim();
       if (!found) return;
-      activeTrim = found;
       trimsListEl.querySelectorAll('.trim-row').forEach((r) => {
         r.classList.toggle('is-active', r.dataset.trimId === found.id);
       });
-      updateRadar(activeTrim);
-      updateTco(activeTrim);
+      updateRadar(found);
+      updateTco(found);
     });
   }
 
@@ -1457,13 +1609,14 @@ function initModelDetailPage() {
     });
   }
 
-  if (kmSlider) kmSlider.addEventListener('input', () => updateTco(activeTrim));
-  if (surchargeSlider) surchargeSlider.addEventListener('input', () => updateTco(activeTrim));
-  if (citySelect) citySelect.addEventListener('change', () => updateTco(activeTrim));
+  if (kmSlider) kmSlider.addEventListener('input', () => updateTco(getActiveTrim()));
+  if (surchargeSlider) surchargeSlider.addEventListener('input', () => updateTco(getActiveTrim()));
+  if (citySelect) citySelect.addEventListener('change', () => updateTco(getActiveTrim()));
 
-  if (activeTrim) {
-    updateRadar(activeTrim);
-    updateTco(activeTrim);
+  const initialActive = getActiveTrim();
+  if (initialActive) {
+    updateRadar(initialActive);
+    updateTco(initialActive);
   }
 }
 

@@ -35,7 +35,11 @@ for (const model of CAR_MODELS) {
       yearEnd: model.yearEnd,
       avgYear,
       bodyType: model.bodyType,
+      bodyTypes: model.bodyTypes || [model.bodyType],
       bodyLabel: model.bodyLabel,
+      bodySummaryLabel: model.bodySummaryLabel || model.bodyLabel,
+      hasFacelift: Boolean(model.hasFacelift),
+      faceliftYear: model.faceliftYear || null,
       dimensions: model.dimensions,
       imageUrl: trim.imageUrl ?? model.imageUrl ?? null,
     };
@@ -64,7 +68,7 @@ export function getModelsByBrand(brandSlug) {
 
 export function getModelsByBody(bodySlug) {
   const key = String(bodySlug || '').toLowerCase();
-  return CAR_MODELS.filter((m) => m.bodyType === key);
+  return CAR_MODELS.filter((m) => (m.bodyTypes || [m.bodyType]).includes(key));
 }
 
 export function getModelsByFuel(fuelSlug) {
@@ -294,7 +298,11 @@ export function getMapDataset() {
       fullName: model.fullName,
       name: model.name,
       bodyType: model.bodyType,
+      bodyTypes: model.bodyTypes || [model.bodyType],
       bodyLabel: model.bodyLabel,
+      bodySummaryLabel: model.bodySummaryLabel || model.bodyLabel,
+      hasFacelift: Boolean(model.hasFacelift),
+      faceliftYear: model.faceliftYear || null,
       yearStart: model.yearStart,
       yearEnd: model.yearEnd,
       avgYear,

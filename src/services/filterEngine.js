@@ -204,6 +204,9 @@ export function parseFilterQuery(rawQuery = {}, { defaultLegal = 'legal' } = {})
   const legalAllowed = new Set(['legal', 'fine_only', 'suspended', 'all']);
   const legal = legalAllowed.has(merged.legal) ? merged.legal : defaultLegal;
 
+  const phaseAllowed = new Set(['all', 'pre_facelift', 'facelift']);
+  const phase = phaseAllowed.has(merged.phase) ? merged.phase : 'all';
+
   const validSorts = new Set(SORT_OPTIONS.map((o) => o.value));
   const sort = validSorts.has(merged.sort) ? merged.sort : 'recommended';
 
@@ -213,6 +216,7 @@ export function parseFilterQuery(rawQuery = {}, { defaultLegal = 'legal' } = {})
   return {
     q: String(merged.q || '').trim(),
     legal,
+    phase,
     sort,
     preset: presetKey,
     page,
@@ -253,6 +257,17 @@ function trimMatchesFilters(trim, model, filters, modelTextMatched) {
   const status = trim.legalStatus?.status || 'legal';
   if (filters.legal !== 'all' && status !== filters.legal) {
     return false;
+  }
+
+  if (filters.phase && filters.phase !== 'all') {
+    if (!model.hasFacelift) return false;
+    const tp = trim.phase || 'both';
+    if (filters.phase === 'pre_facelift' && tp !== 'pre_facelift' && tp !== 'both') {
+      return false;
+    }
+    if (filters.phase === 'facelift' && tp !== 'facelift' && tp !== 'both') {
+      return false;
+    }
   }
 
   if (filters.fuel.length > 0 && !filters.fuel.includes(String(trim.fuel || '').toLowerCase())) {
@@ -305,11 +320,15 @@ function trimMatchesFilters(trim, model, filters, modelTextMatched) {
   if (filters.maxReliability !== null && rel > filters.maxReliability) return false;
 
   if (filters.q && !modelTextMatched) {
-    const needle = normalizeText(filters.q);
+    const tokens = normalizeText(filters.q).split(/\s+/).filter(Boolean);
+    const variantLabels = (model.bodyVariants || []).map((v) => v.label).join(' ');
+    const faceliftText = model.hasFacelift
+      ? `facelift non-facelift ${model.facelift?.preLabel || ''} ${model.facelift?.flLabel || ''}`
+      : '';
     const haystack = normalizeText(
-      `${model.brand} ${model.name} ${trim.name} ${trim.code || ''} ${trim.fuelLabel || ''} ${trim.notes || ''}`
+      `${model.brand} ${model.name} ${model.fullName} ${model.generation} ${variantLabels} ${faceliftText} ${trim.name} ${trim.code || ''} ${trim.fuelLabel || ''} ${trim.phaseLabel || ''} ${trim.notes || ''}`
     );
-    if (!haystack.includes(needle)) return false;
+    if (!tokens.every((tok) => haystack.includes(tok))) return false;
   }
 
   return true;
@@ -328,11 +347,13 @@ function modelMatchesModelLevelFilters(model, filters) {
   ) {
     return false;
   }
-  if (
-    filters.body.length > 0 &&
-    !filters.body.includes(String(model.bodyType || '').toLowerCase())
-  ) {
-    return false;
+  if (filters.body.length > 0) {
+    const modelBodies = Array.isArray(model.bodyTypes) && model.bodyTypes.length > 0
+      ? model.bodyTypes.map((b) => String(b).toLowerCase())
+      : [String(model.bodyType || '').toLowerCase()];
+    if (!modelBodies.some((b) => filters.body.includes(b))) {
+      return false;
+    }
   }
 
   // Year range overlap check: model production span [yearStart..yearEnd] overlaps [minYear..maxYear]
@@ -391,7 +412,7 @@ function getModelSortValue(entry, sortBy) {
  */
 export function filterAndSortCatalog(models, rawQuery = {}, options = {}) {
   const filters = parseFilterQuery(rawQuery, options);
-  const needle = normalizeText(filters.q);
+  const needleTokens = normalizeText(filters.q).split(/\s+/).filter(Boolean);
 
   const matched = [];
   let totalMatchingTrims = 0;
@@ -411,11 +432,15 @@ export function filterAndSortCatalog(models, rawQuery = {}, options = {}) {
       continue;
     }
 
+    const variantLabels = (model.bodyVariants || []).map((v) => v.label).join(' ');
+    const faceliftText = model.hasFacelift
+      ? `facelift non-facelift ${model.facelift?.preLabel || ''} ${model.facelift?.flLabel || ''}`
+      : '';
+    const modelHaystack = normalizeText(
+      `${model.brand} ${model.name} ${model.fullName} ${model.generation} ${model.bodyLabel} ${model.bodySummaryLabel || ''} ${variantLabels} ${faceliftText} ${model.country}`
+    );
     const modelTextMatched =
-      !needle ||
-      normalizeText(
-        `${model.brand} ${model.name} ${model.fullName} ${model.generation} ${model.bodyLabel} ${model.country}`
-      ).includes(needle);
+      needleTokens.length === 0 || needleTokens.every((tok) => modelHaystack.includes(tok));
 
     const matchingTrims = (model.trims || []).filter((trim) =>
       trimMatchesFilters(trim, model, filters, modelTextMatched)
@@ -433,7 +458,12 @@ export function filterAndSortCatalog(models, rawQuery = {}, options = {}) {
     // Update facet counters on full matched set (before pagination)
     facets.brands[model.brandSlug] = (facets.brands[model.brandSlug] || 0) + 1;
     facets.countries[model.countryCode] = (facets.countries[model.countryCode] || 0) + 1;
-    facets.body[model.bodyType] = (facets.body[model.bodyType] || 0) + 1;
+    const modelBodies = Array.isArray(model.bodyTypes) && model.bodyTypes.length > 0
+      ? model.bodyTypes
+      : [model.bodyType];
+    for (const bt of modelBodies) {
+      facets.body[bt] = (facets.body[bt] || 0) + 1;
+    }
 
     const seenFuels = new Set();
     const seenTrans = new Set();

@@ -810,7 +810,10 @@ class CarMapExplorer {
         if (m.yearEnd < f.minYear) return false;
       }
       if (f.fuel && !m.fuels.includes(f.fuel)) return false;
-      if (f.body && m.bodyType !== f.body) return false;
+      if (f.body) {
+        const bodies = Array.isArray(m.bodyTypes) && m.bodyTypes.length > 0 ? m.bodyTypes : [m.bodyType];
+        if (!bodies.includes(f.body)) return false;
+      }
       if (f.transmission && !m.transmissions.includes(f.transmission)) return false;
 
       // Must have finite coordinates on active X and Y axes
@@ -2186,7 +2189,8 @@ class CarMapExplorer {
             <span>${escapeHtml(model.brand || '')}</span>
             <span>·</span>
             <span>${escapeHtml(`${model.yearStart}–${model.yearEnd}`)}</span>
-            ${model.bodyLabel ? `<span>·</span><span>${escapeHtml(model.bodyLabel)}</span>` : ''}
+            ${(model.bodySummaryLabel || model.bodyLabel) ? `<span>·</span><span>${escapeHtml(model.bodySummaryLabel || model.bodyLabel)}</span>` : ''}
+            ${model.hasFacelift && model.faceliftYear ? `<span>·</span><span>FL ${escapeHtml(model.faceliftYear)}</span>` : ''}
           </div>
           <h3 class="map-preview-title">
             <a href="/masina/${encodeURIComponent(model.slug)}">${escapeHtml(model.fullName)}</a>

@@ -13,6 +13,11 @@ import { MODELS_PART_2 } from './modelsPart2.js';
 import { MODELS_PART_3 } from './modelsPart3.js';
 import { MODELS_PART_4 } from './modelsPart4.js';
 import { MODELS_PART_5 } from './modelsPart5.js';
+import {
+  MODEL_BODY_VARIANTS,
+  MODEL_FACELIFTS,
+  EXTRA_PHASE_TRIMS,
+} from './variantsAndFacelifts.js';
 
 export const BODY_TYPES = [
   {
@@ -148,6 +153,90 @@ function computeTrimRecommendedScore(scores, status, ratio) {
   return clampScore(weighted);
 }
 
+function expandTrimTuple(slug, t, preCalibrated = false) {
+  const [
+    idSuffix,
+    trimName,
+    code,
+    fuel,
+    displacementCc,
+    powerKw,
+    powerHp,
+    weightKg,
+    transmission,
+    drivetrain,
+    euroNorm,
+    consumption,
+    co2Gkm,
+    avgPriceEur,
+    years,
+    scoreTuple,
+    notes,
+    peakKw = null
+  ] = t;
+
+  const transmissionType = /^manual/i.test(transmission) ? 'manuala' : 'automata';
+
+  return {
+    id: `${slug}-${idSuffix}`,
+    name: trimName,
+    code,
+    fuel,
+    displacementCc,
+    powerKw,
+    peakKw,
+    powerHp,
+    weightKg,
+    transmission,
+    transmissionType,
+    drivetrain,
+    euroNorm,
+    consumption,
+    co2Gkm,
+    avgPriceEur,
+    years,
+    _preCalibrated: preCalibrated,
+    scores: {
+      popularity: scoreTuple[0],
+      reliability: scoreTuple[1],
+      economy: scoreTuple[2],
+      affordability: scoreTuple[3]
+    },
+    notes
+  };
+}
+
+function parseTrimYearSpan(yearsStr, fallbackStart, fallbackEnd) {
+  const matches = String(yearsStr || '').match(/\d{4}/g);
+  if (!matches || matches.length === 0) return [fallbackStart, fallbackEnd];
+  const y1 = Number(matches[0]);
+  const y2 = matches.length > 1 ? Number(matches[1]) : y1;
+  return [Math.min(y1, y2), Math.max(y1, y2)];
+}
+
+function classifyTrimPhase(trim, facelift, modelStart, modelEnd) {
+  if (!facelift || !facelift.year) {
+    return { phase: 'single', phaseLabel: null };
+  }
+  const flYear = facelift.year;
+  const nameLower = String(trim.name || '').toLowerCase();
+  if (/pre-fl|pre-lci|non-facelift|phase\s*i\b/.test(nameLower)) {
+    return { phase: 'pre_facelift', phaseLabel: 'Non-Facelift' };
+  }
+  if (/facelift|\bfl\b|\blci\b|phase\s*ii\b|phase\s*iii\b|ph2\b|b8\.5|7\.5|8\.5/.test(nameLower)) {
+    return { phase: 'facelift', phaseLabel: 'Facelift' };
+  }
+
+  const [yStart, yEnd] = parseTrimYearSpan(trim.years, modelStart, modelEnd);
+  if (yEnd <= flYear && yStart < flYear) {
+    return { phase: 'pre_facelift', phaseLabel: 'Non-Facelift' };
+  }
+  if (yStart >= flYear) {
+    return { phase: 'facelift', phaseLabel: 'Facelift' };
+  }
+  return { phase: 'both', phaseLabel: 'Pre-FL & FL' };
+}
+
 function expandCompactModel(tuple, isLegacyPart = false) {
   const [
     slug,
@@ -168,6 +257,15 @@ function expandCompactModel(tuple, isLegacyPart = false) {
   ] = tuple;
 
   const [lengthMm, widthMm, heightMm, wheelbaseMm, trunkLiters] = dims;
+  const extraTrims = EXTRA_PHASE_TRIMS[slug] || [];
+  const baseTrims = compactTrims.map((t) => expandTrimTuple(slug, t, !isLegacyPart));
+  const seenIds = new Set(baseTrims.map((t) => t.id));
+  const mergedTrims = [
+    ...baseTrims,
+    ...extraTrims
+      .map((t) => expandTrimTuple(slug, t, true))
+      .filter((t) => !seenIds.has(t.id))
+  ];
 
   return {
     slug,
@@ -185,57 +283,7 @@ function expandCompactModel(tuple, isLegacyPart = false) {
     pros,
     cons,
     _isLegacyPart: isLegacyPart,
-    trims: compactTrims.map((t) => {
-      const [
-        idSuffix,
-        trimName,
-        code,
-        fuel,
-        displacementCc,
-        powerKw,
-        powerHp,
-        weightKg,
-        transmission,
-        drivetrain,
-        euroNorm,
-        consumption,
-        co2Gkm,
-        avgPriceEur,
-        years,
-        scoreTuple,
-        notes,
-        peakKw = null
-      ] = t;
-
-      const transmissionType = /^manual/i.test(transmission) ? 'manuala' : 'automata';
-
-      return {
-        id: `${slug}-${idSuffix}`,
-        name: trimName,
-        code,
-        fuel,
-        displacementCc,
-        powerKw,
-        peakKw,
-        powerHp,
-        weightKg,
-        transmission,
-        transmissionType,
-        drivetrain,
-        euroNorm,
-        consumption,
-        co2Gkm,
-        avgPriceEur,
-        years,
-        scores: {
-          popularity: scoreTuple[0],
-          reliability: scoreTuple[1],
-          economy: scoreTuple[2],
-          affordability: scoreTuple[3]
-        },
-        notes
-      };
-    })
+    trims: mergedTrims
   };
 }
 
@@ -270,6 +318,79 @@ function enrichModel(raw) {
   const photoEntry = photoMap[raw.slug] || null;
   const imageUrl = photoEntry?.url || null;
 
+  // Body variants (unified inside the model, never split into separate pages)
+  const rawVariants = MODEL_BODY_VARIANTS[raw.slug];
+  const bodyVariants =
+    Array.isArray(rawVariants) && rawVariants.length > 0
+      ? rawVariants.map((v, idx) => ({
+          id: `${raw.slug}-body-${idx}`,
+          key: v.key,
+          label: v.label,
+          shortLabel: BODY_TYPE_MAP[v.key]?.shortLabel || v.label,
+          weightDeltaKg: Number(v.weightDeltaKg || 0),
+          lengthMm: Number(v.lengthMm || raw.dimensions.lengthMm),
+          trunkLiters: Number(v.trunkLiters || raw.dimensions.trunkLiters),
+          priceDeltaEur: Number(v.priceDeltaEur || 0),
+          consumptionDelta: Number(v.consumptionDelta || 0),
+          isBase: Number(v.weightDeltaKg || 0) === 0
+        }))
+      : [
+          {
+            id: `${raw.slug}-body-0`,
+            key: raw.bodyType,
+            label: bodyInfo.label,
+            shortLabel: bodyInfo.shortLabel,
+            weightDeltaKg: 0,
+            lengthMm: raw.dimensions.lengthMm,
+            trunkLiters: raw.dimensions.trunkLiters,
+            priceDeltaEur: 0,
+            consumptionDelta: 0,
+            isBase: true
+          }
+        ];
+
+  const bodyTypes = Array.from(new Set([raw.bodyType, ...bodyVariants.map((v) => v.key)]));
+  const hasMultipleBodies = bodyVariants.length > 1;
+  const bodySummaryLabel = hasMultipleBodies
+    ? bodyVariants.map((v) => v.shortLabel).filter((v, i, a) => a.indexOf(v) === i).join(' / ')
+    : bodyInfo.label;
+
+  // Facelift vs Non-Facelift phase metadata
+  const rawFacelift = MODEL_FACELIFTS[raw.slug] || null;
+  const hasFacelift = Boolean(rawFacelift && rawFacelift.year > raw.yearStart && rawFacelift.year <= raw.yearEnd);
+  const facelift = hasFacelift
+    ? {
+        year: rawFacelift.year,
+        preLabel: rawFacelift.preLabel || `Non-Facelift (${raw.yearStart}–${rawFacelift.year})`,
+        flLabel: rawFacelift.flLabel || `Facelift (${rawFacelift.year}–${raw.yearEnd})`,
+        preSummary: rawFacelift.preSummary || '',
+        flSummary: rawFacelift.flSummary || ''
+      }
+    : null;
+
+  const phases = hasFacelift
+    ? [
+        {
+          key: 'pre_facelift',
+          label: facelift.preLabel,
+          shortLabel: 'Non-Facelift',
+          years: `${raw.yearStart}–${facelift.year}`,
+          yearStart: raw.yearStart,
+          yearEnd: facelift.year,
+          summary: facelift.preSummary
+        },
+        {
+          key: 'facelift',
+          label: facelift.flLabel,
+          shortLabel: 'Facelift',
+          years: `${facelift.year}–${raw.yearEnd}`,
+          yearStart: facelift.year,
+          yearEnd: raw.yearEnd,
+          summary: facelift.flSummary
+        }
+      ]
+    : [];
+
   const enrichedTrims = raw.trims.map((trim) => {
     const fuelInfo = FUEL_TYPE_MAP[trim.fuel];
     if (!fuelInfo) {
@@ -291,9 +412,10 @@ function enrichModel(raw) {
     const legalStatus = classifyRatio(powerToWeight);
     const consumptionUnit = fuelInfo.unit;
 
-    const calibratedRel = raw._isLegacyPart
-      ? recalibrateLegacyReliability(raw, trim)
-      : clampScore(trim.scores.reliability);
+    const calibratedRel =
+      raw._isLegacyPart && !trim._preCalibrated
+        ? recalibrateLegacyReliability(raw, trim)
+        : clampScore(trim.scores.reliability);
 
     const calibratedScores = {
       popularity: clampScore(trim.scores.popularity),
@@ -308,8 +430,11 @@ function enrichModel(raw) {
       notes = `${notes} (În talon rubrica P.2: ${trim.powerKw} kW / ${talonHp} CP continuu 30 min; putere vârf ${trim.peakKw} kW / ${normalizedPowerHp} CP.)`.trim();
     }
 
+    const { phase, phaseLabel } = classifyTrimPhase(trim, facelift, raw.yearStart, raw.yearEnd);
+    const { _preCalibrated, ...cleanTrim } = trim;
+
     return {
-      ...trim,
+      ...cleanTrim,
       powerHp: normalizedPowerHp,
       talonHp,
       peakHp: isContinuousP2 ? normalizedPowerHp : talonHp,
@@ -319,6 +444,8 @@ function enrichModel(raw) {
       powerToWeight,
       legalStatus,
       isLegal: legalStatus.status === 'legal',
+      phase,
+      phaseLabel,
       notes,
       scores: {
         ...calibratedScores,
@@ -405,6 +532,14 @@ function enrichModel(raw) {
     countryCode: brandInfo.countryCode,
     fullName,
     bodyLabel: bodyInfo.label,
+    bodySummaryLabel,
+    bodyTypes,
+    bodyVariants,
+    hasMultipleBodies,
+    hasFacelift,
+    faceliftYear: facelift?.year || null,
+    facelift,
+    phases,
     bestStatus,
     avgYear,
     ageYears,
@@ -467,7 +602,11 @@ export const ALL_TRIMS = CAR_MODELS.flatMap((model) =>
     country: model.country,
     countryCode: model.countryCode,
     bodyType: model.bodyType,
+    bodyTypes: model.bodyTypes,
     bodyLabel: model.bodyLabel,
+    bodySummaryLabel: model.bodySummaryLabel,
+    hasFacelift: model.hasFacelift,
+    faceliftYear: model.faceliftYear,
     generation: model.generation,
     yearStart: model.yearStart,
     yearEnd: model.yearEnd,
